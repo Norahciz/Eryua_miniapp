@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-palette="imperial-jade">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Eryua Web — کتابخانه و مینی‌اپ وب‌ناول فارسی</title>
+  <style>
+    /* =========================================================================
+       پالت‌های اصیل Eryua Reader (برگرفته از Theme.kt)
+       ========================================================================= */
+    :root,
+    html[data-palette="imperial-jade"] {
+      --bg: #0E241C;
+      --surface: #122D23;
+      --card: #16382C;
+      --elevated: #1F4A3B;
+      --primary: #E8BE7A;
+      --primary-on: #2A1D06;
+      --primary-soft: rgba(232, 190, 122, 0.16);
+      --secondary: #3BF0A6;
+      --text: #F4EAD8;
+      --hint: #9DBBB0;
+      --border: rgba(232, 190, 122, 0.22);
+      --glow-1: rgba(255, 214, 112, 0.28);
+      --glow-2: rgba(59, 240, 166, 0.20);
+      --scrim: rgba(4, 20, 16, 0.84);
+      --reader-font-size: 17px;
+      --reader-line-height: 2.05;
+      --reader-align: justify;
+    }
+
+    html[data-palette="ivory-emerald"] {
+      --bg: #F7F3EA;
+      --surface: #FFFFFF;
+      --card: #F2ECE0;
+      --elevated: #EAE2D3;
+      --primary: #1B6B52;
+      --primary-on: #FFFFFF;
+      --primary-soft: rgba(27, 107, 82, 0.12);
+      --secondary: #8F6214;
+      --text: #1B211E;
+      --hint: #4D5953;
+      --border: rgba(126, 138, 132, 0.28);
+      --glow-1: rgba(27, 107, 82, 0.22);
+      --glow-2: rgba(143, 98, 20, 0.18);
+      --scrim: rgba(15, 23, 20, 0.72);
+    }
+
+    html[data-palette="midnight-lapis"] {
+      --bg: #081224;
+      --surface: #101E36;
+      --card: #172A4A;
+      --elevated: #223A66;
+      --primary: #6CB4FF;
+      --primary-on: #052240;
+      --primary-soft: rgba(108, 180, 255, 0.16);
+      --secondary: #5CE0D8;
+      --text: #EDF4FF;
+      --hint: #AEBFD8;
+      --border: rgba(108, 180, 255, 0.24);
+      --glow-1: rgba(108, 180, 255, 0.28);
+      --glow-2: rgba(92, 224, 216, 0.20);
+      --scrim: rgba(5, 12, 26, 0.85);
+    }
+
+    html[data-palette="royal-crimson"] {
+      --bg: #1A0A0E;
+      --surface: #281118;
+      --card: #361821;
+      --elevated: #4C2330;
+      --primary: #E6A259;
+      --primary-on: #381E04;
+      --primary-soft: rgba(230, 162, 89, 0.16);
+      --secondary: #E85D75;
+      --text: #F7ECEE;
+      --hint: #D1B4BA;
+      --border: rgba(230, 162, 89, 0.24);
+      --glow-1: rgba(230, 162, 89, 0.28);
+      --glow-2: rgba(232, 93, 117, 0.22);
+      --scrim: rgba(18, 6, 9, 0.86);
+    }
+
+    html[data-palette="walnut-amber"] {
+      --bg: #17110C;
+      --surface: #241B13;
+      --card: #31251A;
+      --elevated: #473627;
+      --primary: #E3A857;
+      --primary-on: #331F04;
+      --primary-soft: rgba(227, 168, 87, 0.16);
+      --secondary: #8FB996;
+      --text: #F4ECE2;
+      --hint: #C9B9A6;
+      --border: rgba(227, 168, 87, 0.24);
+      --glow-1: rgba(227, 168, 87, 0.28);
+      --glow-2: rgba(143, 185, 150, 0.20);
+      --scrim: rgba(16, 11, 8, 0.86);
+    }
+
+    html[data-palette="amoled-gold"] {
+      --bg: #000000;
+      --surface: #0E0E10;
+      --card: #17171B;
+      --elevated: #25252C;
+      --primary: #E5B85B;
+      --primary-on: #2E2004;
+      --primary-soft: rgba(229, 184, 91, 0.16);
+      --secondary: #4DD9A0;
+      --text: #F4F4F6;
+      --hint: #B4B4BE;
+      --border: rgba(229, 184, 91, 0.24);
+      --glow-1: rgba(229, 184, 91, 0.30);
+      --glow-2: rgba(77, 217, 160, 0.20);
+      --scrim: rgba(0, 0, 0, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Vazirmatn", "Vazir", "IRANSans", "Segoe UI", Tahoma, sans-serif;
+      line-height: 1.7;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* نوار پیشرفت خواندن بالای صفحه */
+    .reading-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      z-index: 150;
+      transition: width 0.1s linear;
+    }
+
+    /* هدر شیشه‌ای Eryua */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-right,
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0E241C;
+    }
+
+    .header-title-wrap {
+      min-width: 0;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .header-subtitle {
+      font-size: 11px;
+      color: var(--primary);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 9px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.accent {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* بدنه */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 14px 56px;
+    }
+
+    /* بنر ادامه مطالعه */
+    .continue-banner {
+      background: linear-gradient(135deg, var(--card), var(--elevated));
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--primary);
+      border-radius: 16px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    .continue-banner strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .continue-banner span {
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    .continue-pill {
+      background: var(--primary);
+      color: var(--primary-on);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* قفسه کتاب Eryua */
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px 10px;
+      font-size: 13px;
+      color: var(--hint);
+      font-weight: 600;
+    }
+
+    .novels-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .novel-card {
+      display: flex;
+      gap: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .novel-card:hover {
+      border-color: var(--primary);
+    }
+
+    .novel-card:active {
+      transform: scale(0.99);
+    }
+
+    .novel-cover {
+      width: 78px;
+      height: 112px;
+      border-radius: 11px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: linear-gradient(155deg, #1F4A3B 0%, #0E241C 100%);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 24px;
+      box-shadow: inset 0 0 0 3px rgba(232, 190, 122, 0.14);
+    }
+
+    .novel-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .novel-info h2 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .novel-summary {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      color: var(--hint);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .novel-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* صفحه جزئیات رمان */
+    .novel-hero {
+      background: linear-gradient(160deg, var(--surface), var(--card));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .novel-hero h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .novel-hero p {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--hint);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--hint);
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--primary-on);
+    }
+
+    .search-wrap {
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .chapters-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chapter-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      cursor: pointer;
+    }
+
+    .chapter-item.is-last-read {
+      border-color: var(--primary);
+      background: var(--card);
+    }
+
+    .chapter-item-title {
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .chapter-item-sub {
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    .muted-note {
+      margin: 0 0 10px;
+      font-size: 12.5px;
+      color: var(--hint);
+    }
+
+    .encyc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .encyc-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.18s ease;
+    }
+
+    .encyc-tile:hover {
+      border-color: var(--primary);
+    }
+
+    .encyc-tile-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .encyc-tile-sub {
+      font-size: 11px;
+      color: var(--primary);
+    }
+
+    .encyc-tile-desc {
+      font-size: 12px;
+      color: var(--hint);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* صفحه مطالعه Eryua */
+    .reader-card {
+      background: transparent;
+      padding: 4px 2px;
+    }
+
+    .chapter-meta {
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .chapter-novel-tag {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .chapter-title {
+      margin: 6px 0 0;
+      font-size: 20px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .reader-content {
+      font-size: var(--reader-font-size);
+      line-height: var(--reader-line-height);
+      text-align: var(--reader-align);
+      word-spacing: 0.4px;
+    }
+
+    .reader-content p {
+      margin: 0 0 1.15em;
+    }
+
+    /* ۴ سبک نشانگر دانشنامه درون‌متنی (الهام‌گرفته از Eryua Reader) */
+    .encyc-term,
+    .eryua-term {
+      cursor: pointer;
+      font-weight: 600;
+      transition: opacity 0.15s ease;
+    }
+
+    .encyc-term:active,
+    .eryua-term:active {
+      opacity: 0.65;
+    }
+
+    html[data-marker="gold-dot"] .encyc-term,
+    html[data-marker="gold-dot"] .eryua-term {
+      color: var(--primary);
+      border-bottom: 1.5px dotted var(--primary);
+      padding: 0 2px;
+    }
+
+    html[data-marker="jade-pill"] .encyc-term,
+    html[data-marker="jade-pill"] .eryua-term {
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-radius: 6px;
+      padding: 0 5px;
+    }
+
+    html[data-marker="glow-line"] .encyc-term,
+    html[data-marker="glow-line"] .eryua-term {
+      color: var(--secondary);
+      border-bottom: 1.5px solid var(--secondary);
+      text-shadow: 0 0 10px var(--glow-2);
+      padding: 0 2px;
+    }
+
+    html[data-marker="subtle-box"] .encyc-term,
+    html[data-marker="subtle-box"] .eryua-term {
+      color: var(--text);
+      border: 1px solid var(--border);
+      background: var(--primary-soft);
+      border-radius: 6px;
+      padding: 0 5px;
+    }
+
+    /* فوتر ظریف مطالعه + دکمه‌های ناوبری */
+    .reader-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--hint);
+      margin-top: 18px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+
+    .chapter-nav {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.primary {
+      background: var(--primary);
+      color: var(--primary-on);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================================
+       پاپ‌آپ کارت دانشنامه (طراحی الهام‌گرفته از EncyclopediaCardPopup.kt)
+       ========================================================================= */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: var(--scrim);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-sheet {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 470px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(170deg, var(--surface) 0%, var(--bg) 100%);
+      color: var(--text);
+      border: 1.5px solid var(--primary);
+      border-radius: 22px;
+      padding: 15px;
+      box-shadow: 0 0 36px var(--glow-1), 0 0 64px var(--glow-2), 0 20px 50px rgba(0, 0, 0, 0.55);
+      animation: eryuaCardReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes eryuaCardReveal {
+      from { opacity: 0; transform: scale(0.91) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 5px 0 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .modal-subtitle {
+      font-size: 12px;
+      color: var(--hint);
+      margin-top: 2px;
+    }
+
+    .modal-img-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 190px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+    }
+
+    .modal-img {
+      max-width: 100%;
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 13px;
+      transition: transform 0.22s ease;
+      transform-origin: center top;
+    }
+
+    .modal-img.zoomed {
+      transform: scale(1.65);
+      cursor: zoom-out;
+    }
+
+    .loader,
+    .img-error {
+      padding: 28px 14px;
+      font-size: 13px;
+      color: var(--hint);
+      text-align: center;
+    }
+
+    .modal-attrs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 7px;
+      margin-top: 11px;
+    }
+
+    .attr-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .attr-label {
+      display: block;
+      font-size: 10.5px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .attr-val {
+      display: block;
+      font-size: 12px;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .modal-desc {
+      margin: 12px 0 10px;
+      font-size: 13.5px;
+      line-height: 1.8;
+      white-space: pre-line;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .modal-footer-hint {
+      font-size: 11px;
+      color: var(--hint);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* شیت تنظیمات ظاهر (Appearance Bottom Sheet) */
+    .sheet-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 210;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-panel {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top: 1.5px solid var(--primary);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 16px 24px;
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.4);
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border);
+      margin: 0 auto 12px;
+    }
+
+    .sheet-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title-row h3 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--primary);
+    }
+
+    .setting-group {
+      margin-bottom: 16px;
+    }
+
+    .setting-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--hint);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .palette-chip {
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .palette-chip.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .swatch-pair {
+      display: flex;
+      gap: 4px;
+    }
+
+    .swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .marker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .marker-chip {
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .marker-chip.active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+
+  <!-- هدر Eryua -->
+  <header class="topbar">
+    <div class="topbar-right">
+      <button id="btn-back" class="icon-btn hidden" type="button" aria-label="بازگشت">→</button>
+      <div class="brand-mark" aria-hidden="true">
+        <!-- لوگوی اصیل Eryua Reader (برگرفته از ic_launcher_eryua.xml) -->
+        <svg viewBox="0 0 108 108" width="32" height="32">
+          <rect width="108" height="108" fill="#0E241C"/>
+          <path fill="#E8BE7A" d="M28,26 L54,32 L80,26 L80,78 L54,84 L28,78 Z"/>
+          <path fill="#16382C" d="M32,31 L52,36 L52,79 L32,74 Z"/>
+          <path fill="#1F4A3B" d="M56,36 L76,31 L76,74 L56,79 Z"/>
+          <path fill="#F4EAD8" d="M37,42 L48,44.5 L48,47.5 L37,45 Z M37,51 L48,53.5 L48,56.5 L37,54 Z M60,44.5 L71,42 L71,45 L60,47.5 Z M60,53.5 L71,51 L71,54 L60,56.5 Z"/>
+        </svg>
+      </div>
+      <div class="header-title-wrap">
+        <h1 id="header-title" class="header-title">کتابخانه Eryua</h1>
+        <span id="header-subtitle" class="header-subtitle">مینی‌اپ وب‌ناول فارسی</span>
+      </div>
+    </div>
+    <div class="topbar-left">
+      <div id="font-controls" class="font-controls hidden">
+        <button id="btn-font-dec" class="icon-btn" type="button" aria-label="کوچک کردن فونت">آ−</button>
+        <button id="btn-font-inc" class="icon-btn" type="button" aria-label="بزرگ کردن فونت">آ+</button>
+      </div>
+      <button id="btn-appearance" class="icon-btn accent" type="button" aria-label="تنظیمات ظاهر" title="تنظیمات ظاهر و تم">🎨</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- صفحه ۱: قفسه رمان‌ها -->
+    <section id="view-novels" class="view">
+      <div id="continue-banner" class="continue-banner hidden"></div>
+      <div class="section-label">
+        <span>قفسه کتاب‌ها</span>
+        <span id="library-count-badge"></span>
+      </div>
+      <div id="novels-list" class="novels-grid"></div>
+    </section>
+
+    <!-- صفحه ۲: جزئیات رمان (فهرست فصل‌ها + دانشنامه) -->
+    <section id="view-novel-detail" class="view hidden">
+      <div id="novel-hero" class="novel-hero"></div>
+
+      <div class="tabs">
+        <button id="tab-chapters" class="tab-btn active" type="button">فهرست فصل‌ها</button>
+        <button id="tab-encyclopedia" class="tab-btn" type="button">دانشنامه تصویری</button>
+      </div>
+
+      <div id="panel-chapters" class="tab-panel">
+        <div class="search-wrap">
+          <input id="chapter-search" type="search" class="search-input" placeholder="جستجو در فصل‌ها (شماره یا عنوان)..." />
+        </div>
+        <div id="chapters-list" class="chapters-list"></div>
+      </div>
+
+      <div id="panel-encyclopedia" class="tab-panel hidden">
+        <div class="search-wrap">
+          <input id="encyc-search" type="search" class="search-input" placeholder="جستجو در کارت‌های دانشنامه..." />
+        </div>
+        <p id="encyc-hint" class="muted-note"></p>
+        <div id="encyc-grid" class="encyc-grid"></div>
+      </div>
+    </section>
+
+    <!-- صفحه ۳: مطالعه چپتر -->
+    <section id="view-reader" class="view hidden">
+      <article class="reader-card">
+        <div class="chapter-meta">
+          <span id="reader-novel-name" class="chapter-novel-tag"></span>
+          <h2 id="reader-chapter-title" class="chapter-title"></h2>
+        </div>
+        <div id="reader-content" class="reader-content"></div>
+      </article>
+
+      <div class="reader-footer-bar">
+        <span id="footer-ch-indicator"></span>
+        <span id="footer-pct-indicator">0%</span>
+      </div>
+
+      <nav class="chapter-nav">
+        <button id="btn-prev-ch" class="nav-btn" type="button">فصل قبلی</button>
+        <button id="btn-toc" class="nav-btn" type="button">فهرست</button>
+        <button id="btn-next-ch" class="nav-btn primary" type="button">فصل بعدی</button>
+      </nav>
+    </section>
+  </main>
+
+  <!-- پاپ‌آپ کارت دانشنامه (سبک EncyclopediaCardPopup در Eryua Reader) -->
+  <div id="encyc-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-backdrop" class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span id="modal-category" class="badge"></span>
+          <h3 id="modal-title" class="modal-title"></h3>
+          <div id="modal-subtitle" class="modal-subtitle"></div>
+        </div>
+        <button id="modal-close" class="icon-btn" type="button" aria-label="بستن">✕</button>
+      </div>
+
+      <div id="modal-img-wrap" class="modal-img-wrap" title="برای بزرگ‌نمایی لمس کنید">
+        <div id="modal-loader" class="loader hidden">در حال بارگذاری تصویر...</div>
+        <img id="modal-img" class="modal-img" alt="" />
+        <div id="modal-img-error" class="img-error hidden">
+          تصویر این کارت هنوز روی هاست قرار نگرفته است.
+        </div>
+      </div>
+
+      <div id="modal-attrs" class="modal-attrs hidden"></div>
+      <p id="modal-desc" class="modal-desc"></p>
+
+      <div id="modal-actions" class="modal-actions hidden">
+        <button id="btn-jump-first-ch" class="nav-btn" type="button" style="width:100%">پرش به اولین فصل حضور</button>
+      </div>
+      <div class="modal-footer-hint">برای بزرگ‌نمایی روی تصویر بزنید • برای بستن بیرون کادر را لمس کنید</div>
+    </div>
+  </div>
+
+  <!-- شیت تنظیمات ظاهر Eryua (Appearance Bottom Sheet) -->
+  <div id="appearance-sheet" class="sheet-modal hidden" role="dialog" aria-modal="true">
+    <div id="appearance-backdrop" class="modal-backdrop"></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title-row">
+        <h3>تنظیمات ظاهر و مطالعه Eryua</h3>
+        <button id="appearance-close" class="icon-btn" type="button" aria-label="بستن">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label"><span>پالت رنگی برنامه</span></div>
+        <div id="palette-grid" class="palette-grid"></div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">
+          <span>اندازه قلم</span>
+          <span id="label-font-size">17px</span>
+        </div>
+        <div class="slider-row">
+          <span style="font-size:12px">کوچک</span>
+          <input id="slider-font-size" type="range" min="13" max="26" step="1" value="17" />
+          <span style="font-size:16px">بزرگ</span>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">
+          <span>فاصله خطوط</span>
+          <span id="label-line-height">2.05</span>
+        </div>
+        <div class="slider-row">
+          <span style="font-size:12px">فشرده</span>
+          <input id="slider-line-height" type="range" min="1.6" max="2.5" step="0.05" value="2.05" />
+          <span style="font-size:12px">باز</span>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label"><span>سبک نشانگر دانشنامه در متن</span></div>
+        <div id="marker-grid" class="marker-grid">
+          <button class="marker-chip" data-marker="gold-dot" type="button">نقطه‌چین طلایی</button>
+          <button class="marker-chip" data-marker="jade-pill" type="button">کپسول یشمی</button>
+          <button class="marker-chip" data-marker="glow-line" type="button">زیرخط درخشان</button>
+          <button class="marker-chip" data-marker="subtle-box" type="button">قاب ظریف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       ۱) پل محلی Telegram Mini App (بدون هیچ درخواست به telegram.org — سازگار با آی‌پی ایران)
+       ========================================================================= */
+    (function initLocalTelegramBridge() {
+      function parseHashParams() {
+        const hash = (window.location.hash || "").replace(/^#/, "");
+        const params = {};
+        if (!hash) return params;
+        hash.split("&").forEach((part) => {
+          const idx = part.indexOf("=");
+          if (idx > -1) {
+            params[decodeURIComponent(part.slice(0, idx))] = decodeURIComponent(part.slice(idx + 1));
+          }
+        });
+        return params;
+      }
+
+      const hashParams = parseHashParams();
+      const queryParams = {};
+      try {
+        new URLSearchParams(window.location.search || "").forEach((v, k) => {
+          queryParams[k] = v;
+        });
+      } catch (e) {}
+
+      function postEvent(eventType, eventData) {
+        const payload = eventData === undefined ? "" : JSON.stringify(eventData);
+        try {
+          if (window.TelegramWebviewProxy && typeof window.TelegramWebviewProxy.postEvent === "function") {
+            window.TelegramWebviewProxy.postEvent(eventType, payload);
+            return;
+          }
+          if (window.external && typeof window.external.notify === "function") {
+            window.external.notify(JSON.stringify({ eventType, eventData }));
+            return;
+          }
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(JSON.stringify({ eventType, eventData }), "*");
+          }
+        } catch (e) {}
+      }
+
+      const backCallbacks = [];
+      const WebApp = {
+        initDataUnsafe: {
+          start_param: queryParams.tgWebAppStartParam || hashParams.tgWebAppStartParam || "",
+        },
+        BackButton: {
+          show() { postEvent("web_app_setup_back_button", { is_visible: true }); },
+          hide() { postEvent("web_app_setup_back_button", { is_visible: false }); },
+          onClick(cb) { if (typeof cb === "function") backCallbacks.push(cb); },
+        },
+        HapticFeedback: {
+          impactOccurred(style) {
+            postEvent("web_app_trigger_haptic_feedback", { type: "impact", impact_style: style || "light" });
+          },
+        },
+        ready() { postEvent("web_app_ready"); },
+        expand() { postEvent("web_app_expand"); },
+      };
+
+      window.Telegram = window.Telegram || {};
+      window.Telegram.WebView = window.Telegram.WebView || {
+        receiveEvent(eventType) {
+          if (eventType === "back_button_pressed") {
+            backCallbacks.forEach((cb) => cb());
+          }
+        },
+      };
+      window.Telegram.WebApp = WebApp;
+    })();
+
+    /* =========================================================================
+       ۲) داده‌های نمونه پیش‌فرض (به محض آپلود library.json کنار index.html خودکار جایگزین می‌شود)
+       ========================================================================= */
+    const SAMPLE_CARD_SVG =
+      "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 597">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0E241C"/>
+              <stop offset="100%" stop-color="#1F4A3B"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="597" rx="22" fill="url(#bg)"/>
+          <rect x="22" y="22" width="756" height="553" rx="16" fill="none" stroke="#E8BE7A" stroke-width="3" opacity="0.8"/>
+          <rect x="34" y="34" width="732" height="529" rx="12" fill="none" stroke="#3BF0A6" stroke-width="1" opacity="0.4"/>
+          <circle cx="400" cy="220" r="88" fill="#3BF0A6" opacity="0.14"/>
+          <circle cx="400" cy="220" r="56" fill="none" stroke="#E8BE7A" stroke-width="3"/>
+          <text x="400" y="232" text-anchor="middle" fill="#F4EAD8" font-family="Tahoma, sans-serif" font-size="32" font-weight="bold">کارت Eryua</text>
+          <text x="400" y="378" text-anchor="middle" fill="#E8BE7A" font-family="Tahoma, sans-serif" font-size="28" font-weight="bold">دانشنامه تصویری مینی‌اپ</text>
+          <text x="400" y="428" text-anchor="middle" fill="#9DBBB0" font-family="Tahoma, sans-serif" font-size="19">خروجی اسکریپت مبدل (library.json) را روی گیت‌هاب بگذارید</text>
+        </svg>`
+      );
+
+    const DEFAULT_LIBRARY = {
+      imageBaseUrl: "./images/cards/",
+      novels: [
+        {
+          id: "sample-novel",
+          title: "افسانه نیلوفر یخی (نمونه)",
+          status: "در حال ترجمه",
+          genre: "فانتزی • اکشن",
+          cover: "",
+          summary:
+            "نمونه آماده با رابط کاربری Eryua Reader. روی کلمات طلایی داخل فصل‌ها بزنید تا کارت دانشنامه تصویری با مشخصات کامل باز شود.",
+          encyclopedia: [
+            {
+              id: "hero-card",
+              title: "آرش کماندار",
+              subtitle: "Arash the Archer",
+              aliases: ["آرش"],
+              category: "شخصیت",
+              firstChapter: 1,
+              image: SAMPLE_CARD_SVG,
+              summary:
+                "نمونه کارت دانشنامه با ساختار کاملاً همسان با فایل encyclopedia.json اپلیکیشن Eryua Reader.\nبا آپلود فایل library.json در کنار index.html، تمام فصل‌ها و کارت‌های واقعی شما خودکار بارگذاری می‌شوند.",
+              attributes: [
+                { label: "دسته‌بندی", value: "شخصیت اصلی" },
+                { label: "منطقه", value: "کوه‌های مه‌آلود" },
+                { label: "جایگاه", value: "نگهبان دروازه شمالی" },
+              ],
+            },
+            {
+              id: "artifact-card",
+              title: "گوهر نیلوفر",
+              subtitle: "Frost Lotus Relic",
+              aliases: ["نیلوفر یخی"],
+              category: "گنجینه",
+              firstChapter: 1,
+              image: SAMPLE_CARD_SVG,
+              summary:
+                "موتور تشخیص هوشمند ابتدا عبارت‌های طولانی‌تر را پیدا می‌کند و تصویر هر کارت فقط در لحظه لمس بارگذاری می‌شود.",
+              attributes: [
+                { label: "رتبه", value: "عتیقه باستانی" },
+                { label: "مسیر", value: "یخ و نور" },
+              ],
+            },
+            {
+              id: "spoiler-card",
+              title: "قلعه ابرهای سرخ",
+              subtitle: "Crimson Cloud Citadel",
+              aliases: [],
+              category: "مکان",
+              firstChapter: 2,
+              image: SAMPLE_CARD_SVG,
+              summary:
+                "نمونه قفل ضداسپویلر: چون firstChapter روی ۲ تنظیم شده، در فصل ۱ هایلایت نمی‌شود و از فصل ۲ به بعد فعال می‌گردد.",
+              attributes: [
+                { label: "موقعیت", value: "فراز قله ابرها" },
+                { label: "اولین حضور", value: "فصل ۲" },
+              ],
+            },
+          ],
+          chapters: [
+            {
+              number: 1,
+              title: "فصل ۱: آغاز سفر در مه",
+              paragraphs: [
+                "باد سردی از فراز کوهستان می‌وزید و برف نرم را روی سنگفرش‌های حیاط می‌نشاند. آرش کماندار دستش را روی قبضه کمان فشرد و به افق خاکستری خیره شد.",
+                "در جیب لباسش، نور آبی کم‌رنگی از گوهر نیلوفر می‌تابید. استادش گفته بود هرکس نیلوفر یخی را بیدار کند، راهی به سوی قله‌های پنهان خواهد یافت.",
+                "او زیر لب نام قلعه ابرهای سرخ را زمزمه کرد (دقت کنید این عبارت چون قفل ضداسپویلر فصل ۲ دارد، در فصل ۱ هایلایت نمی‌شود اما در فصل ۲ فعال می‌گردد).",
+              ],
+            },
+            {
+              number: 2,
+              title: "فصل ۲: دروازه قلعه ابرهای سرخ",
+              paragraphs: [
+                "سپیده‌دم روز بعد، سایه بلند قلعه ابرهای سرخ از میان ابرها پدیدار شد. حالا آرش می‌دانست که دیگر راه بازگشتی وجود ندارد.",
+                "با نزدیک شدن به دروازه سنگی، گوهر نیلوفر در دستانش گرم‌تر شد و نقش‌های باستانی روی دیوار یکی‌یکی روشن شدند.",
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    /* =========================================================================
+       ۳) هسته اصلی Eryua Web Mini App
+       ========================================================================= */
+    (function initApp() {
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+      }
+
+      const PALETTES = [
+        { id: "imperial-jade", name: "یشم امپراتوری", bg: "#0E241C", accent: "#E8BE7A" },
+        { id: "ivory-emerald", name: "عاج و زمرد", bg: "#F7F3EA", accent: "#1B6B52" },
+        { id: "midnight-lapis", name: "لاجورد شب", bg: "#081224", accent: "#6CB4FF" },
+        { id: "royal-crimson", name: "زرشکی شاهی", bg: "#1A0A0E", accent: "#E6A259" },
+        { id: "walnut-amber", name: "گردویی کهربا", bg: "#17110C", accent: "#E3A857" },
+        { id: "amoled-gold", name: "آمولد طلایی", bg: "#000000", accent: "#E5B85B" },
+      ];
+
+      const STORAGE_KEYS = {
+        prefs: "eryua_miniapp_prefs_v1",
+        progress: "eryua_miniapp_progress_v1",
+      };
+
+      function safeGet(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v === null ? fallback : v;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          localStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      function loadJson(key, fallback) {
+        try {
+          return Object.assign({}, fallback, JSON.parse(safeGet(key, "{}")));
+        } catch (e) {
+          return Object.assign({}, fallback);
+        }
+      }
+
+      const state = {
+        library: DEFAULT_LIBRARY,
+        novelCache: {},
+        view: "novels",
+        novelId: null,
+        chapterIndex: 0,
+        activeTab: "chapters",
+        modalOpen: false,
+        sheetOpen: false,
+        activeModalEntry: null,
+        prefs: loadJson(STORAGE_KEYS.prefs, {
+          palette: "imperial-jade",
+          fontSize: 17,
+          lineHeight: 2.05,
+          marker: "gold-dot",
+        }),
+        progress: loadJson(STORAGE_KEYS.progress, {}),
+      };
+
+      const els = {
+        progressBar: document.getElementById("reading-progress"),
+        btnBack: document.getElementById("btn-back"),
+        headerTitle: document.getElementById("header-title"),
+        headerSubtitle: document.getElementById("header-subtitle"),
+        fontControls: document.getElementById("font-controls"),
+        btnFontDec: document.getElementById("btn-font-dec"),
+        btnFontInc: document.getElementById("btn-font-inc"),
+        btnAppearance: document.getElementById("btn-appearance"),
+
+        viewNovels: document.getElementById("view-novels"),
+        continueBanner: document.getElementById("continue-banner"),
+        libraryCountBadge: document.getElementById("library-count-badge"),
+        novelsList: document.getElementById("novels-list"),
+
+        viewDetail: document.getElementById("view-novel-detail"),
+        novelHero: document.getElementById("novel-hero"),
+        tabChapters: document.getElementById("tab-chapters"),
+        tabEncyc: document.getElementById("tab-encyclopedia"),
+        panelChapters: document.getElementById("panel-chapters"),
+        panelEncyc: document.getElementById("panel-encyclopedia"),
+        chapterSearch: document.getElementById("chapter-search"),
+        chaptersList: document.getElementById("chapters-list"),
+        encycSearch: document.getElementById("encyc-search"),
+        encycHint: document.getElementById("encyc-hint"),
+        encycGrid: document.getElementById("encyc-grid"),
+
+        viewReader: document.getElementById("view-reader"),
+        readerNovelName: document.getElementById("reader-novel-name"),
+        readerChapterTitle: document.getElementById("reader-chapter-title"),
+        readerContent: document.getElementById("reader-content"),
+        footerCh: document.getElementById("footer-ch-indicator"),
+        footerPct: document.getElementById("footer-pct-indicator"),
+        btnPrevCh: document.getElementById("btn-prev-ch"),
+        btnToc: document.getElementById("btn-toc"),
+        btnNextCh: document.getElementById("btn-next-ch"),
+
+        modal: document.getElementById("encyc-modal"),
+        modalBackdrop: document.getElementById("modal-backdrop"),
+        modalClose: document.getElementById("modal-close"),
+        modalCategory: document.getElementById("modal-category"),
+        modalTitle: document.getElementById("modal-title"),
+        modalSubtitle: document.getElementById("modal-subtitle"),
+        modalImgWrap: document.getElementById("modal-img-wrap"),
+        modalLoader: document.getElementById("modal-loader"),
+        modalImg: document.getElementById("modal-img"),
+        modalImgError: document.getElementById("modal-img-error"),
+        modalAttrs: document.getElementById("modal-attrs"),
+        modalDesc: document.getElementById("modal-desc"),
+        modalActions: document.getElementById("modal-actions"),
+        btnJumpFirstCh: document.getElementById("btn-jump-first-ch"),
+
+        sheet: document.getElementById("appearance-sheet"),
+        sheetBackdrop: document.getElementById("appearance-backdrop"),
+        sheetClose: document.getElementById("appearance-close"),
+        paletteGrid: document.getElementById("palette-grid"),
+        sliderFontSize: document.getElementById("slider-font-size"),
+        labelFontSize: document.getElementById("label-font-size"),
+        sliderLineHeight: document.getElementById("slider-line-height"),
+        labelLineHeight: document.getElementById("label-line-height"),
+        markerGrid: document.getElementById("marker-grid"),
+      };
+
+      function applyPrefs() {
+        const root = document.documentElement;
+        root.setAttribute("data-palette", state.prefs.palette || "imperial-jade");
+        root.setAttribute("data-marker", state.prefs.marker || "gold-dot");
+        root.style.setProperty("--reader-font-size", state.prefs.fontSize + "px");
+        root.style.setProperty("--reader-line-height", String(state.prefs.lineHeight));
+
+        els.sliderFontSize.value = String(state.prefs.fontSize);
+        els.labelFontSize.textContent = state.prefs.fontSize + "px";
+        els.sliderLineHeight.value = String(state.prefs.lineHeight);
+        els.labelLineHeight.textContent = Number(state.prefs.lineHeight).toFixed(2);
+
+        els.paletteGrid.querySelectorAll(".palette-chip").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-palette") === state.prefs.palette);
+        });
+        els.markerGrid.querySelectorAll(".marker-chip").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-marker") === state.prefs.marker);
+        });
+
+        safeSet(STORAGE_KEYS.prefs, JSON.stringify(state.prefs));
+      }
+
+      function buildPalettePicker() {
+        els.paletteGrid.innerHTML = "";
+        PALETTES.forEach((p) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "palette-chip";
+          btn.setAttribute("data-palette", p.id);
+          btn.innerHTML = `
+            <span class="swatch-pair">
+              <span class="swatch-dot" style="background:${p.bg}"></span>
+              <span class="swatch-dot" style="background:${p.accent}"></span>
+            </span>
+            <span>${p.name}</span>
+          `;
+          btn.addEventListener("click", () => {
+            state.prefs.palette = p.id;
+            applyPrefs();
+            haptic("light");
+          });
+          els.paletteGrid.appendChild(btn);
+        });
+      }
+
+      function saveProgress(novelId, chapterIndex, scrollY) {
+        const prev = state.progress[novelId] || {};
+        state.progress[novelId] = {
+          chapterIndex,
+          maxChapterIndex: Math.max(prev.maxChapterIndex || 0, chapterIndex),
+          scrollY: scrollY || 0,
+          updatedAt: Date.now(),
+        };
+        state.progress._lastNovelId = novelId;
+        safeSet(STORAGE_KEYS.progress, JSON.stringify(state.progress));
+      }
+
+      function getNovelSummary(id) {
+        return (state.library.novels || []).find((n) => n.id === id) || null;
+      }
+
+      async function ensureNovelLoaded(novelId) {
+        const summary = getNovelSummary(novelId);
+        if (!summary) return null;
+        if (state.novelCache[novelId]) return state.novelCache[novelId];
+        if (Array.isArray(summary.chapters) && summary.chapters.length > 0) {
+          state.novelCache[novelId] = summary;
+          return summary;
+        }
+        if (summary.dataUrl) {
+          try {
+            const res = await fetch(summary.dataUrl, { cache: "no-cache" });
+            if (res.ok) {
+              const data = await res.json();
+              const merged = Object.assign({}, summary, data);
+              state.novelCache[novelId] = merged;
+              return merged;
+            }
+          } catch (e) {}
+        }
+        return summary;
+      }
+
+      // سازگاری کامل با هر دو فرمت Eryua (title/summary/firstChapter) و ساده (term/description/minChapter)
+      function normalizeEntry(e) {
+        return {
+          id: e.id || e.entryId || "",
+          title: e.title || e.term || "",
+          subtitle: e.subtitle || "",
+          category: mapCategoryLabel(e.category || "دانشنامه"),
+          firstChapter: Number(e.firstChapter || e.minChapter || 1),
+          aliases: Array.isArray(e.aliases) ? e.aliases : [],
+          image: e.image || "",
+          summary: e.summary || e.description || "",
+          attributes: Array.isArray(e.attributes) ? e.attributes : [],
+        };
+      }
+
+      function mapCategoryLabel(cat) {
+        const map = {
+          CHARACTER: "شخصیت",
+          GU_WORM: "کرم گو",
+          LOCATION: "مکان",
+          ORGANIZATION: "فرقه و سازمان",
+          CULTIVATION: "سیستم قدرت",
+          ABILITY: "توانایی و فن",
+          ITEM: "اشیا و گنجینه",
+          LORE: "تاریخ و افسانه",
+        };
+        return map[String(cat).toUpperCase()] || cat;
+      }
+
+      function resolveImageUrl(imgPath, novel) {
+        if (!imgPath) return "";
+        if (/^(https?:\/\/|data:|\/|\.\.?\/)/i.test(imgPath)) return imgPath;
+        const base =
+          (novel && novel.imageBaseUrl) ||
+          state.library.imageBaseUrl ||
+          "./images/cards/";
+        return base + imgPath;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function haptic(style) {
+        if (tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred) {
+          tg.HapticFeedback.impactOccurred(style || "light");
+        }
+      }
+
+      function syncBackButton() {
+        const showBack = state.modalOpen || state.sheetOpen || state.view !== "novels";
+        els.btnBack.classList.toggle("hidden", state.view === "novels");
+        if (tg && tg.BackButton) {
+          if (showBack) tg.BackButton.show();
+          else tg.BackButton.hide();
+        }
+      }
+
+      function handleBackAction() {
+        if (state.sheetOpen) return closeAppearanceSheet();
+        if (state.modalOpen) return closeModal();
+        if (state.view === "reader") return openNovelDetail(state.novelId);
+        if (state.view === "detail") return openNovelsHome();
+      }
+
+      if (tg && tg.BackButton) {
+        tg.BackButton.onClick(handleBackAction);
+      }
+
+      function renderParagraphWithEncyclopedia(text, entries, chapterNumber) {
+        const activeEntries = entries.filter((e) => e.firstChapter <= chapterNumber);
+        if (!activeEntries.length) return escapeHtml(text);
+
+        const termToEntry = new Map();
+        const allTerms = [];
+        activeEntries.forEach((entry) => {
+          const candidates = [entry.title].concat(entry.aliases || []).filter(Boolean);
+          candidates.forEach((raw) => {
+            const clean = raw.trim();
+            if (clean && !termToEntry.has(clean)) {
+              termToEntry.set(clean, entry);
+              allTerms.push(clean);
+            }
+          });
+        });
+
+        if (!allTerms.length) return escapeHtml(text);
+        allTerms.sort((a, b) => b.length - a.length);
+
+        const letterClass = "[\\u0600-\\u06FFa-zA-Z0-9]";
+        const pattern = new RegExp(
+          `(?<!${letterClass})(${allTerms.map(escapeRegex).join("|")})(?!${letterClass})`,
+          "g"
+        );
+
+        let result = "";
+        let lastIndex = 0;
+        let match;
+        while ((match = pattern.exec(text)) !== null) {
+          result += escapeHtml(text.slice(lastIndex, match.index));
+          const word = match[1];
+          const entry = termToEntry.get(word);
+          result += `<span class="encyc-term" role="button" tabindex="0" data-encyc-id="${escapeHtml(
+            entry.id
+          )}">${escapeHtml(word)}</span>`;
+          lastIndex = pattern.lastIndex;
+        }
+        result += escapeHtml(text.slice(lastIndex));
+        return result;
+      }
+
+      function openNovelsHome() {
+        state.view = "novels";
+        els.headerTitle.textContent = "کتابخانه Eryua";
+        els.headerSubtitle.textContent = "مینی‌اپ وب‌ناول فارسی";
+        els.fontControls.classList.add("hidden");
+        els.progressBar.style.width = "0%";
+
+        els.viewNovels.classList.remove("hidden");
+        els.viewDetail.classList.add("hidden");
+        els.viewReader.classList.add("hidden");
+
+        renderContinueBanner();
+        renderNovelsList();
+        syncBackButton();
+        window.scrollTo(0, 0);
+      }
+
+      function renderContinueBanner() {
+        const lastId = state.progress._lastNovelId;
+        const novel = lastId ? getNovelSummary(lastId) : null;
+        const prog = novel ? state.progress[lastId] : null;
+        if (!novel || !prog) {
+          els.continueBanner.classList.add("hidden");
+          return;
+        }
+        const chTitle =
+          novel.chapters && novel.chapters[prog.chapterIndex]
+            ? novel.chapters[prog.chapterIndex].title
+            : `فصل ${prog.chapterIndex + 1}`;
+        els.continueBanner.classList.remove("hidden");
+        els.continueBanner.innerHTML = `
+          <div>
+            <strong>ادامه مطالعه: ${escapeHtml(novel.title)}</strong>
+            <span>${escapeHtml(chTitle)}</span>
+          </div>
+          <span class="continue-pill">ادامه</span>
+        `;
+        els.continueBanner.onclick = () => openChapter(novel.id, prog.chapterIndex, true);
+      }
+
+      function renderNovelsList() {
+        const novels = state.library.novels || [];
+        els.libraryCountBadge.textContent = `${novels.length} عنوان`;
+        els.novelsList.innerHTML = "";
+
+        novels.forEach((novel) => {
+          const card = document.createElement("div");
+          card.className = "novel-card";
+          const chCount = novel.chapterCount || (novel.chapters ? novel.chapters.length : 0);
+          const encycCount = novel.encyclopediaCount || (novel.encyclopedia ? novel.encyclopedia.length : 0);
+          const coverHtml = novel.cover
+            ? `<img class="novel-cover" src="${escapeHtml(novel.cover)}" alt="${escapeHtml(novel.title)}" loading="lazy" />`
+            : `<div class="novel-cover">${escapeHtml(novel.title.slice(0, 1))}</div>`;
+
+          card.innerHTML = `
+            ${coverHtml}
+            <div class="novel-info">
+              <div>
+                <h2>${escapeHtml(novel.title)}</h2>
+                <p class="novel-summary">${escapeHtml(novel.summary || "")}</p>
+              </div>
+              <div class="novel-meta-row">
+                ${chCount ? `<span class="badge">${chCount} فصل</span>` : ""}
+                ${encycCount ? `<span class="badge">${encycCount} کارت دانشنامه</span>` : ""}
+                ${novel.status ? `<span class="badge">${escapeHtml(novel.status)}</span>` : ""}
+              </div>
+            </div>
+          `;
+          card.addEventListener("click", () => {
+            haptic("light");
+            openNovelDetail(novel.id);
+          });
+          els.novelsList.appendChild(card);
+        });
+      }
+
+      async function openNovelDetail(novelId) {
+        const novel = await ensureNovelLoaded(novelId);
+        if (!novel) return openNovelsHome();
+
+        state.view = "detail";
+        state.novelId = novelId;
+        els.headerTitle.textContent = novel.title;
+        els.headerSubtitle.textContent = novel.genre || "فهرست و دانشنامه";
+        els.fontControls.classList.add("hidden");
+        els.progressBar.style.width = "0%";
+
+        els.viewNovels.classList.add("hidden");
+        els.viewDetail.classList.remove("hidden");
+        els.viewReader.classList.add("hidden");
+
+        const chapters = novel.chapters || [];
+        const prog = state.progress[novelId];
+        const startIdx = prog && chapters[prog.chapterIndex] ? prog.chapterIndex : 0;
+        const btnLabel =
+          chapters.length === 0
+            ? "هنوز فصلی اضافه نشده است"
+            : prog && chapters[startIdx]
+            ? `ادامه از ${chapters[startIdx].title}`
+            : "شروع مطالعه از فصل اول";
+
+        els.novelHero.innerHTML = `
+          <h2>${escapeHtml(novel.title)}</h2>
+          <p>${escapeHtml(novel.summary || "")}</p>
+          <button id="btn-start-reading" class="nav-btn primary" type="button" style="width:100%" ${
+            chapters.length === 0 ? "disabled" : ""
+          }>${escapeHtml(btnLabel)}</button>
+        `;
+        const startBtn = document.getElementById("btn-start-reading");
+        if (startBtn && chapters.length > 0) {
+          startBtn.addEventListener("click", () => openChapter(novelId, startIdx, Boolean(prog)));
+        }
+
+        els.chapterSearch.value = "";
+        els.encycSearch.value = "";
+        switchDetailTab(state.activeTab);
+        renderChaptersList(novel, "");
+        renderEncycGrid(novel, "");
+        syncBackButton();
+        window.scrollTo(0, 0);
+      }
+
+      function switchDetailTab(tab) {
+        state.activeTab = tab;
+        const isChapters = tab === "chapters";
+        els.tabChapters.classList.toggle("active", isChapters);
+        els.tabEncyc.classList.toggle("active", !isChapters);
+        els.panelChapters.classList.toggle("hidden", !isChapters);
+        els.panelEncyc.classList.toggle("hidden", isChapters);
+      }
+
+      function renderChaptersList(novel, query) {
+        const q = (query || "").trim().toLowerCase();
+        const prog = state.progress[novel.id];
+        els.chaptersList.innerHTML = "";
+
+        (novel.chapters || []).forEach((ch, idx) => {
+          const hay = `${ch.number || idx + 1} ${ch.title}`.toLowerCase();
+          if (q && !hay.includes(q)) return;
+
+          const isLast = prog && prog.chapterIndex === idx;
+          const item = document.createElement("div");
+          item.className = "chapter-item" + (isLast ? " is-last-read" : "");
+          item.innerHTML = `
+            <div>
+              <div class="chapter-item-title">${escapeHtml(ch.title)}</div>
+              ${isLast ? `<div class="chapter-item-sub">آخرین فصل خوانده‌شده</div>` : ""}
+            </div>
+            <span class="chapter-item-sub">‹</span>
+          `;
+          item.addEventListener("click", () => {
+            haptic("light");
+            openChapter(novel.id, idx, false);
+          });
+          els.chaptersList.appendChild(item);
+        });
+      }
+
+      function renderEncycGrid(novel, query) {
+        const q = (query || "").trim().toLowerCase();
+        const entries = (novel.encyclopedia || []).map(normalizeEntry);
+        const prog = state.progress[novel.id];
+        const chapters = novel.chapters || [];
+        const maxChNum =
+          prog && chapters[prog.maxChapterIndex]
+            ? chapters[prog.maxChapterIndex].number || prog.maxChapterIndex + 1
+            : 1;
+
+        const unlocked = entries.filter((e) => e.firstChapter <= maxChNum);
+        const lockedCount = entries.length - unlocked.length;
+
+        els.encycHint.textContent =
+          lockedCount > 0
+            ? `نمایش ${unlocked.length} کارت بازشده تا فصل ${maxChNum} (${lockedCount} کارت برای جلوگیری از اسپویلر قفل است).`
+            : `تعداد کل کارت‌های دانشنامه: ${unlocked.length}`;
+
+        els.encycGrid.innerHTML = "";
+        unlocked.forEach((entry) => {
+          const hay = `${entry.title} ${entry.subtitle} ${entry.aliases.join(" ")} ${entry.category}`.toLowerCase();
+          if (q && !hay.includes(q)) return;
+
+          const tile = document.createElement("div");
+          tile.className = "encyc-tile";
+          tile.innerHTML = `
+            <span class="badge">${escapeHtml(entry.category)}</span>
+            <div class="encyc-tile-title">${escapeHtml(entry.title)}</div>
+            ${entry.subtitle ? `<div class="encyc-tile-sub">${escapeHtml(entry.subtitle)}</div>` : ""}
+            <div class="encyc-tile-desc">${escapeHtml(entry.summary)}</div>
+          `;
+          tile.addEventListener("click", () => openModal(entry, novel));
+          els.encycGrid.appendChild(tile);
+        });
+      }
+
+      async function openChapter(novelId, chapterIndex, restoreScroll) {
+        const novel = await ensureNovelLoaded(novelId);
+        if (!novel || !novel.chapters || !novel.chapters[chapterIndex]) return openNovelsHome();
+
+        state.view = "reader";
+        state.novelId = novelId;
+        state.chapterIndex = chapterIndex;
+
+        const ch = novel.chapters[chapterIndex];
+        const entries = (novel.encyclopedia || []).map(normalizeEntry);
+        const chNum = ch.number || chapterIndex + 1;
+
+        els.headerTitle.textContent = ch.title;
+        els.headerSubtitle.textContent = novel.title;
+        els.fontControls.classList.remove("hidden");
+        els.viewNovels.classList.add("hidden");
+        els.viewDetail.classList.add("hidden");
+        els.viewReader.classList.remove("hidden");
+
+        els.readerNovelName.textContent = novel.title;
+        els.readerChapterTitle.textContent = ch.title;
+        els.footerCh.textContent = `فصل ${chapterIndex + 1} از ${novel.chapters.length}`;
+
+        // پشتیبانی از هر دو حالت: HTML تگ‌گذاری‌شده Eryua (eryua-term) یا پاراگراف ساده
+        if (ch.html) {
+          els.readerContent.innerHTML = ch.html;
+        } else {
+          const paragraphs = Array.isArray(ch.paragraphs)
+            ? ch.paragraphs
+            : String(ch.content || "").split(/\n+/).filter(Boolean);
+          els.readerContent.innerHTML = paragraphs
+            .map((p) => `<p>${renderParagraphWithEncyclopedia(p, entries, chNum)}</p>`)
+            .join("");
+        }
+
+        els.btnPrevCh.disabled = chapterIndex <= 0;
+        els.btnNextCh.disabled = chapterIndex >= novel.chapters.length - 1;
+
+        const saved = state.progress[novelId];
+        const targetScroll =
+          restoreScroll && saved && saved.chapterIndex === chapterIndex ? saved.scrollY || 0 : 0;
+
+        saveProgress(novelId, chapterIndex, targetScroll);
+        syncBackButton();
+
+        requestAnimationFrame(() => {
+          window.scrollTo(0, targetScroll);
+          updateReadingProgress();
+        });
+      }
+
+      function openModal(rawEntry, novel) {
+        const entry = normalizeEntry(rawEntry);
+        haptic("light");
+        state.modalOpen = true;
+        state.activeModalEntry = entry;
+
+        els.modalCategory.textContent = entry.category;
+        els.modalTitle.textContent = entry.title;
+        els.modalSubtitle.textContent = entry.subtitle || "";
+        els.modalSubtitle.classList.toggle("hidden", !entry.subtitle);
+        els.modalDesc.textContent = entry.summary;
+        els.modalImg.classList.remove("zoomed");
+        els.modalImgError.classList.add("hidden");
+
+        if (entry.attributes.length > 0) {
+          els.modalAttrs.classList.remove("hidden");
+          els.modalAttrs.innerHTML = entry.attributes
+            .map(
+              (a) =>
+                `<div class="attr-box"><span class="attr-label">${escapeHtml(a.label)}</span><span class="attr-val">${escapeHtml(a.value)}</span></div>`
+            )
+            .join("");
+        } else {
+          els.modalAttrs.classList.add("hidden");
+          els.modalAttrs.innerHTML = "";
+        }
+
+        const chapters = (novel && novel.chapters) || [];
+        const firstIdx = chapters.findIndex((c) => Number(c.number) === entry.firstChapter);
+        if (firstIdx > -1) {
+          els.modalActions.classList.remove("hidden");
+          els.btnJumpFirstCh.textContent = `پرش به اولین حضور (فصل ${entry.firstChapter})`;
+          els.btnJumpFirstCh.onclick = () => {
+            closeModal();
+            openChapter(novel.id, firstIdx, false);
+          };
+        } else {
+          els.modalActions.classList.add("hidden");
+        }
+
+        const src = resolveImageUrl(entry.image, novel);
+        if (src) {
+          els.modalImg.classList.add("hidden");
+          els.modalLoader.classList.remove("hidden");
+          els.modalImg.onload = () => {
+            els.modalLoader.classList.add("hidden");
+            els.modalImg.classList.remove("hidden");
+          };
+          els.modalImg.onerror = () => {
+            els.modalLoader.classList.add("hidden");
+            els.modalImg.classList.add("hidden");
+            els.modalImgError.classList.remove("hidden");
+          };
+          els.modalImg.alt = entry.title;
+          els.modalImg.src = src;
+        } else {
+          els.modalLoader.classList.add("hidden");
+          els.modalImg.classList.add("hidden");
+          els.modalImgError.classList.remove("hidden");
+        }
+
+        els.modal.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        syncBackButton();
+      }
+
+      function closeModal() {
+        state.modalOpen = false;
+        els.modal.classList.add("hidden");
+        els.modalImg.classList.remove("zoomed");
+        document.body.style.overflow = "";
+        syncBackButton();
+      }
+
+      function openAppearanceSheet() {
+        haptic("light");
+        state.sheetOpen = true;
+        els.sheet.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        syncBackButton();
+      }
+
+      function closeAppearanceSheet() {
+        state.sheetOpen = false;
+        els.sheet.classList.add("hidden");
+        document.body.style.overflow = "";
+        syncBackButton();
+      }
+
+      let scrollTimer = null;
+      function updateReadingProgress() {
+        if (state.view !== "reader") return;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 100;
+        els.progressBar.style.width = ratio + "%";
+        els.footerPct.textContent = Math.round(ratio) + "%";
+      }
+
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (state.view !== "reader") return;
+          updateReadingProgress();
+          clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(() => {
+            saveProgress(state.novelId, state.chapterIndex, Math.round(window.scrollY));
+          }, 250);
+        },
+        { passive: true }
+      );
+
+      // رویدادها
+      els.btnBack.addEventListener("click", handleBackAction);
+      els.btnAppearance.addEventListener("click", openAppearanceSheet);
+      els.sheetClose.addEventListener("click", closeAppearanceSheet);
+      els.sheetBackdrop.addEventListener("click", closeAppearanceSheet);
+
+      els.btnFontInc.addEventListener("click", () => {
+        state.prefs.fontSize = Math.min(26, state.prefs.fontSize + 1);
+        applyPrefs();
+      });
+      els.btnFontDec.addEventListener("click", () => {
+        state.prefs.fontSize = Math.max(13, state.prefs.fontSize - 1);
+        applyPrefs();
+      });
+
+      els.sliderFontSize.addEventListener("input", (e) => {
+        state.prefs.fontSize = Number(e.target.value);
+        applyPrefs();
+      });
+      els.sliderLineHeight.addEventListener("input", (e) => {
+        state.prefs.lineHeight = Number(e.target.value);
+        applyPrefs();
+      });
+
+      els.markerGrid.addEventListener("click", (e) => {
+        const chip = e.target.closest(".marker-chip");
+        if (!chip) return;
+        state.prefs.marker = chip.getAttribute("data-marker");
+        applyPrefs();
+        haptic("light");
+      });
+
+      els.tabChapters.addEventListener("click", () => switchDetailTab("chapters"));
+      els.tabEncyc.addEventListener("click", () => switchDetailTab("encyclopedia"));
+
+      els.chapterSearch.addEventListener("input", async (e) => {
+        const novel = await ensureNovelLoaded(state.novelId);
+        if (novel) renderChaptersList(novel, e.target.value);
+      });
+      els.encycSearch.addEventListener("input", async (e) => {
+        const novel = await ensureNovelLoaded(state.novelId);
+        if (novel) renderEncycGrid(novel, e.target.value);
+      });
+
+      els.btnPrevCh.addEventListener("click", () => {
+        if (state.chapterIndex > 0) openChapter(state.novelId, state.chapterIndex - 1, false);
+      });
+      els.btnNextCh.addEventListener("click", async () => {
+        const novel = await ensureNovelLoaded(state.novelId);
+        if (novel && state.chapterIndex < (novel.chapters || []).length - 1) {
+          openChapter(state.novelId, state.chapterIndex + 1, false);
+        }
+      });
+      els.btnToc.addEventListener("click", () => openNovelDetail(state.novelId));
+
+      // کلیک روی کلمات هایلایت‌شده (پشتیبانی از هم encyc-term و هم eryua-term)
+      els.readerContent.addEventListener("click", async (e) => {
+        const termEl = e.target.closest(".encyc-term, .eryua-term");
+        if (!termEl) return;
+        const novel = await ensureNovelLoaded(state.novelId);
+        if (!novel) return;
+        const id = termEl.getAttribute("data-encyc-id") || termEl.getAttribute("data-entry-id") || termEl.getAttribute("data-id");
+        const entry = (novel.encyclopedia || []).find((item) => (item.id || item.entryId) === id);
+        if (entry) openModal(entry, novel);
+      });
+
+      els.modalClose.addEventListener("click", closeModal);
+      els.modalBackdrop.addEventListener("click", closeModal);
+      els.modalImgWrap.addEventListener("click", () => {
+        if (!els.modalImg.classList.contains("hidden")) {
+          els.modalImg.classList.toggle("zoomed");
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (state.sheetOpen) closeAppearanceSheet();
+          else if (state.modalOpen) closeModal();
+        }
+      });
+
+      async function tryLoadExternalLibrary() {
+        if (window.location.protocol !== "https:" && window.location.protocol !== "http:") {
+          return;
+        }
+        try {
+          const res = await fetch("./library.json", { cache: "no-cache" });
+          if (res.ok) {
+            const json = await res.json();
+            if (json && Array.isArray(json.novels) && json.novels.length > 0) {
+              state.library = json;
+            }
+          }
+        } catch (e) {}
+      }
+
+      async function handleDeepLink() {
+        const params = new URLSearchParams(window.location.search || "");
+        let novelId = params.get("novel");
+        let chNum = Number(params.get("ch"));
+
+        const startParam = tg && tg.initDataUnsafe ? tg.initDataUnsafe.start_param : "";
+        if (!novelId && startParam) {
+          const parts = startParam.split("__");
+          novelId = parts[0];
+          chNum = Number(parts[1]);
+        }
+
+        if (novelId && getNovelSummary(novelId)) {
+          const novel = await ensureNovelLoaded(novelId);
+          if (novel && chNum > 0) {
+            const idx = (novel.chapters || []).findIndex((c) => Number(c.number) === chNum);
+            if (idx > -1) return openChapter(novelId, idx, false);
+          }
+          return openNovelDetail(novelId);
+        }
+        openNovelsHome();
+      }
+
+      buildPalettePicker();
+      applyPrefs();
+      tryLoadExternalLibrary().then(handleDeepLink);
+    })();
+  </script>
+</body>
+</html>
