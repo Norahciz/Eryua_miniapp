@@ -2029,6 +2029,132 @@ html[data-marker="badge-chip"] .eryua-term::before {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   9. V2.1 UPGRADE: DISTINCT WEBNOVEL PORTAL THEME + READER ISOLATION + VISUAL GENRE CARDS
+   ========================================================================== */
+body:not(.reader-active) {
+  --bg: #0A0D16;
+  --surface: #111726;
+  --card: #161E31;
+  --elevated: #1E2942;
+  --primary: #F5A623;
+  --primary-on: #1C1202;
+  --primary-soft: rgba(245, 166, 35, 0.14);
+  --secondary: #7C8CFF;
+  --text: #F1F5F9;
+  --hint: #94A3B8;
+  --border: #24304A;
+  --glow-1: rgba(124, 140, 255, 0.22);
+  --glow-2: rgba(245, 166, 35, 0.16);
+  --scrim: rgba(7, 10, 18, 0.80);
+  background: #0A0D16;
+  color: #F1F5F9;
+}
+
+/* CRITICAL FIX: Completely hide Lobby & Lobby Chrome when Reader is active */
+body.reader-active #view-lobby,
+body.reader-active #view-detail,
+body.reader-active .lobby-header,
+body.reader-active .bottom-nav {
+  display: none !important;
+}
+
+/* Keep Live Canvas exclusively inside Reader mode so Lobby stays crisp and distinct */
+body:not(.reader-active) #eryua-live-canvas {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+body.reader-active #eryua-live-canvas {
+  opacity: 1;
+  visibility: visible;
+  z-index: 1;
+}
+
+/* Ensure Reader sits cleanly above canvas with solid theme backdrop */
+body.reader-active {
+  background: var(--bg);
+  color: var(--text);
+}
+#view-reader {
+  background: transparent;
+  z-index: 60;
+}
+
+/* Visual WebNovel Genre Cards */
+.genre-visual-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  scrollbar-width: none;
+}
+.genre-visual-strip::-webkit-scrollbar { display: none; }
+
+.genre-vcard {
+  position: relative;
+  flex: 0 0 116px;
+  height: 76px;
+  border-radius: 15px;
+  padding: 10px 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  transition: transform 160ms var(--ease), border-color 160ms ease, box-shadow 160ms ease;
+}
+.genre-vcard:active { transform: scale(0.96); }
+.genre-vcard.is-active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-soft), 0 10px 24px rgba(0, 0, 0, 0.42);
+  transform: translateY(-2px);
+}
+.genre-vcard-icon {
+  position: absolute;
+  bottom: -6px;
+  inset-inline-end: -4px;
+  width: 48px;
+  height: 48px;
+  opacity: 0.24;
+  pointer-events: none;
+}
+.genre-vcard.is-active .genre-vcard-icon {
+  opacity: 0.38;
+}
+.genre-vcard-badge {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.36);
+  color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(4px);
+}
+.genre-vcard-title {
+  position: relative;
+  z-index: 1;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Enhanced WebNovel Hero Card */
+body:not(.reader-active) .hero-card {
+  background:
+    radial-gradient(circle at 12% 15%, rgba(124, 140, 255, 0.28), transparent 52%),
+    radial-gradient(circle at 88% 85%, rgba(245, 166, 35, 0.20), transparent 50%),
+    linear-gradient(145deg, #172036 0%, #101625 100%);
+  border: 1px solid rgba(124, 140, 255, 0.26);
+}
+
 </style>
 </head>
 <body>
@@ -2092,7 +2218,7 @@ html[data-marker="badge-chip"] .eryua-term::before {
       <div class="sec-head">
         <h2 class="sec-title">دسته بندی ژانرها</h2>
       </div>
-      <div class="pill-strip" id="homeGenrePills"></div>
+      <div class="genre-visual-strip" id="homeGenrePills"></div>
 
       <div class="sec-head">
         <h2 class="sec-title">برترین رمان ها</h2>
@@ -2127,7 +2253,7 @@ html[data-marker="badge-chip"] .eryua-term::before {
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
         <input type="search" id="exploreSearchInput" class="search-input" placeholder="جستجوی نام رمان، نویسنده یا ژانر...">
       </div>
-      <div class="pill-strip" id="exploreGenrePills"></div>
+      <div class="genre-visual-strip" id="exploreGenrePills"></div>
       <div class="novels-grid" id="exploreNovelsGrid" style="margin-top:10px;"></div>
     </section>
 
@@ -3889,6 +4015,32 @@ html[data-marker="badge-chip"] .eryua-term::before {
   /* ========================================================================
      10. WEBNOVEL LOBBY RENDERING (HOME, LIBRARY, EXPLORE, PROFILE)
      ======================================================================== */
+
+  const GENRE_VISUALS = {
+    "همه":         { bg: "linear-gradient(135deg, #312E81 0%, #1E1B4B 100%)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' },
+    "شیانشیا":     { bg: "linear-gradient(135deg, #0F766E 0%, #064E3B 100%)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>' },
+    "تهذیب روح":   { bg: "linear-gradient(135deg, #B45309 0%, #78350F 100%)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18 4.5 4.5 0 0 1 0-9 4.5 4.5 0 0 0 0-9z"/></svg>' },
+    "فانتزی شرقی": { bg: "linear-gradient(135deg, #6D28D9 0%, #3B0764 100%)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg>' },
+    "موریم":       { bg: "linear-gradient(135deg, #BE123C 0%, #4C0519 100%)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>' },
+    "هنرهای رزمی": { bg: "linear-gradient(135deg, #0369A1 0%, #0C4A6E 100%)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' },
+    "انتقام":      { bg: "linear-gradient(135deg, #991B1B 0%, #1F1215 100%)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>' }
+  };
+  const FALLBACK_GENRE_BG = [
+    "linear-gradient(135deg, #1D4ED8 0%, #1E3A8A 100%)",
+    "linear-gradient(135deg, #7E22CE 0%, #4C1D95 100%)",
+    "linear-gradient(135deg, #047857 0%, #064E3B 100%)",
+    "linear-gradient(135deg, #C2410C 0%, #7C2D12 100%)"
+  ];
+  function renderGenreCard(g, active, attrName, idx) {
+    const vis = GENRE_VISUALS[g] || { bg: FALLBACK_GENRE_BG[idx % FALLBACK_GENRE_BG.length], icon: GENRE_VISUALS["همه"].icon };
+    const cnt = g === "همه" ? library.novels.length : library.novels.filter((n) => (n.genre || []).includes(g)).length;
+    return `<button type="button" class="genre-vcard ${g === active ? "is-active" : ""}" style="background:${vis.bg}" ${attrName}="${escHtml(g)}">
+      <span class="genre-vcard-badge">${toFa(cnt)} عنوان</span>
+      <span class="genre-vcard-title">${escHtml(g)}</span>
+      <span class="genre-vcard-icon" aria-hidden="true">${vis.icon}</span>
+    </button>`;
+  }
+
   function allGenres() {
     const set = new Set(["همه"]);
     for (const n of library.novels) {
@@ -3978,8 +4130,8 @@ html[data-marker="badge-chip"] .eryua-term::before {
 
     // Genre Pills
     const genres = allGenres();
-    document.getElementById("homeGenrePills").innerHTML = genres.map((g) =>
-      `<button type="button" class="filter-pill ${g === activeGenre ? "is-active" : ""}" data-home-genre="${escHtml(g)}">${escHtml(g)}</button>`
+    document.getElementById("homeGenrePills").innerHTML = genres.map((g, i) =>
+      renderGenreCard(g, activeGenre, "data-home-genre", i)
     ).join("");
 
     // Filtered Novels Grid
@@ -4062,8 +4214,8 @@ html[data-marker="badge-chip"] .eryua-term::before {
 
   function renderExploreTab() {
     const q = normFa((document.getElementById("exploreSearchInput").value || "").trim().toLowerCase());
-    document.getElementById("exploreGenrePills").innerHTML = allGenres().map((g) =>
-      `<button type="button" class="filter-pill ${g === exploreGenre ? "is-active" : ""}" data-explore-genre="${escHtml(g)}">${escHtml(g)}</button>`
+    document.getElementById("exploreGenrePills").innerHTML = allGenres().map((g, i) =>
+      renderGenreCard(g, exploreGenre, "data-explore-genre", i)
     ).join("");
 
     const list = library.novels.filter((n) => {
