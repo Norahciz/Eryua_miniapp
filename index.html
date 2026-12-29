@@ -3957,12 +3957,12 @@ body:not(.reader-active) .hero-card {
   function isHttp() {
     return location.protocol === "http:" || location.protocol === "https:";
   }
-  async function fetchJsonSafe(url, timeoutMs = 4500) {
+  async function fetchJsonSafe(url, timeoutMs = 15000, cacheMode = "no-store") {
     if (!isHttp()) return null;
     const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
     const t = ac ? setTimeout(() => ac.abort(), timeoutMs) : null;
     try {
-      const res = await fetch(url, { cache: "no-store", signal: ac?.signal });
+      const res = await fetch(url, { cache: cacheMode, signal: ac?.signal });
       if (!res.ok) return null;
       return await res.json();
     } catch (_) { return null; }
@@ -3970,7 +3970,7 @@ body:not(.reader-active) .hero-card {
   }
 
   async function loadLibraryData() {
-    const remote = await fetchJsonSafe("./library.json");
+    const remote = await fetchJsonSafe("./library.json", 12000, "no-store");
     if (remote && Array.isArray(remote.novels) && remote.novels.length > 0) {
       library = remote;
       if (remote.appMeta?.subtitle) {
@@ -3983,12 +3983,17 @@ body:not(.reader-active) .hero-card {
     if (!novel) return [];
     if (Array.isArray(novel.chapters) && novel.chapters.length > 0) return novel.chapters;
     if (!novel.dataUrl) return [];
-    const payload = await fetchJsonSafe(novel.dataUrl);
+    showToast("در حال دریافت فصل ها...");
+    let payload = await fetchJsonSafe(novel.dataUrl, 45000, "default");
+    if (!payload && novel.dataUrl.includes("/")) {
+      const flatUrl = "./" + novel.dataUrl.split("/").pop();
+      payload = await fetchJsonSafe(flatUrl, 45000, "default");
+    }
     if (!payload) return [];
     const chs = Array.isArray(payload) ? payload : (Array.isArray(payload.chapters) ? payload.chapters : []);
     novel.chapters = chs;
     novel.chapterCount = Math.max(Number(novel.chapterCount) || 0, chs.length);
-    if (!Array.isArray(novel.encyclopedia) && Array.isArray(payload.encyclopedia)) {
+    if ((!Array.isArray(novel.encyclopedia) || novel.encyclopedia.length === 0) && Array.isArray(payload.encyclopedia)) {
       novel.encyclopedia = payload.encyclopedia;
     }
     return chs;
