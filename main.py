@@ -171,24 +171,105 @@ def gh_get_json(repo, path, default_val):
     return default_val, None
 
 
+_SEEN_UPDATES = set()
+_SEEN_FILE = "/tmp/eryua_seen_updates.json"
+
+
+def is_duplicate_update(update_id):
+    if update_id is None:
+        return False
+    uid = str(update_id)
+    if uid in _SEEN_UPDATES:
+        return True
+    seen = []
+    try:
+        if os.path.exists(_SEEN_FILE):
+            with open(_SEEN_FILE, "r", encoding="utf-8") as sf:
+                seen = json.load(sf) or []
+    except Exception:
+        seen = []
+    if uid in seen:
+        _SEEN_UPDATES.add(uid)
+        return True
+    seen.append(uid)
+    seen = seen[-200:]
+    _SEEN_UPDATES.add(uid)
+    try:
+        with open(_SEEN_FILE, "w", encoding="utf-8") as sf:
+            json.dump(seen, sf)
+    except Exception:
+        pass
+    return False
+
+
 def gh_put_bytes(repo, path, raw_bytes, message="Upload by Eryua Bot"):
     owner = env("GITHUB_OWNER", "norahciz")
-    status, existing = gh_request("GET", f"/repos/{owner}/{repo}/contents/{path}")
-    payload = {
-        "message": message,
-        "content": base64.b64encode(raw_bytes).decode("ascii"),
-    }
-    if status == 200 and existing.get("sha"):
-        payload["sha"] = existing["sha"]
-    st, res = gh_request("PUT", f"/repos/{owner}/{repo}/contents/{path}", payload)
-    if st not in (200, 201):
-        raise RuntimeError(f"خطای آپلود در گیت‌هاب ({repo}/{path}): {res.get('message', st)}")
-    return f"https://{owner}.github.io/{repo}/{path}"
+    b64_content = base64.b64encode(raw_bytes).decode("ascii")
+    last_err = None
+    for _attempt in range(2):
+        status, existing = gh_request("GET", f"/repos/{owner}/{repo}/contents/{path}")
+        payload = {
+            "message": message,
+            "content": b64_content,
+        }
+        if status == 200 and existing.get("sha"):
+            payload["sha"] = existing["sha"]
+        st, res = gh_request("PUT", f"/repos/{owner}/{repo}/contents/{path}", payload)
+        if st in (200, 201):
+            return f"https://{owner}.github.io/{repo}/{path}"
+        last_err = res.get("message", st)
+        if st != 409:
+            break
+    raise RuntimeError(f"خطای آپلود در گیت‌هاب ({repo}/{path}): {last_err}")
 
 
 def gh_put_json(repo, path, obj, message="Update JSON by Eryua Bot"):
     raw = json.dumps(obj, ensure_ascii=False, indent=2).encode("utf-8")
     return gh_put_bytes(repo, path, raw, message)
+
+
+def gh_commit_many_texts(repo, path_to_text, message="Batch upload by Eryua Bot"):
+    """Commit many UTF-8 text/JSON files in ONE atomic GitHub commit (4 HTTP requests total)."""
+    if not path_to_text:
+        return True
+    owner = env("GITHUB_OWNER", "norahciz")
+    st, ref_data = gh_request("GET", f"/repos/{owner}/{repo}/git/ref/heads/main")
+    if st != 200 or not ref_data.get("object", {}).get("sha"):
+        # Fallback if repo branch ref isn't ready
+        for p, txt in path_to_text.items():
+            gh_put_bytes(repo, p, txt.encode("utf-8"), message)
+        return True
+    head_sha = ref_data["object"]["sha"]
+    st2, commit_data = gh_request("GET", f"/repos/{owner}/{repo}/git/commits/{head_sha}")
+    if st2 != 200 or not commit_data.get("tree", {}).get("sha"):
+        for p, txt in path_to_text.items():
+            gh_put_bytes(repo, p, txt.encode("utf-8"), message)
+        return True
+    base_tree_sha = commit_data["tree"]["sha"]
+    tree_entries = [
+        {"path": p, "mode": "100644", "type": "blob", "content": txt}
+        for p, txt in path_to_text.items()
+    ]
+    st3, tree_res = gh_request("POST", f"/repos/{owner}/{repo}/git/trees", {
+        "base_tree": base_tree_sha,
+        "tree": tree_entries,
+    })
+    if st3 not in (200, 201) or not tree_res.get("sha"):
+        raise RuntimeError(f"خطای ساخت درخت گیت‌هاب ({repo}): {tree_res.get('message', st3)}")
+    st4, new_commit = gh_request("POST", f"/repos/{owner}/{repo}/git/commits", {
+        "message": message,
+        "tree": tree_res["sha"],
+        "parents": [head_sha],
+    })
+    if st4 not in (200, 201) or not new_commit.get("sha"):
+        raise RuntimeError(f"خطای ساخت کامیت گیت‌هاب ({repo}): {new_commit.get('message', st4)}")
+    st5, upd_res = gh_request("PATCH", f"/repos/{owner}/{repo}/git/refs/heads/main", {
+        "sha": new_commit["sha"],
+        "force": False,
+    })
+    if st5 not in (200, 201):
+        raise RuntimeError(f"خطای به‌روزرسانی شاخه گیت‌هاب ({repo}): {upd_res.get('message', st5)}")
+    return True
 
 
 # ---------------------------------------------------------------------------
@@ -338,6 +419,7 @@ def parse_and_publish_epub(epub_bytes, cfg):
                 uploaded_images += 1
 
         chapter_meta = []
+        chapter_batch = {}
         ch_num = 0
         for sid in spine_ids:
             item = manifest.get(sid)
@@ -362,8 +444,10 @@ def parse_and_publish_epub(epub_bytes, cfg):
                 "paragraphs": paragraphs,
                 "images": resolved_imgs,
             }
-            gh_put_json(book_repo, f"books/{slug}/chapters/{ch_file}", ch_obj, f"Add {slug} {ch_file}")
+            chapter_batch[f"books/{slug}/chapters/{ch_file}"] = json.dumps(ch_obj, ensure_ascii=False, indent=2)
             chapter_meta.append({"num": ch_num, "title": ch_obj["title"], "file": ch_file})
+        if chapter_batch:
+            gh_commit_many_texts(book_repo, chapter_batch, f"Publish {slug} ({ch_num} chapters)")
 
         catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
         books = [b for b in catalog.get("books", []) if b.get("id") != slug]
@@ -379,6 +463,8 @@ def parse_and_publish_epub(epub_bytes, cfg):
             "hasIllustrations": uploaded_images > 0,
             "chapters": chapter_meta,
         })
+        if not catalog.get("botApiUrl"):
+            catalog["botApiUrl"] = "https://eryua-bot.fra.appwrite.run"
         catalog["books"] = books
         if slug in catalog.get("hiddenIds", []):
             catalog["hiddenIds"] = [x for x in catalog["hiddenIds"] if x != slug]
@@ -759,7 +845,9 @@ def main(context):
         except Exception as e:
             return json_resp(context, {"ok": False, "error": str(e)}, 500)
 
-    # Route 2: Telegram Bot Webhook
+    # Route 2: Telegram Bot Webhook (deduplicate Telegram timeout retries)
+    if isinstance(update, dict) and is_duplicate_update(update.get("update_id")):
+        return json_resp(context, {"ok": True, "dedup": True})
     msg = update.get("message") or {}
     if not msg:
         return json_resp(context, {"ok": True})
