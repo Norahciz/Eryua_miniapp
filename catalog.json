@@ -2,7 +2,9 @@
   "version": 2,
   "botApiUrl": "https://eryua-bot.fra.appwrite.run",
   "hiddenIds": [],
-  "order": [],
+  "order": [
+    "sword-god-in-world-of-magic-volume-1"
+  ],
   "overrides": {},
   "books": [
     {
