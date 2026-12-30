@@ -5,7 +5,14 @@
   "order": [
     "sword-god-in-world-of-magic-volume-1"
   ],
-  "overrides": {},
+  "overrides": {
+    "sword-god-in-world-of-magic-volume-1": {
+      "category": "فانتزی تاریک",
+      "tags": [
+        "فانتزی تاریک"
+      ]
+    }
+  },
   "books": [
     {
       "id": "sword-god-in-world-of-magic-volume-1",
