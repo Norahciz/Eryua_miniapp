@@ -591,40 +591,25 @@
 
 
   /* ==========================================================================
-     ACCOUNT, LOGIN & APPWRITE CLOUD SYNC MODAL (V11)
+     CLEAN PROFILE PILL & EDIT MODAL (V13)
      ========================================================================== */
   #eryua-portal .p-account-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     padding: 5px 11px;
     border-radius: 999px;
-    border: 1px solid rgba(214, 178, 111, 0.42);
-    background: linear-gradient(135deg, rgba(214, 178, 111, 0.18), rgba(214, 178, 111, 0.06));
+    border: 1px solid rgba(214, 178, 111, 0.34);
+    background: rgba(214, 178, 111, 0.10);
     color: var(--p-ink);
     font-family: inherit;
     font-size: 11.5px;
     font-weight: 800;
     cursor: pointer;
-    transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease;
+    transition: transform 0.15s ease, background 0.18s ease;
     white-space: nowrap;
   }
   #eryua-portal .p-account-pill:active { transform: scale(0.96); }
-  #eryua-portal .p-account-pill.is-authed {
-    border-color: rgba(94, 209, 152, 0.50);
-    background: linear-gradient(135deg, rgba(94, 209, 152, 0.18), rgba(214, 178, 111, 0.08));
-  }
-  #eryua-portal .p-account-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #d6b26f;
-    flex-shrink: 0;
-  }
-  #eryua-portal .p-account-pill.is-authed .p-account-dot {
-    background: #5ed198;
-    box-shadow: 0 0 8px rgba(94, 209, 152, 0.7);
-  }
   .eryua-acc-backdrop {
     position: fixed;
     inset: 0;
@@ -642,11 +627,11 @@
   .eryua-acc-backdrop.is-open { display: flex; }
   .eryua-acc-dialog {
     width: 100%;
-    max-width: 440px;
-    max-height: 88dvh;
+    max-width: 400px;
+    max-height: 86dvh;
     overflow-y: auto;
     background: linear-gradient(180deg, #17141f 0%, #100e16 100%);
-    border: 1px solid rgba(214, 178, 111, 0.34);
+    border: 1px solid rgba(214, 178, 111, 0.30);
     border-radius: 22px;
     padding: 18px;
     color: #f4efe6;
@@ -680,39 +665,13 @@
     align-items: center;
     justify-content: center;
   }
-  .eryua-acc-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    padding: 4px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    margin-bottom: 14px;
-  }
-  .eryua-acc-tab {
-    border: none;
-    background: transparent;
-    color: #b7aec2;
-    font-family: inherit;
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 8px 10px;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-  .eryua-acc-tab.is-active {
-    background: rgba(214, 178, 111, 0.22);
-    color: #f5dfb0;
-  }
   .eryua-acc-field {
     display: grid;
     gap: 5px;
-    margin-bottom: 11px;
+    margin-bottom: 12px;
   }
   .eryua-acc-label {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #cfc6da;
   }
@@ -746,91 +705,6 @@
     transition: opacity 0.15s ease, transform 0.15s ease;
   }
   .eryua-acc-btn:active { transform: scale(0.98); }
-  .eryua-acc-btn--tg {
-    background: linear-gradient(135deg, #2aabee, #1d86c2);
-    border-color: rgba(42, 171, 238, 0.55);
-    color: #ffffff;
-    margin-bottom: 12px;
-  }
-  .eryua-acc-btn--ghost {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.14);
-    color: #f4efe6;
-  }
-  .eryua-acc-btn--danger {
-    background: rgba(235, 87, 87, 0.14);
-    border-color: rgba(235, 87, 87, 0.40);
-    color: #ffb4b4;
-  }
-  .eryua-acc-status {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 9px 12px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    font-size: 11.5px;
-    margin-bottom: 12px;
-  }
-  .eryua-acc-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-  }
-  .eryua-acc-badge--ok {
-    background: rgba(94, 209, 152, 0.16);
-    color: #7ee8b2;
-    border: 1px solid rgba(94, 209, 152, 0.35);
-  }
-  .eryua-acc-badge--warn {
-    background: rgba(214, 178, 111, 0.16);
-    color: #f1d498;
-    border: 1px solid rgba(214, 178, 111, 0.35);
-  }
-  .eryua-acc-msg {
-    font-size: 12px;
-    padding: 8px 11px;
-    border-radius: 10px;
-    margin-bottom: 10px;
-    display: none;
-  }
-  .eryua-acc-msg.is-show { display: block; }
-  .eryua-acc-msg--err {
-    background: rgba(235, 87, 87, 0.16);
-    border: 1px solid rgba(235, 87, 87, 0.42);
-    color: #ffc2c2;
-  }
-  .eryua-acc-msg--ok {
-    background: rgba(94, 209, 152, 0.16);
-    border: 1px solid rgba(94, 209, 152, 0.42);
-    color: #b7f7d4;
-  }
-  .eryua-acc-grid2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .eryua-acc-details {
-    margin-top: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 14px;
-    padding: 10px 12px;
-    background: rgba(255, 255, 255, 0.025);
-  }
-  .eryua-acc-details summary {
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 700;
-    color: #d6b26f;
-    list-style: none;
-  }
 
   /* Toast */
   .eryua-toast {
@@ -1979,16 +1853,13 @@ html, body {
         </div>
       </div>
       <div class="p-header-actions">
-        <div class="p-world-switch" role="tablist" aria-label="جابجایی میان دو جهان">
-          <button type="button" class="p-world-btn is-active" id="p-sw-portal">پورتال</button>
-          <button type="button" class="p-world-btn" id="p-sw-reader" onclick="switchToReaderWorld()">کتاب‌خوان Pro ⇄</button>
-        </div>
+        <button type="button" class="p-account-pill" id="p-quick-reader-btn" onclick="switchToReaderWorld()" aria-label="کتاب‌خوان">📖 کتاب‌خوان</button>
         <button type="button" class="p-pill-stat" id="p-wisdom-pill" title="امتیاز خرد">
           <span>✦</span>
           <span id="p-wisdom-val">۲۴۰</span>
           <span>خرد</span>
         </button>
-        <button type="button" class="p-account-pill" id="p-account-btn" onclick="openAccountModal()" aria-label="حساب کاربری و ورود"><span class="p-account-dot"></span><span id="p-account-btn-label">ورود</span></button>
+        <button type="button" class="p-account-pill" id="p-account-btn" onclick="openAccountModal()" aria-label="پروفایل"><span>👤</span><span id="p-account-btn-label">پروفایل</span></button>
         <button type="button" class="p-icon-btn" id="p-search-btn" aria-label="جستجو">🔍</button>
       </div>
     </div>
@@ -3578,24 +3449,18 @@ function renderHomeTab() {
     { novelId:"rtoc", ch:2, label:"فصل ۲: نخستین سال‌های شاگردی", time:"۳ روز پیش" }
   ];
   return `
-    <div class="p-reader-launch-banner">
-      <div>
-        <strong>📖 کتاب‌خوان مستقل Eryua Reader Pro v1.80</strong>
-        <span>تم‌های زنده، چرخه شبانه‌روزی و ۴ فصل · ۲۱ پالت · ۴۸ فونت · مرکز کنترل ۲۶ ابزاره · استودیو صوتی ۵۳ صدا</span>
-      </div>
-      <button type="button" class="p-reader-launch-cta" onclick="switchToReaderWorld()">ورود به کتاب‌خوان ⇄</button>
-    </div>
+
     <section class="p-resume-hero">
       <div class="p-cover-box" style="width:78px;">${makeCoverSvg(cur)}</div>
       <div style="min-width:0;">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-          <span style="font-size:11px;color:var(--p-gold);font-weight:700;">ادامه مطالعه در کتاب‌خوان مستقل</span>
+          <span style="font-size:11px;color:var(--p-gold);font-weight:700;">ادامه مطالعه</span>
           ${cur.isCollector ? `<span class="p-collector-badge">✦ کلکسیونی</span>` : ""}
         </div>
         <h1 style="margin:0;font-size:17px;font-weight:800;">${escHtml(cur.title)}</h1>
         <div style="font-size:12px;color:var(--p-ink-soft);margin:3px 0 10px;">فصل ${toFa(curCh)} از ${toFa(cur.totalChapters)} ${cur.unit} · ${escHtml(cur.cadence)}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="p-btn p-btn-gold p-btn-sm" data-read-novel="${cur.id}" data-read-ch="${curCh}">📖 ورود به کتاب‌خوان</button>
+          <button type="button" class="p-btn p-btn-gold p-btn-sm" data-read-novel="${cur.id}" data-read-ch="${curCh}">📖 ادامه خواندن</button>
           <button type="button" class="p-btn p-btn-sm" data-open-novel="${cur.id}">جزئیات و هم‌خون‌ها</button>
         </div>
       </div>
@@ -4019,24 +3884,19 @@ function renderProfileTab() {
   return `
     ${(() => {
       const acc = getActiveAccount();
-      const awReady = isAppwriteConfigured();
       const avatarChar = escHtml((acc.displayName || "ا").trim().charAt(0) || "✦");
-      const subLine = acc.isLoggedIn
-        ? `${acc.provider === "telegram" ? "تلگرام" : (acc.email || "حساب ابری")} · ${awReady ? "متصل به Appwrite" : "ذخیره محلی"}`
-        : "مهمان (وارد نشده) · برای ذخیره ابری وارد شوید";
       return `<div class="p-card p-card--collector" style="padding:16px;margin-top:14px;display:grid;gap:12px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <div style="display:flex;align-items:center;gap:12px;">
             <div class="p-brand-mark" style="width:48px;height:48px;font-size:20px;">${avatarChar}</div>
             <div>
               <h2 style="margin:0;font-size:16px;">${escHtml(acc.displayName || "خواننده اریوآ")}</h2>
-              <div style="font-size:11.5px;color:var(--p-gold);margin-top:2px;">${escHtml(subLine)}</div>
+              ${acc.username ? `<div style="font-size:11.5px;color:var(--p-gold);margin-top:2px;" dir="ltr">@${escHtml(acc.username)}</div>` : ""}
               <div style="font-size:12px;color:var(--p-ink-soft);margin-top:2px;">رتبه: جوینده خرد · ${toFa(S.wisdom)} امتیاز · ${toFa(S.streak)} روز زنجیره</div>
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="p-btn p-btn-sm p-btn-gold" onclick="openAccountModal()">${acc.isLoggedIn ? "👤 مدیریت حساب" : "🔐 ورود / ثبت‌نام"}</button>
-            ${acc.isLoggedIn && awReady ? `<button type="button" class="p-btn p-btn-sm" onclick="syncAccountToAppwrite(true)">☁️ همگام‌سازی</button>` : ""}
+            <button type="button" class="p-btn p-btn-sm p-btn-gold" onclick="openAccountModal()">✏️ ویرایش پروفایل</button>
             <button type="button" class="p-btn p-btn-sm" id="p-backup-btn">⋯ پشتیبان‌گیری</button>
           </div>
         </div>
@@ -7080,7 +6940,7 @@ window.addEventListener("message", ev => {
 
 
 /* ==========================================================================
-   V11: ZERO-CDN ACCOUNT, TELEGRAM AUTO-LOGIN & APPWRITE CLOUD ENGINE
+   V13: SILENT AUTO-TELEGRAM ACCOUNT & BACKGROUND APPWRITE TABLESDB SYNC
    ========================================================================== */
 const ERYUA_APPWRITE_CONFIG = {
   endpoint: "https://fra.cloud.appwrite.io/v1",
@@ -7089,43 +6949,51 @@ const ERYUA_APPWRITE_CONFIG = {
   tableId: "eryua_users"
 };
 
-const ERYUA_ACC_STORAGE_KEY = "eryua_v11_account";
-const ERYUA_AW_CFG_KEY = "eryua_v11_appwrite_cfg";
-
-let accModalTab = "login";
+const ERYUA_ACC_STORAGE_KEY = "eryua_v12_account";
 let accSyncTimer = null;
 
-function getAppwriteConfig() {
-  let saved = null;
+function parseTelegramUserFromAnywhere() {
   try {
-    const raw = localStorage.getItem(ERYUA_AW_CFG_KEY);
-    if (raw) saved = JSON.parse(raw);
+    const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+    if (u && u.id) return u;
   } catch (_) {}
-  return {
-    endpoint: ((saved && saved.endpoint) || ERYUA_APPWRITE_CONFIG.endpoint || "").trim().replace(/\/+$/, ""),
-    projectId: ((saved && saved.projectId) || ERYUA_APPWRITE_CONFIG.projectId || "").trim(),
-    databaseId: ((saved && saved.databaseId) || ERYUA_APPWRITE_CONFIG.databaseId || "eryua_db").trim(),
-    tableId: ((saved && saved.tableId) || ERYUA_APPWRITE_CONFIG.tableId || "eryua_users").trim()
-  };
-}
 
-function isAppwriteConfigured() {
-  const cfg = getAppwriteConfig();
-  return Boolean(cfg.endpoint && cfg.projectId && cfg.endpoint.startsWith("https://"));
+  const sources = [];
+  try { if (window.location.hash) sources.push(window.location.hash.replace(/^#/, "")); } catch (_) {}
+  try { if (window.location.search) sources.push(window.location.search.replace(/^\?/, "")); } catch (_) {}
+  try {
+    const ss = sessionStorage.getItem("__telegram__initParams");
+    if (ss) {
+      const parsed = JSON.parse(ss);
+      if (parsed && parsed.tgWebAppData) sources.push("tgWebAppData=" + encodeURIComponent(parsed.tgWebAppData));
+    }
+  } catch (_) {}
+
+  for (const raw of sources) {
+    try {
+      const p1 = new URLSearchParams(raw);
+      const initData = p1.get("tgWebAppData") || raw;
+      const p2 = new URLSearchParams(initData);
+      const userStr = p2.get("user");
+      if (userStr) {
+        const u = JSON.parse(userStr);
+        if (u && u.id) return u;
+      }
+    } catch (_) {}
+  }
+  return null;
 }
 
 function getActiveAccount() {
   const fallback = {
-    isLoggedIn: false,
-    provider: "guest",
+    isLoggedIn: true,
+    provider: "web",
     userId: "",
     telegramId: null,
     username: "",
-    email: "",
     displayName: "خواننده اریوآ",
     bio: "",
-    autoSync: true,
-    lastSyncAt: ""
+    autoSync: true
   };
   try {
     const raw = localStorage.getItem(ERYUA_ACC_STORAGE_KEY);
@@ -7144,25 +7012,11 @@ function saveActiveAccount(acc) {
 }
 
 function updateAccountHeaderUI() {
-  const btn = document.getElementById("p-account-btn");
   const lbl = document.getElementById("p-account-btn-label");
-  if (!btn || !lbl) return;
+  if (!lbl) return;
   const acc = getActiveAccount();
-  if (acc.isLoggedIn) {
-    btn.classList.add("is-authed");
-    const shortName = (acc.displayName || acc.username || "حساب").trim().split(/\s+/)[0].slice(0, 11);
-    lbl.textContent = shortName;
-  } else {
-    btn.classList.remove("is-authed");
-    lbl.textContent = "ورود";
-  }
-}
-
-function showAccMsg(text, isErr) {
-  const el = document.getElementById("eryua-acc-msg");
-  if (!el) { showToast(text); return; }
-  el.textContent = text;
-  el.className = "eryua-acc-msg is-show " + (isErr ? "eryua-acc-msg--err" : "eryua-acc-msg--ok");
+  const shortName = (acc.displayName || acc.username || "پروفایل").trim().split(/\s+/)[0].slice(0, 12);
+  lbl.textContent = shortName || "پروفایل";
 }
 
 function openAccountModal() {
@@ -7180,177 +7034,56 @@ function closeAccountModal() {
   if (typeof syncTelegramBackButton === "function") syncTelegramBackButton();
 }
 
-function setAccModalTab(tab) {
-  accModalTab = tab;
-  renderAccountModalBody();
-}
-
-function renderAppwriteConfigAccordion() {
-  const cfg = getAppwriteConfig();
-  return `
-    <details class="eryua-acc-details">
-      <summary>⚙️ تنظیمات دیتابیس Appwrite (متصل و آماده)</summary>
-      <div style="margin-top:10px;display:grid;gap:8px;">
-        <div class="eryua-acc-field" style="margin-bottom:0;">
-          <label class="eryua-acc-label" for="aw-cfg-endpoint">API Endpoint</label>
-          <input id="aw-cfg-endpoint" class="eryua-acc-input" dir="ltr" value="${escHtml(cfg.endpoint)}" />
-        </div>
-        <div class="eryua-acc-field" style="margin-bottom:0;">
-          <label class="eryua-acc-label" for="aw-cfg-project">Project ID</label>
-          <input id="aw-cfg-project" class="eryua-acc-input" dir="ltr" value="${escHtml(cfg.projectId)}" />
-        </div>
-        <div class="eryua-acc-field" style="margin-bottom:0;">
-          <label class="eryua-acc-label" for="aw-cfg-db">Database ID</label>
-          <input id="aw-cfg-db" class="eryua-acc-input" dir="ltr" value="${escHtml(cfg.databaseId)}" />
-        </div>
-        <button type="button" class="eryua-acc-btn eryua-acc-btn--ghost" onclick="saveAppwriteConfigFromUI()">ذخیره تنظیمات Appwrite</button>
-      </div>
-    </details>
-  `;
-}
-
 function renderAccountModalBody() {
   const box = document.getElementById("eryua-acc-body");
   if (!box) return;
   const acc = getActiveAccount();
-  const awReady = isAppwriteConfigured();
-  const tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe ? window.Telegram.WebApp.initDataUnsafe.user : null;
-
-  if (!acc.isLoggedIn) {
-    box.innerHTML = `
-      <div id="eryua-acc-msg" class="eryua-acc-msg"></div>
-      <div class="eryua-acc-status">
-        <span>وضعیت دیتابیس ابری:</span>
-        <span class="eryua-acc-badge ${awReady ? "eryua-acc-badge--ok" : "eryua-acc-badge--warn"}">
-          ${awReady ? "● متصل به Appwrite (فرانکفورت)" : "○ حالت محلی"}
-        </span>
-      </div>
-
-      <button type="button" class="eryua-acc-btn eryua-acc-btn--tg" onclick="loginWithTelegram()">
-        ✈️ ورود سریع با اکانت تلگرام ${tgUser ? `(${escHtml(tgUser.first_name || "")})` : ""}
-      </button>
-
-      <div class="eryua-acc-tabs">
-        <button type="button" class="eryua-acc-tab ${accModalTab === "login" ? "is-active" : ""}" onclick="setAccModalTab('login')">ورود با ایمیل</button>
-        <button type="button" class="eryua-acc-tab ${accModalTab === "signup" ? "is-active" : ""}" onclick="setAccModalTab('signup')">ساخت حساب جدید</button>
-      </div>
-
-      ${accModalTab === "signup" ? `
-        <div class="eryua-acc-field">
-          <label class="eryua-acc-label" for="acc-name-in">نام نمایشی</label>
-          <input id="acc-name-in" class="eryua-acc-input" placeholder="مثلاً: آریا" />
-        </div>
-      ` : ""}
-
-      <div class="eryua-acc-field">
-        <label class="eryua-acc-label" for="acc-email-in">ایمیل</label>
-        <input id="acc-email-in" type="email" dir="ltr" class="eryua-acc-input" placeholder="name@example.com" />
-      </div>
-      <div class="eryua-acc-field">
-        <label class="eryua-acc-label" for="acc-pass-in">رمز عبور</label>
-        <input id="acc-pass-in" type="password" dir="ltr" class="eryua-acc-input" placeholder="حداقل ۸ کاراکتر" />
-      </div>
-
-      <button type="button" class="eryua-acc-btn" onclick="${accModalTab === "signup" ? "submitAppwriteSignUp()" : "submitAppwriteSignIn()"}">
-        ${accModalTab === "signup" ? "ثبت‌نام و ساخت حساب" : "ورود به حساب"}
-      </button>
-
-      <div style="margin-top:10px;">
-        <button type="button" class="eryua-acc-btn eryua-acc-btn--ghost" onclick="continueAsLocalProfile()">
-          ادامه با پروفایل محلی (بدون ایمیل)
-        </button>
-      </div>
-
-      ${renderAppwriteConfigAccordion()}
-    `;
-    return;
-  }
-
-  const lastSyncTxt = acc.lastSyncAt ? new Date(acc.lastSyncAt).toLocaleString("fa-IR") : "هنوز انجام نشده";
   box.innerHTML = `
-    <div id="eryua-acc-msg" class="eryua-acc-msg"></div>
-    <div class="eryua-acc-status">
-      <div>
-        <div style="font-weight:800;font-size:13px;">${escHtml(acc.displayName)}</div>
-        <div style="font-size:11px;color:#b7aec2;">${escHtml(acc.email || (acc.username ? "@" + acc.username : (acc.userId || "پروفایل محلی")))}</div>
-      </div>
-      <span class="eryua-acc-badge ${awReady ? "eryua-acc-badge--ok" : "eryua-acc-badge--warn"}">
-        ${awReady ? "● Appwrite فعال" : "○ ذخیره محلی"}
-      </span>
-    </div>
-
     <div class="eryua-acc-field">
       <label class="eryua-acc-label" for="acc-edit-name">نام نمایشی</label>
-      <input id="acc-edit-name" class="eryua-acc-input" value="${escHtml(acc.displayName)}" />
+      <input id="acc-edit-name" class="eryua-acc-input" placeholder="نام خود را وارد کنید" value="${escHtml(acc.displayName)}" />
+    </div>
+    <div class="eryua-acc-field">
+      <label class="eryua-acc-label" for="acc-edit-user">نام کاربری (اختیاری)</label>
+      <input id="acc-edit-user" dir="ltr" class="eryua-acc-input" placeholder="username" value="${escHtml(acc.username || "")}" />
     </div>
     <div class="eryua-acc-field">
       <label class="eryua-acc-label" for="acc-edit-bio">معرفی کوتاه</label>
-      <input id="acc-edit-bio" class="eryua-acc-input" placeholder="علاقه‌مند به ادبیات فانتزی و جنون مقدس..." value="${escHtml(acc.bio || "")}" />
+      <input id="acc-edit-bio" class="eryua-acc-input" placeholder="درباره خودتان بنویسید..." value="${escHtml(acc.bio || "")}" />
     </div>
-    <button type="button" class="eryua-acc-btn" onclick="saveProfileEdits()">ذخیره مشخصات پروفایل</button>
-
-    <div style="margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.09);">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <span style="font-size:12px;font-weight:800;">☁️ همگام‌سازی دیتابیس Appwrite</span>
-        <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-          <input type="checkbox" ${acc.autoSync ? "checked" : ""} onchange="toggleAutoSync(this.checked)" />
-          خودکار
-        </label>
-      </div>
-      <div style="font-size:11px;color:#b7aec2;margin-bottom:8px;">آخرین همگام‌سازی: ${escHtml(lastSyncTxt)}</div>
-      <div class="eryua-acc-grid2">
-        <button type="button" class="eryua-acc-btn eryua-acc-btn--ghost" onclick="syncAccountToAppwrite(true)">⬆️ ذخیره در کلود</button>
-        <button type="button" class="eryua-acc-btn eryua-acc-btn--ghost" onclick="pullAccountFromAppwrite(false)">⬇️ بازیابی از کلود</button>
-      </div>
-    </div>
-
-    ${renderAppwriteConfigAccordion()}
-
-    <div style="margin-top:12px;">
-      <button type="button" class="eryua-acc-btn eryua-acc-btn--danger" onclick="logoutAccount()">خروج از حساب کاربری</button>
-    </div>
+    <button type="button" class="eryua-acc-btn" onclick="saveProfileEdits()">ذخیره تغییرات</button>
   `;
 }
 
-function makeAppwriteDocId(rawId) {
+function makeAppwriteRowId(rawId) {
   return String(rawId || "guest").replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 36);
 }
 
 async function appwriteFetch(path, options) {
-  const cfg = getAppwriteConfig();
-  if (!cfg.endpoint || !cfg.projectId) {
-    throw new Error("تنظیمات Appwrite کامل نیست.");
-  }
-  const acc = getActiveAccount();
   const headers = Object.assign({
-    "X-Appwrite-Project": cfg.projectId,
+    "X-Appwrite-Project": ERYUA_APPWRITE_CONFIG.projectId,
     "Content-Type": "application/json"
   }, (options && options.headers) || {});
-  if (acc.sessionSecret && !headers["X-Appwrite-Session"]) {
-    headers["X-Appwrite-Session"] = acc.sessionSecret;
-  }
-  const res = await fetch(cfg.endpoint + path, Object.assign({}, options || {}, { headers }));
+  const res = await fetch(ERYUA_APPWRITE_CONFIG.endpoint + path, Object.assign({}, options || {}, { headers }));
   let data = null;
   if (res.status !== 204) {
     try { data = await res.json(); } catch (_) {}
   }
   if (!res.ok) {
-    const err = new Error((data && data.message) || ("خطای Appwrite (" + res.status + ")"));
+    const err = new Error((data && data.message) || ("HTTP " + res.status));
     err.status = res.status;
     throw err;
   }
   return data;
 }
 
-async function appwriteGetRow(tableId, rowId) {
-  const cfg = getAppwriteConfig();
-  const base = `/tablesdb/${encodeURIComponent(cfg.databaseId)}/tables/${encodeURIComponent(tableId)}/rows`;
+async function appwriteGetRow(rowId) {
+  const base = `/tablesdb/${encodeURIComponent(ERYUA_APPWRITE_CONFIG.databaseId)}/tables/${encodeURIComponent(ERYUA_APPWRITE_CONFIG.tableId)}/rows`;
   return await appwriteFetch(`${base}/${encodeURIComponent(rowId)}`, { method: "GET" });
 }
 
-async function appwriteUpsertRow(tableId, rowId, payload) {
-  const cfg = getAppwriteConfig();
-  const base = `/tablesdb/${encodeURIComponent(cfg.databaseId)}/tables/${encodeURIComponent(tableId)}/rows`;
+async function appwriteUpsertRow(rowId, payload) {
+  const base = `/tablesdb/${encodeURIComponent(ERYUA_APPWRITE_CONFIG.databaseId)}/tables/${encodeURIComponent(ERYUA_APPWRITE_CONFIG.tableId)}/rows`;
   try {
     return await appwriteFetch(`${base}/${encodeURIComponent(rowId)}`, {
       method: "PUT",
@@ -7377,161 +7110,6 @@ async function appwriteUpsertRow(tableId, rowId, payload) {
   }
 }
 
-function saveAppwriteConfigFromUI() {
-  const endpoint = (document.getElementById("aw-cfg-endpoint")?.value || "").trim().replace(/\/+$/, "");
-  const projectId = (document.getElementById("aw-cfg-project")?.value || "").trim();
-  const databaseId = (document.getElementById("aw-cfg-db")?.value || "").trim() || "eryua_db";
-  if (!endpoint.startsWith("https://") || !projectId) {
-    showAccMsg("آدرس معتبر https:// و Project ID را کامل وارد کنید.", true);
-    return;
-  }
-  try {
-    localStorage.setItem(ERYUA_AW_CFG_KEY, JSON.stringify({
-      endpoint,
-      projectId,
-      databaseId,
-      tableId: ERYUA_APPWRITE_CONFIG.tableId
-    }));
-    showAccMsg("تنظیمات Appwrite با موفقیت ذخیره شد.", false);
-    renderPortal();
-  } catch (err) {
-    showAccMsg("خطا در ذخیره تنظیمات: " + err.message, true);
-  }
-}
-
-async function loginWithTelegram() {
-  const tg = window.Telegram && window.Telegram.WebApp;
-  const u = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
-  if (!u || !u.id) {
-    showAccMsg("اطلاعات اکانت تلگرام در دسترس نیست (برنامه را از داخل ربات تلگرام باز کنید یا با ایمیل وارد شوید).", true);
-    return;
-  }
-  const displayName = [u.first_name, u.last_name].filter(Boolean).join(" ").trim() || u.username || "کاربر تلگرام";
-  const acc = Object.assign(getActiveAccount(), {
-    isLoggedIn: true,
-    provider: "telegram",
-    userId: "tg_" + String(u.id),
-    telegramId: Number(u.id),
-    username: u.username || "",
-    displayName
-  });
-  saveActiveAccount(acc);
-  showToast("با اکانت تلگرام وارد شدید: " + displayName);
-  renderAccountModalBody();
-  renderPortal();
-  if (isAppwriteConfigured()) {
-    await syncAccountToAppwrite(false);
-  }
-}
-
-async function submitAppwriteSignUp() {
-  const name = (document.getElementById("acc-name-in")?.value || "").trim() || "خواننده اریوآ";
-  const email = (document.getElementById("acc-email-in")?.value || "").trim();
-  const password = (document.getElementById("acc-pass-in")?.value || "").trim();
-  if (!email || password.length < 8) {
-    showAccMsg("ایمیل معتبر و رمز عبور حداقل ۸ کاراکتری وارد کنید.", true);
-    return;
-  }
-  try {
-    const user = await appwriteFetch("/account", {
-      method: "POST",
-      body: JSON.stringify({ userId: "unique()", email, password, name })
-    });
-    let sessSecret = "";
-    try {
-      const sess = await appwriteFetch("/account/sessions/email", {
-        method: "POST",
-        body: JSON.stringify({ email, password })
-      });
-      if (sess && sess.secret) sessSecret = sess.secret;
-    } catch (_) {}
-    const acc = Object.assign(getActiveAccount(), {
-      isLoggedIn: true,
-      provider: "appwrite",
-      userId: user.$id || ("aw_" + Date.now()),
-      email,
-      displayName: name,
-      sessionSecret: sessSecret
-    });
-    saveActiveAccount(acc);
-    showAccMsg("حساب شما در Appwrite ساخته شد و وارد شدید!", false);
-    await syncAccountToAppwrite(false);
-    renderAccountModalBody();
-    renderPortal();
-  } catch (err) {
-    showAccMsg("خطا در ثبت‌نام: " + err.message, true);
-  }
-}
-
-async function submitAppwriteSignIn() {
-  const email = (document.getElementById("acc-email-in")?.value || "").trim();
-  const password = (document.getElementById("acc-pass-in")?.value || "").trim();
-  if (!email || !password) {
-    showAccMsg("ایمیل و رمز عبور را وارد کنید.", true);
-    return;
-  }
-  try {
-    const sess = await appwriteFetch("/account/sessions/email", {
-      method: "POST",
-      body: JSON.stringify({ email, password })
-    });
-    const sessSecret = (sess && sess.secret) ? sess.secret : "";
-    if (sessSecret) {
-      saveActiveAccount(Object.assign(getActiveAccount(), { sessionSecret: sessSecret }));
-    }
-    const user = await appwriteFetch("/account", { method: "GET" });
-    const displayName = user.name || email.split("@")[0];
-    const acc = Object.assign(getActiveAccount(), {
-      isLoggedIn: true,
-      provider: "appwrite",
-      userId: user.$id || "",
-      email: user.email || email,
-      displayName,
-      sessionSecret: sessSecret
-    });
-    saveActiveAccount(acc);
-    showToast("خوش برگشتی، " + displayName);
-    await pullAccountFromAppwrite(true);
-    renderAccountModalBody();
-    renderPortal();
-  } catch (err) {
-    showAccMsg("ورود ناموفق بود: " + err.message, true);
-  }
-}
-
-function continueAsLocalProfile() {
-  const nameInput = document.getElementById("acc-name-in");
-  const displayName = (nameInput && nameInput.value.trim()) || "خواننده اریوآ";
-  const acc = Object.assign(getActiveAccount(), {
-    isLoggedIn: true,
-    provider: "local",
-    userId: "local_" + Date.now(),
-    displayName
-  });
-  saveActiveAccount(acc);
-  showToast("پروفایل محلی فعال شد");
-  renderAccountModalBody();
-  renderPortal();
-}
-
-async function saveProfileEdits() {
-  const name = (document.getElementById("acc-edit-name")?.value || "").trim() || "خواننده اریوآ";
-  const bio = (document.getElementById("acc-edit-bio")?.value || "").trim();
-  const acc = Object.assign(getActiveAccount(), { displayName: name, bio });
-  saveActiveAccount(acc);
-  showAccMsg("مشخصات پروفایل ذخیره شد.", false);
-  renderPortal();
-  if (isAppwriteConfigured()) {
-    await syncAccountToAppwrite(false);
-  }
-}
-
-function toggleAutoSync(val) {
-  const acc = Object.assign(getActiveAccount(), { autoSync: Boolean(val) });
-  saveActiveAccount(acc);
-  showToast(val ? "همگام‌سازی خودکار روشن شد" : "همگام‌سازی خودکار خاموش شد");
-}
-
 function collectReaderSettingsSnapshot() {
   const snap = {};
   try {
@@ -7554,50 +7132,29 @@ function restoreReaderSettingsSnapshot(snap) {
   } catch (_) {}
 }
 
-async function syncAccountToAppwrite(showFeedback) {
-  if (!isAppwriteConfigured()) {
-    if (showFeedback) showAccMsg("اتصال Appwrite تنظیم نشده است.", true);
-    return;
-  }
+async function syncAccountSilently() {
   const acc = getActiveAccount();
-  if (!acc.isLoggedIn || !acc.userId) {
-    if (showFeedback) showAccMsg("ابتدا وارد حساب کاربری شوید.", true);
-    return;
-  }
-  const cfg = getAppwriteConfig();
-  const docId = makeAppwriteDocId(acc.userId);
-  const nowIso = new Date().toISOString();
+  if (!acc.userId) return;
+  const rowId = makeAppwriteRowId(acc.userId);
   try {
-    await appwriteUpsertRow(cfg.tableId, docId, {
-      display_name: acc.displayName || "خواننده اریوآ",
-      username: acc.username || acc.email || "",
-      bio: acc.bio || "",
+    await appwriteUpsertRow(rowId, {
+      display_name: (acc.displayName || "خواننده اریوآ").slice(0, 255),
+      username: (acc.username || "").slice(0, 255),
+      bio: (acc.bio || "").slice(0, 2000),
       portal_state: JSON.stringify(S),
       reader_settings: JSON.stringify(collectReaderSettingsSnapshot())
     });
-    acc.lastSyncAt = nowIso;
-    saveActiveAccount(acc);
-    if (showFeedback) {
-      showAccMsg("تمام اطلاعات کاربری و پیشرفت مطالعه در Appwrite ذخیره شد.", false);
-      renderAccountModalBody();
-    }
-  } catch (err) {
-    if (showFeedback) showAccMsg("خطا در ذخیره ابری (مطمئن شوید جدول eryua_users و دسترسی Any ساخته شده است): " + err.message, true);
-  }
+  } catch (_) {}
 }
 
-async function pullAccountFromAppwrite(silent) {
-  if (!isAppwriteConfigured()) {
-    if (!silent) showAccMsg("اتصال Appwrite تنظیم نشده است.", true);
-    return;
-  }
+async function pullAccountSilently() {
   const acc = getActiveAccount();
-  if (!acc.isLoggedIn || !acc.userId) return;
-  const cfg = getAppwriteConfig();
-  const docId = makeAppwriteDocId(acc.userId);
+  if (!acc.userId) return false;
+  const rowId = makeAppwriteRowId(acc.userId);
   try {
-    const doc = await appwriteGetRow(cfg.tableId, docId);
+    const doc = await appwriteGetRow(rowId);
     if (doc && doc.display_name) acc.displayName = doc.display_name;
+    if (doc && typeof doc.username === "string" && doc.username) acc.username = doc.username;
     if (doc && typeof doc.bio === "string") acc.bio = doc.bio;
     if (doc && doc.portal_state) {
       const parsed = typeof doc.portal_state === "string" ? JSON.parse(doc.portal_state) : doc.portal_state;
@@ -7610,38 +7167,31 @@ async function pullAccountFromAppwrite(silent) {
       const rParsed = typeof doc.reader_settings === "string" ? JSON.parse(doc.reader_settings) : doc.reader_settings;
       restoreReaderSettingsSnapshot(rParsed);
     }
-    acc.lastSyncAt = (doc && doc.updated_at) || new Date().toISOString();
     saveActiveAccount(acc);
     renderPortal();
-    if (!silent) {
-      showAccMsg("اطلاعات و پیشرفت مطالعه با موفقیت از Appwrite بازیابی شد.", false);
-      renderAccountModalBody();
-    }
-  } catch (err) {
-    if (err.status === 404) {
-      if (!silent) showAccMsg("هنوز بکاپی برای این حساب در Appwrite ثبت نشده است.", false);
-      return;
-    }
-    if (!silent) showAccMsg("خطا در بازیابی ابری: " + err.message, true);
+    return true;
+  } catch (_) {
+    return false;
   }
+}
+
+async function saveProfileEdits() {
+  const name = (document.getElementById("acc-edit-name")?.value || "").trim() || "خواننده اریوآ";
+  const username = (document.getElementById("acc-edit-user")?.value || "").trim().replace(/^@+/, "");
+  const bio = (document.getElementById("acc-edit-bio")?.value || "").trim();
+  const acc = Object.assign(getActiveAccount(), { displayName: name, username, bio });
+  saveActiveAccount(acc);
+  renderPortal();
+  closeAccountModal();
+  showToast("تغییرات پروفایل ذخیره شد");
+  await syncAccountSilently();
 }
 
 function scheduleCloudAutoSync() {
   const acc = getActiveAccount();
-  if (!acc.isLoggedIn || !acc.autoSync || !isAppwriteConfigured()) return;
+  if (!acc.userId || !acc.autoSync) return;
   clearTimeout(accSyncTimer);
-  accSyncTimer = setTimeout(() => { syncAccountToAppwrite(false); }, 2500);
-}
-
-async function logoutAccount() {
-  if (isAppwriteConfigured()) {
-    try { await appwriteFetch("/account/sessions/current", { method: "DELETE" }); } catch (_) {}
-  }
-  try { localStorage.removeItem(ERYUA_ACC_STORAGE_KEY); } catch (_) {}
-  updateAccountHeaderUI();
-  renderAccountModalBody();
-  renderPortal();
-  showToast("از حساب کاربری خارج شدید");
+  accSyncTimer = setTimeout(() => { syncAccountSilently(); }, 2000);
 }
 
 document.addEventListener("click", (ev) => {
@@ -7649,43 +7199,40 @@ document.addEventListener("click", (ev) => {
   if (modal && ev.target === modal) closeAccountModal();
 });
 
-// Auto-detect Telegram user on startup and auto-sync/create account in Appwrite
-(function initAccountSystem() {
+// SILENT INSTANT AUTO-REGISTER ON STARTUP
+(function initAutoAccountSystem() {
   try {
     const acc = getActiveAccount();
-    const tg = window.Telegram && window.Telegram.WebApp;
-    const u = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
-    if (u && u.id) {
-      const tgUid = "tg_" + String(u.id);
-      const displayName = (acc.isLoggedIn && acc.userId === tgUid && acc.displayName)
-        ? acc.displayName
-        : ([u.first_name, u.last_name].filter(Boolean).join(" ").trim() || u.username || "کاربر تلگرام");
-      const nextAcc = Object.assign(acc, {
+    const tgUser = parseTelegramUserFromAnywhere();
+    if (tgUser && tgUser.id) {
+      const tgUid = "tg_" + String(tgUser.id);
+      const tgName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim() || tgUser.username || "کاربر تلگرام";
+      saveActiveAccount(Object.assign(acc, {
         isLoggedIn: true,
         provider: "telegram",
         userId: tgUid,
-        telegramId: Number(u.id),
-        username: u.username || acc.username || "",
-        displayName
-      });
-      saveActiveAccount(nextAcc);
-      if (isAppwriteConfigured()) {
-        (async () => {
-          try {
-            const cfg = getAppwriteConfig();
-            const docId = makeAppwriteDocId(tgUid);
-            await appwriteGetRow(cfg.tableId, docId);
-            await pullAccountFromAppwrite(true);
-          } catch (err) {
-            if (err && err.status === 404) {
-              await syncAccountToAppwrite(false);
-            }
-          }
-        })();
-      }
+        telegramId: Number(tgUser.id),
+        username: acc.username || tgUser.username || "",
+        displayName: (acc.userId === tgUid && acc.displayName && acc.displayName !== "خواننده اریوآ") ? acc.displayName : tgName
+      }));
+    } else if (!acc.userId) {
+      const randId = "u_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      saveActiveAccount(Object.assign(acc, {
+        isLoggedIn: true,
+        provider: "web",
+        userId: randId,
+        displayName: acc.displayName || "خواننده اریوآ"
+      }));
     } else {
       updateAccountHeaderUI();
     }
+
+    (async () => {
+      const existed = await pullAccountSilently();
+      if (!existed) {
+        await syncAccountSilently();
+      }
+    })();
   } catch (_) {
     updateAccountHeaderUI();
   }
@@ -7694,12 +7241,12 @@ document.addEventListener("click", (ev) => {
 </script>
 
 <!-- =========================================================================
-     ACCOUNT, LOGIN & APPWRITE CLOUD SYNC MODAL (V11)
+     CLEAN PROFILE EDIT MODAL (V13)
      ========================================================================= -->
 <div class="eryua-acc-backdrop" id="eryua-account-modal" role="dialog" aria-modal="true" aria-labelledby="eryua-acc-modal-title">
   <div class="eryua-acc-dialog">
     <div class="eryua-acc-head">
-      <h3 class="eryua-acc-title" id="eryua-acc-modal-title">حساب کاربری و همگام‌سازی Appwrite</h3>
+      <h3 class="eryua-acc-title" id="eryua-acc-modal-title">ویرایش پروفایل</h3>
       <button type="button" class="eryua-acc-close" onclick="closeAccountModal()" aria-label="بستن">✕</button>
     </div>
     <div id="eryua-acc-body"></div>
