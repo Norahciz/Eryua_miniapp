@@ -1,0 +1,890 @@
+"""
+Eryua Telegram Bot & Mini App API — Appwrite Function (Python 3.11, Zero External Dependencies)
+===============================================================================================
+Handles BOTH:
+  1) Telegram Bot Webhook (EPUB upload, /import, /sync_cards, /addadmin, /deladmin, /admins, /repos, /reports)
+  2) Mini App Interactive API (CORS + Telegram initData HMAC-SHA256 verification):
+     - check_role          : تشخیص خودکار مالک / ادمین / کاربر عادی
+     - admin_save_catalog  : حذف کتاب، تغییر چینش، تگ‌گذاری و دسته‌بندی مستقیم از مینی‌اپ
+     - admin_manage_admins : افزودن یا حذف ادمین (فقط مالک)
+     - get_comments        : دریافت نظرات کاربران برای هر کتاب
+     - post_comment        : ثبت نظر جدید با گزینه اسپویل
+     - delete_comment      : حذف نظر (ادمین یا نویسنده نظر)
+     - submit_report       : ثبت گزارش خرابی کتاب/فصل/فایل + ارسال فوری پیام به مالک و ادمین‌ها در تلگرام
+     - list_reports        : مشاهده گزارش‌های خرابی در پنل ادمین مینی‌اپ
+     - resolve_report      : علامت‌گذاری گزارش به‌عنوان حل‌شده
+
+Environment Variables in Appwrite Console > Functions > Settings > Variables:
+  BOT_TOKEN          : توکن ربات تلگرام از BotFather
+  OWNER_ID           : آیدی عددی تلگرام خودت (مالک اصلی)
+  GITHUB_TOKEN       : توکن گیت‌هاب (Personal Access Token با دسترسی repo)
+  GITHUB_OWNER       : نام کاربری گیت‌هاب (مثلا norahciz)
+  CATALOG_REPO       : ریپوی اصلی مینی‌اپ (مثلا Eryua_miniapp)
+  DEFAULT_BOOK_REPO  : ریپوی اول ذخیره کتاب‌ها (مثلا eryua-books-1)
+  DEFAULT_MEDIA_REPO : ریپوی اول ذخیره عکس‌های دانشنامه (مثلا eryua-media-1)
+  MINIAPP_URL        : آدرس مینی‌اپ (مثلا https://norahciz.github.io/Eryua_miniapp/)
+"""
+
+import base64
+import hashlib
+import hmac
+import html as html_mod
+import io
+import json
+import os
+import posixpath
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
+
+
+CORS_HEADERS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Requested-With",
+}
+
+
+def env(name, default=""):
+    return (os.environ.get(name) or default).strip()
+
+
+def json_resp(context, payload, status=200):
+    try:
+        return context.res.json(payload, status, CORS_HEADERS)
+    except TypeError:
+        return context.res.json(payload)
+
+
+# ---------------------------------------------------------------------------
+# Telegram Bot API helpers (stdlib urllib)
+# ---------------------------------------------------------------------------
+def tg_api(method, payload=None):
+    token = env("BOT_TOKEN")
+    if not token:
+        return {"ok": False, "error": "BOT_TOKEN missing"}
+    url = f"https://api.telegram.org/bot{token}/{method}"
+    data = json.dumps(payload or {}).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
+def tg_send(chat_id, text, reply_markup=None):
+    body = {"chat_id": chat_id, "text": text}
+    if reply_markup:
+        body["reply_markup"] = reply_markup
+    return tg_api("sendMessage", body)
+
+
+def tg_download_file(file_id):
+    info = tg_api("getFile", {"file_id": file_id})
+    if not info.get("ok"):
+        raise RuntimeError("فایل در تلگرام قابل دریافت نیست (شاید حجمش بالای ۲۰ مگابایت است؛ برای فایل‌های سنگین از دستور /import با لینک مستقیم یا گوگل‌درایو استفاده کنید).")
+    file_path = info["result"]["file_path"]
+    token = env("BOT_TOKEN")
+    url = f"https://api.telegram.org/file/bot{token}/{file_path}"
+    with urllib.request.urlopen(url, timeout=60) as resp:
+        return resp.read()
+
+
+def download_url_bytes(raw_url):
+    url = raw_url.strip()
+    m = re.search(r"drive\.google\.com/file/d/([^/]+)", url)
+    if m:
+        url = f"https://drive.google.com/uc?export=download&id={m.group(1)}"
+    req = urllib.request.Request(url, headers={"User-Agent": "EryuaBot/1.0"})
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        return resp.read()
+
+
+# ---------------------------------------------------------------------------
+# Telegram WebApp initData HMAC-SHA256 Verification (Cryptographic Auth)
+# ---------------------------------------------------------------------------
+def verify_telegram_init_data(init_data):
+    token = env("BOT_TOKEN")
+    if not init_data or not token:
+        return None
+    try:
+        pairs = urllib.parse.parse_qsl(init_data, keep_blank_values=True)
+        data_map = dict(pairs)
+        received_hash = data_map.pop("hash", "")
+        if not received_hash:
+            return None
+        check_string = "\n".join(f"{k}={data_map[k]}" for k in sorted(data_map.keys()))
+        secret_key = hmac.new(b"WebAppData", token.encode("utf-8"), hashlib.sha256).digest()
+        calc_hash = hmac.new(secret_key, check_string.encode("utf-8"), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(calc_hash, received_hash):
+            return None
+        user_raw = data_map.get("user")
+        if user_raw:
+            return json.loads(user_raw)
+        return None
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------------------
+# GitHub Contents API helpers (Multi-Repo Storage)
+# ---------------------------------------------------------------------------
+def gh_request(method, path, body=None):
+    token = env("GITHUB_TOKEN")
+    url = f"https://api.github.com{path}"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "EryuaBot/1.0",
+    }
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read().decode("utf-8")
+            return resp.status, (json.loads(raw) if raw else {})
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode("utf-8", errors="ignore")
+        try:
+            return e.code, json.loads(raw)
+        except Exception:
+            return e.code, {"message": raw}
+
+
+def gh_get_json(repo, path, default_val):
+    owner = env("GITHUB_OWNER", "norahciz")
+    status, data = gh_request("GET", f"/repos/{owner}/{repo}/contents/{path}")
+    if status == 200 and data.get("content"):
+        raw = base64.b64decode(data["content"]).decode("utf-8")
+        return json.loads(raw), data.get("sha")
+    return default_val, None
+
+
+def gh_put_bytes(repo, path, raw_bytes, message="Upload by Eryua Bot"):
+    owner = env("GITHUB_OWNER", "norahciz")
+    status, existing = gh_request("GET", f"/repos/{owner}/{repo}/contents/{path}")
+    payload = {
+        "message": message,
+        "content": base64.b64encode(raw_bytes).decode("ascii"),
+    }
+    if status == 200 and existing.get("sha"):
+        payload["sha"] = existing["sha"]
+    st, res = gh_request("PUT", f"/repos/{owner}/{repo}/contents/{path}", payload)
+    if st not in (200, 201):
+        raise RuntimeError(f"خطای آپلود در گیت‌هاب ({repo}/{path}): {res.get('message', st)}")
+    return f"https://{owner}.github.io/{repo}/{path}"
+
+
+def gh_put_json(repo, path, obj, message="Update JSON by Eryua Bot"):
+    raw = json.dumps(obj, ensure_ascii=False, indent=2).encode("utf-8")
+    return gh_put_bytes(repo, path, raw, message)
+
+
+# ---------------------------------------------------------------------------
+# Admin & Config State stored in CATALOG_REPO
+# ---------------------------------------------------------------------------
+def load_bot_config():
+    cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
+    cfg, _ = gh_get_json(cat_repo, "bot_config.json", {
+        "admins": [],
+        "activeBookRepo": env("DEFAULT_BOOK_REPO", "eryua-books-1"),
+        "activeMediaRepo": env("DEFAULT_MEDIA_REPO", "eryua-media-1"),
+    })
+    return cfg
+
+
+def save_bot_config(cfg):
+    cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
+    gh_put_json(cat_repo, "bot_config.json", cfg, "Update Eryua bot config")
+
+
+def is_owner(user_id):
+    oid = env("OWNER_ID")
+    return bool(oid) and str(user_id) == oid
+
+
+def is_admin(user_id, cfg):
+    return is_owner(user_id) or (str(user_id) in [str(x) for x in cfg.get("admins", [])])
+
+
+def notify_all_admins(cfg, text):
+    recipients = set()
+    oid = env("OWNER_ID")
+    if oid:
+        recipients.add(str(oid))
+    for a in cfg.get("admins", []):
+        if str(a).strip():
+            recipients.add(str(a).strip())
+    for cid in recipients:
+        tg_send(cid, text)
+
+
+# ---------------------------------------------------------------------------
+# Zero-Dependency EPUB Parser (Cover + Chapters + Encyclopedia Images)
+# ---------------------------------------------------------------------------
+def slugify(text):
+    s = re.sub(r"[^a-zA-Z0-9]+", "-", (text or "").lower()).strip("-")
+    if not s:
+        s = "book-" + str(abs(hash(text or "eryua")) % 100000)
+    return s[:40]
+
+
+def strip_html_to_paragraphs(xhtml_text):
+    imgs = re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', xhtml_text, re.I)
+    title_m = re.search(r"<h[1-3][^>]*>(.*?)</h[1-3]>", xhtml_text, re.I | re.S)
+    ch_title = html_mod.unescape(re.sub(r"<[^>]+>", "", title_m.group(1))).strip() if title_m else ""
+
+    body_m = re.search(r"<body[^>]*>(.*?)</body>", xhtml_text, re.I | re.S)
+    body = body_m.group(1) if body_m else xhtml_text
+    body = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", body, flags=re.I | re.S)
+
+    raw_ps = re.findall(r"<(?:p|div|li|blockquote)[^>]*>(.*?)</(?:p|div|li|blockquote)>", body, re.I | re.S)
+    paragraphs = []
+    for p in raw_ps:
+        clean = html_mod.unescape(re.sub(r"<[^>]+>", "", p)).strip()
+        clean = re.sub(r"\s+", " ", clean)
+        if clean:
+            paragraphs.append(clean)
+    if not paragraphs:
+        fallback = html_mod.unescape(re.sub(r"<[^>]+>", "\n", body))
+        paragraphs = [ln.strip() for ln in fallback.splitlines() if ln.strip()]
+    return ch_title, paragraphs, imgs
+
+
+def parse_and_publish_epub(epub_bytes, cfg):
+    book_repo = cfg.get("activeBookRepo") or env("DEFAULT_BOOK_REPO", "eryua-books-1")
+    media_repo = cfg.get("activeMediaRepo") or env("DEFAULT_MEDIA_REPO", "eryua-media-1")
+    cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
+    owner = env("GITHUB_OWNER", "norahciz")
+
+    with zipfile.ZipFile(io.BytesIO(epub_bytes), "r") as zf:
+        names = set(zf.namelist())
+        container_xml = zf.read("META-INF/container.xml")
+        c_root = ET.fromstring(container_xml)
+        opf_path = ""
+        for el in c_root.iter():
+            if el.tag.endswith("rootfile") and el.attrib.get("full-path"):
+                opf_path = el.attrib["full-path"]
+                break
+        if not opf_path or opf_path not in names:
+            raise RuntimeError("فایل EPUB معتبر نیست (content.opf پیدا نشد).")
+
+        opf_dir = posixpath.dirname(opf_path)
+        opf_root = ET.fromstring(zf.read(opf_path))
+
+        title, author, cover_id = "کتاب جدید", "نویسنده", ""
+        manifest = {}
+        spine_ids = []
+
+        for el in opf_root.iter():
+            tag = el.tag.split("}")[-1].lower()
+            if tag == "title" and el.text and title == "کتاب جدید":
+                title = el.text.strip()
+            elif tag == "creator" and el.text and author == "نویسنده":
+                author = el.text.strip()
+            elif tag == "meta" and el.attrib.get("name") == "cover":
+                cover_id = el.attrib.get("content", "")
+            elif tag == "item":
+                iid = el.attrib.get("id", "")
+                href = urllib.parse.unquote(el.attrib.get("href", ""))
+                props = el.attrib.get("properties", "")
+                mtype = el.attrib.get("media-type", "")
+                full = posixpath.normpath(posixpath.join(opf_dir, href)) if opf_dir else href
+                manifest[iid] = {"href": full, "media_type": mtype, "props": props}
+                if "cover-image" in props:
+                    cover_id = iid
+            elif tag == "itemref":
+                idref = el.attrib.get("idref", "")
+                if idref:
+                    spine_ids.append(idref)
+
+        slug = slugify(title)
+
+        cover_url = ""
+        cover_item = manifest.get(cover_id)
+        if not cover_item:
+            for item in manifest.values():
+                if item["media_type"].startswith("image/") and "cover" in item["href"].lower():
+                    cover_item = item
+                    break
+        if cover_item and cover_item["href"] in names:
+            ext = os.path.splitext(cover_item["href"])[1].lower() or ".jpg"
+            cover_bytes = zf.read(cover_item["href"])
+            cover_url = gh_put_bytes(media_repo, f"books/{slug}/cover{ext}", cover_bytes, f"Add cover for {slug}")
+
+        image_url_map = {}
+        uploaded_images = 0
+        for item in manifest.values():
+            if item["media_type"].startswith("image/") and item["href"] in names:
+                if cover_item and item["href"] == cover_item["href"]:
+                    continue
+                fname = os.path.basename(item["href"])
+                img_bytes = zf.read(item["href"])
+                if len(img_bytes) > 25_000_000:
+                    continue
+                img_url = gh_put_bytes(media_repo, f"books/{slug}/images/{fname}", img_bytes, f"Add image {fname} for {slug}")
+                image_url_map[fname] = img_url
+                uploaded_images += 1
+
+        chapter_meta = []
+        ch_num = 0
+        for sid in spine_ids:
+            item = manifest.get(sid)
+            if not item or item["href"] not in names:
+                continue
+            if "html" not in item["media_type"] and not item["href"].lower().endswith((".xhtml", ".html", ".htm")):
+                continue
+            raw_html = zf.read(item["href"]).decode("utf-8", errors="ignore")
+            ch_title, paragraphs, raw_imgs = strip_html_to_paragraphs(raw_html)
+            if not paragraphs and not raw_imgs:
+                continue
+            ch_num += 1
+            ch_file = f"ch_{ch_num:04d}.json"
+            resolved_imgs = []
+            for rsrc in raw_imgs:
+                bn = os.path.basename(urllib.parse.unquote(rsrc))
+                if bn in image_url_map:
+                    resolved_imgs.append(image_url_map[bn])
+            ch_obj = {
+                "num": ch_num,
+                "title": ch_title or f"فصل {ch_num}",
+                "paragraphs": paragraphs,
+                "images": resolved_imgs,
+            }
+            gh_put_json(book_repo, f"books/{slug}/chapters/{ch_file}", ch_obj, f"Add {slug} {ch_file}")
+            chapter_meta.append({"num": ch_num, "title": ch_obj["title"], "file": ch_file})
+
+        catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
+        books = [b for b in catalog.get("books", []) if b.get("id") != slug]
+        books.insert(0, {
+            "id": slug,
+            "title": title,
+            "author": author,
+            "coverUrl": cover_url,
+            "chaptersBaseUrl": f"https://{owner}.github.io/{book_repo}/books/{slug}/chapters",
+            "mediaBaseUrl": f"https://{owner}.github.io/{media_repo}/books/{slug}/images",
+            "totalChapters": ch_num,
+            "hasEncyclopedia": uploaded_images > 0,
+            "hasIllustrations": uploaded_images > 0,
+            "chapters": chapter_meta,
+        })
+        catalog["books"] = books
+        if slug in catalog.get("hiddenIds", []):
+            catalog["hiddenIds"] = [x for x in catalog["hiddenIds"] if x != slug]
+        gh_put_json(cat_repo, "catalog.json", catalog, f"Publish {title} ({ch_num} chapters)")
+        return title, slug, ch_num, uploaded_images, bool(cover_url), book_repo, media_repo
+
+
+def publish_encyclopedia_zip(zip_bytes, slug, cfg):
+    media_repo = cfg.get("activeMediaRepo") or env("DEFAULT_MEDIA_REPO", "eryua-media-1")
+    cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
+    count = 0
+    urls = []
+    with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zf:
+        for name in zf.namelist():
+            low = name.lower()
+            if name.endswith("/") or not low.endswith((".jpg", ".jpeg", ".png", ".webp")):
+                continue
+            fname = os.path.basename(name)
+            if not fname or fname.startswith("."):
+                continue
+            img_bytes = zf.read(name)
+            url = gh_put_bytes(media_repo, f"cards/{slug}/{fname}", img_bytes, f"Add encyclopedia card {fname}")
+            urls.append({"file": fname, "url": url})
+            count += 1
+    manifest, _ = gh_get_json(cat_repo, "encyclopedia_media.json", {})
+    manifest[slug] = urls
+    gh_put_json(cat_repo, "encyclopedia_media.json", manifest, f"Update encyclopedia cards for {slug}")
+    return count, media_repo
+
+
+# ---------------------------------------------------------------------------
+# Mini App Interactive API Handler (Admin + Comments + Reports)
+# ---------------------------------------------------------------------------
+def handle_miniapp_api(context, payload):
+    action = (payload.get("action") or "").strip()
+    cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
+    cfg = load_bot_config()
+
+    init_data = payload.get("initData") or ""
+    verified_user = verify_telegram_init_data(init_data)
+    uid = str(verified_user["id"]) if verified_user and verified_user.get("id") else ""
+
+    # 1) Check Role
+    if action == "check_role":
+        role = "owner" if (uid and is_owner(uid)) else ("admin" if (uid and is_admin(uid, cfg)) else "user")
+        return json_resp(context, {
+            "ok": True,
+            "role": role,
+            "verified": bool(verified_user),
+            "userId": uid,
+            "admins": cfg.get("admins", []) if role in ("owner", "admin") else [],
+            "ownerId": env("OWNER_ID") if role in ("owner", "admin") else "",
+        })
+
+    # 2) Admin Save Catalog (Delete / Reorder / Tags / Categories)
+    if action == "admin_save_catalog":
+        if not uid or not is_admin(uid, cfg):
+            return json_resp(context, {"ok": False, "error": "دسترسی مدیریت تایید نشد."}, 403)
+        catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
+        if isinstance(payload.get("order"), list):
+            catalog["order"] = [str(x) for x in payload["order"]]
+        if isinstance(payload.get("hiddenIds"), list):
+            hidden_set = set(str(x) for x in payload["hiddenIds"])
+            catalog["hiddenIds"] = sorted(hidden_set)
+            catalog["books"] = [b for b in catalog.get("books", []) if str(b.get("id")) not in hidden_set]
+        if isinstance(payload.get("overrides"), dict):
+            catalog["overrides"] = payload["overrides"]
+        if isinstance(payload.get("botApiUrl"), str) and payload["botApiUrl"].strip():
+            catalog["botApiUrl"] = payload["botApiUrl"].strip()
+        catalog["version"] = 2
+        gh_put_json(cat_repo, "catalog.json", catalog, f"Admin catalog update by {uid}")
+        return json_resp(context, {"ok": True, "message": "تغییرات کاتالوگ با موفقیت ذخیره و منتشر شد."})
+
+
+    # 2B) Admin Upload / Change Cover directly from Mini App (zero re-encode)
+    if action == "admin_upload_cover":
+        if not uid or not is_admin(uid, cfg):
+            return json_resp(context, {"ok": False, "error": "دسترسی مدیریت تایید نشد."}, 403)
+        book_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(payload.get("bookId") or ""))
+        if not book_id:
+            return json_resp(context, {"ok": False, "error": "شناسه کتاب نامعتبر است."}, 400)
+        media_repo = cfg.get("activeMediaRepo") or env("DEFAULT_MEDIA_REPO", "eryua-media-1")
+        cover_url = (payload.get("coverUrl") or "").strip()
+        cover_b64 = (payload.get("coverBase64") or "").strip()
+        ext = re.sub(r"[^a-z0-9]", "", (payload.get("ext") or "webp").lower()) or "webp"
+        if ext not in ("webp", "jpg", "jpeg", "png"):
+            ext = "webp"
+        if cover_b64:
+            if "," in cover_b64:
+                cover_b64 = cover_b64.split(",", 1)[1]
+            raw_img = base64.b64decode(cover_b64)
+            if len(raw_img) > 8_000_000:
+                return json_resp(context, {"ok": False, "error": "حجم کاور نباید بیشتر از ۸ مگابایت باشد."}, 400)
+            cover_url = gh_put_bytes(media_repo, f"books/{book_id}/cover.{ext}", raw_img, f"Update cover for {book_id}")
+        if not cover_url:
+            return json_resp(context, {"ok": False, "error": "فایل یا لینک کاور ارسال نشده است."}, 400)
+        catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
+        overrides = catalog.get("overrides") or {}
+        ov = overrides.get(book_id) or {}
+        ov["coverUrl"] = cover_url
+        overrides[book_id] = ov
+        catalog["overrides"] = overrides
+        for b in catalog.get("books", []):
+            if str(b.get("id")) == book_id:
+                b["coverUrl"] = cover_url
+        gh_put_json(cat_repo, "catalog.json", catalog, f"Set cover for {book_id} by {uid}")
+        return json_resp(context, {"ok": True, "coverUrl": cover_url})
+
+    # 2C) Admin Add New Book directly from Mini App (metadata + cover + optional EPUB)
+    if action == "admin_add_book":
+        if not uid or not is_admin(uid, cfg):
+            return json_resp(context, {"ok": False, "error": "دسترسی مدیریت تایید نشد."}, 403)
+        title = (payload.get("title") or "").strip()[:120]
+        if not title:
+            return json_resp(context, {"ok": False, "error": "عنوان کتاب الزامی است."}, 400)
+        author = (payload.get("author") or "نویسنده").strip()[:80]
+        category = (payload.get("category") or "فانتزی تاریک").strip()[:50]
+        origin = (payload.get("origin") or "cn").strip()[:12]
+        status_lbl = (payload.get("status") or "در حال انتشار").strip()[:40]
+        synopsis = (payload.get("synopsis") or "").strip()[:1200]
+        tags = payload.get("tags") if isinstance(payload.get("tags"), list) else []
+        tags = [str(t).strip() for t in tags if str(t).strip()]
+        if category and category not in tags:
+            tags.insert(0, category)
+
+        epub_url = (payload.get("epubUrl") or "").strip()
+        epub_b64 = (payload.get("epubBase64") or "").strip()
+        slug = slugify(payload.get("bookId") or title)
+        media_repo = cfg.get("activeMediaRepo") or env("DEFAULT_MEDIA_REPO", "eryua-media-1")
+
+        # Optional EPUB import first (from Drive URL or uploaded base64)
+        ch_count = 0
+        if epub_url or epub_b64:
+            if epub_b64:
+                if "," in epub_b64:
+                    epub_b64 = epub_b64.split(",", 1)[1]
+                epub_bytes = base64.b64decode(epub_b64)
+            else:
+                epub_bytes = download_url_bytes(epub_url)
+            _, slug, ch_count, _, _, _, _ = parse_and_publish_epub(epub_bytes, cfg)
+
+        # Optional custom cover upload (zero re-encode)
+        cover_url = (payload.get("coverUrl") or "").strip()
+        cover_b64 = (payload.get("coverBase64") or "").strip()
+        ext = re.sub(r"[^a-z0-9]", "", (payload.get("coverExt") or "webp").lower()) or "webp"
+        if ext not in ("webp", "jpg", "jpeg", "png"):
+            ext = "webp"
+        if cover_b64:
+            if "," in cover_b64:
+                cover_b64 = cover_b64.split(",", 1)[1]
+            raw_img = base64.b64decode(cover_b64)
+            if len(raw_img) <= 8_000_000:
+                cover_url = gh_put_bytes(media_repo, f"books/{slug}/cover.{ext}", raw_img, f"Add cover for {slug}")
+
+        catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
+        books = catalog.get("books") or []
+        existing = next((b for b in books if str(b.get("id")) == slug), None)
+        if existing:
+            existing["title"] = title
+            existing["author"] = author
+            existing["category"] = category
+            existing["origin"] = origin
+            existing["status"] = status_lbl
+            if synopsis:
+                existing["synopsis"] = synopsis
+            existing["tags"] = tags
+            if cover_url:
+                existing["coverUrl"] = cover_url
+            book_obj = existing
+        else:
+            book_obj = {
+                "id": slug,
+                "title": title,
+                "author": author,
+                "category": category,
+                "origin": origin,
+                "status": status_lbl,
+                "synopsis": synopsis or "اضافه‌شده از پنل مدیریت اریوآ.",
+                "tags": tags,
+                "coverUrl": cover_url,
+                "totalChapters": ch_count,
+                "isCollector": True,
+                "chapters": [],
+            }
+            books.insert(0, book_obj)
+        catalog["books"] = books
+        if slug in catalog.get("hiddenIds", []):
+            catalog["hiddenIds"] = [x for x in catalog["hiddenIds"] if x != slug]
+        gh_put_json(cat_repo, "catalog.json", catalog, f"Admin add book {slug} by {uid}")
+        return json_resp(context, {"ok": True, "book": book_obj, "chaptersImported": ch_count})
+
+    # 3) Owner Manage Admins
+    if action == "admin_manage_admins":
+        if not uid or not is_owner(uid):
+            return json_resp(context, {"ok": False, "error": "فقط مالک اصلی می‌تواند لیست ادمین‌ها را تغییر دهد."}, 403)
+        op = payload.get("op")
+        target = str(payload.get("targetId") or "").strip()
+        if not target.isdigit():
+            return json_resp(context, {"ok": False, "error": "آیدی عددی تلگرام نامعتبر است."}, 400)
+        admins = [str(x) for x in cfg.get("admins", [])]
+        if op == "add" and target not in admins:
+            admins.append(target)
+        elif op == "remove":
+            admins = [x for x in admins if x != target]
+        cfg["admins"] = admins
+        save_bot_config(cfg)
+        return json_resp(context, {"ok": True, "admins": admins})
+
+    # 4) Get Comments for a Book
+    if action == "get_comments":
+        book_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(payload.get("bookId") or ""))
+        if not book_id:
+            return json_resp(context, {"ok": False, "error": "شناسه کتاب نامعتبر است."}, 400)
+        comments, _ = gh_get_json(cat_repo, f"comments/{book_id}.json", [])
+        return json_resp(context, {"ok": True, "comments": comments})
+
+    # 5) Post Comment
+    if action == "post_comment":
+        book_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(payload.get("bookId") or ""))
+        body_text = (payload.get("text") or "").strip()
+        if not book_id or not body_text or len(body_text) > 1200:
+            return json_resp(context, {"ok": False, "error": "متن نظر خالی یا بیش از حد طولانی است."}, 400)
+        author_name = (payload.get("author") or "").strip()
+        if verified_user:
+            fn = (verified_user.get("first_name") or "").strip()
+            ln = (verified_user.get("last_name") or "").strip()
+            author_name = author_name or (f"{fn} {ln}".strip() or "کاربر تلگرام")
+        author_name = author_name[:60] or "خواننده"
+        comments, _ = gh_get_json(cat_repo, f"comments/{book_id}.json", [])
+        new_c = {
+            "id": f"c_{int(time.time() * 1000)}",
+            "userId": uid or str(payload.get("userId") or ""),
+            "author": author_name,
+            "text": body_text,
+            "chapter": int(payload.get("chapter") or 0),
+            "isSpoiler": bool(payload.get("isSpoiler")),
+            "createdAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()),
+        }
+        comments.insert(0, new_c)
+        comments = comments[:300]
+        gh_put_json(cat_repo, f"comments/{book_id}.json", comments, f"New comment on {book_id}")
+        return json_resp(context, {"ok": True, "comment": new_c, "comments": comments})
+
+    # 6) Delete Comment (Admin or Comment Author)
+    if action == "delete_comment":
+        book_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(payload.get("bookId") or ""))
+        cid = str(payload.get("commentId") or "").strip()
+        if not book_id or not cid:
+            return json_resp(context, {"ok": False, "error": "اطلاعات ناقص است."}, 400)
+        comments, _ = gh_get_json(cat_repo, f"comments/{book_id}.json", [])
+        target = next((c for c in comments if str(c.get("id")) == cid), None)
+        if not target:
+            return json_resp(context, {"ok": False, "error": "نظر پیدا نشد."}, 404)
+        can_del = bool(uid and (is_admin(uid, cfg) or str(target.get("userId")) == uid))
+        if not can_del:
+            return json_resp(context, {"ok": False, "error": "اجازه حذف این نظر را ندارید."}, 403)
+        comments = [c for c in comments if str(c.get("id")) != cid]
+        gh_put_json(cat_repo, f"comments/{book_id}.json", comments, f"Delete comment {cid} on {book_id}")
+        return json_resp(context, {"ok": True, "comments": comments})
+
+    # 7) Submit Broken Book / File Issue Report + Instant Bot Notification
+    if action == "submit_report":
+        book_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(payload.get("bookId") or ""))
+        book_title = (payload.get("bookTitle") or book_id or "نامشخص").strip()[:100]
+        chapter_num = int(payload.get("chapterNum") or 0)
+        issue_type = (payload.get("issueType") or "مشکل فایل یا فصل").strip()[:80]
+        details = (payload.get("details") or "").strip()[:1000]
+        sender_name = (payload.get("userName") or "").strip()
+        sender_username = (payload.get("username") or "").strip()
+        if verified_user:
+            fn = (verified_user.get("first_name") or "").strip()
+            ln = (verified_user.get("last_name") or "").strip()
+            sender_name = sender_name or (f"{fn} {ln}".strip() or "کاربر تلگرام")
+            sender_username = sender_username or (verified_user.get("username") or "")
+        sender_name = sender_name[:60] or "خواننده"
+
+        rep = {
+            "id": f"r_{int(time.time() * 1000)}",
+            "bookId": book_id,
+            "bookTitle": book_title,
+            "chapterNum": chapter_num,
+            "issueType": issue_type,
+            "details": details,
+            "userId": uid or str(payload.get("userId") or ""),
+            "userName": sender_name,
+            "username": sender_username,
+            "status": "open",
+            "createdAt": time.strftime("%Y-%m-%d %H:%M", time.gmtime()),
+        }
+        reports, _ = gh_get_json(cat_repo, "reports.json", [])
+        reports.insert(0, rep)
+        reports = reports[:200]
+        gh_put_json(cat_repo, "reports.json", reports, f"New issue report for {book_id}")
+
+        # Instant Telegram Bot Notification to Owner & All Admins
+        ch_line = f"📄 فصل: {chapter_num}\n" if chapter_num > 0 else ""
+        uname_str = f" (@{sender_username.lstrip('@')})" if sender_username else ""
+        uid_str = f" [ID: {rep['userId']}]" if rep["userId"] else ""
+        alert_msg = (
+            f"🚨 گزارش مشکل جدید از مینی‌اپ اریوآ\n\n"
+            f"📚 کتاب: {book_title}\n"
+            f"{ch_line}"
+            f"⚠️ نوع مشکل: {issue_type}\n"
+            f"📝 توضیحات: {details or 'بدون توضیح اضافی'}\n"
+            f"👤 ارسال‌کننده: {sender_name}{uname_str}{uid_str}\n"
+            f"🕒 زمان (UTC): {rep['createdAt']}"
+        )
+        notify_all_admins(cfg, alert_msg)
+        return json_resp(context, {"ok": True, "report": rep})
+
+    # 8) List Reports (Admin only)
+    if action == "list_reports":
+        if not uid or not is_admin(uid, cfg):
+            return json_resp(context, {"ok": False, "error": "دسترسی مدیریت تایید نشد."}, 403)
+        reports, _ = gh_get_json(cat_repo, "reports.json", [])
+        return json_resp(context, {"ok": True, "reports": reports})
+
+    # 9) Resolve / Delete Report (Admin only)
+    if action == "resolve_report":
+        if not uid or not is_admin(uid, cfg):
+            return json_resp(context, {"ok": False, "error": "دسترسی مدیریت تایید نشد."}, 403)
+        rid = str(payload.get("reportId") or "").strip()
+        mode = payload.get("mode") or "resolve"
+        reports, _ = gh_get_json(cat_repo, "reports.json", [])
+        if mode == "delete":
+            reports = [r for r in reports if str(r.get("id")) != rid]
+        else:
+            for r in reports:
+                if str(r.get("id")) == rid:
+                    r["status"] = "resolved"
+        gh_put_json(cat_repo, "reports.json", reports, f"Update report {rid}")
+        return json_resp(context, {"ok": True, "reports": reports})
+
+    return json_resp(context, {"ok": False, "error": "عملیات ناشناخته است."}, 400)
+
+
+# ---------------------------------------------------------------------------
+# Appwrite Function Entrypoint
+# ---------------------------------------------------------------------------
+def main(context):
+    method = (getattr(context.req, "method", "") or "POST").upper()
+    if method == "OPTIONS":
+        return json_resp(context, {"ok": True}, 200)
+
+    try:
+        raw_body = context.req.body
+        update = json.loads(raw_body) if isinstance(raw_body, str) and raw_body.strip() else (raw_body if isinstance(raw_body, dict) else {})
+    except Exception:
+        return json_resp(context, {"ok": True})
+
+    # Route 1: Mini App API Request
+    if isinstance(update, dict) and update.get("action"):
+        try:
+            return handle_miniapp_api(context, update)
+        except Exception as e:
+            return json_resp(context, {"ok": False, "error": str(e)}, 500)
+
+    # Route 2: Telegram Bot Webhook
+    msg = update.get("message") or {}
+    if not msg:
+        return json_resp(context, {"ok": True})
+
+    chat_id = msg["chat"]["id"]
+    user_id = msg["from"]["id"]
+    text = (msg.get("text") or "").strip()
+    caption = (msg.get("caption") or "").strip()
+    doc = msg.get("document")
+
+    cfg = load_bot_config()
+    miniapp_url = env("MINIAPP_URL", "https://norahciz.github.io/Eryua_miniapp/")
+
+    if text.startswith("/start"):
+        kb = {"inline_keyboard": [[{"text": "📖 باز کردن کتابخانه اریوآ", "web_app": {"url": miniapp_url}}]]}
+        help_extra = ""
+        if is_admin(user_id, cfg):
+            help_extra = (
+                "\n\n🔧 دسترسی ادمین فعال است:\n"
+                "• فایل .epub بفرست تا کاور، فصل‌ها و عکس‌های دانشنامه خودکار روی مینی‌اپ منتشر شود.\n"
+                "• برای فایل‌های بالای ۲۰ مگابایت: /import لینک_مستقیم_یا_گوگل‌درایو\n"
+                "• انتقال خودکار کارت‌های WebP از درایو: /sync_cards شناسه_کتاب جلد لینک_درایو\n"
+                "• مشاهده گزارش‌های خرابی کاربران: /reports\n"
+                "• مدیریت ریپوها: /repos · /setrepo اسم_ریپو · /setmediarepo اسم_ریپو\n"
+                "• مدیریت ادمین (مالک): /addadmin آیدی · /deladmin آیدی · /admins\n"
+                "• پنل مدیریت داخل خود مینی‌اپ (حذف، چینش، تگ‌گذاری و دسته‌بندی) هم برای شما فعال است."
+            )
+        tg_send(chat_id, "به کتابخانه اریوآ خوش آمدی!" + help_extra, kb)
+        return json_resp(context, {"ok": True})
+
+    if text == "/reports" and is_admin(user_id, cfg):
+        cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
+        reports, _ = gh_get_json(cat_repo, "reports.json", [])
+        open_reps = [r for r in reports if r.get("status") != "resolved"][:10]
+        if not open_reps:
+            tg_send(chat_id, "✅ هیچ گزارش خرابی باز و بررسی‌نشده وجود ندارد.")
+        else:
+            lines = ["⚠️ آخرین گزارش‌های خرابی باز:"]
+            for idx, r in enumerate(open_reps, 1):
+                ch_s = f" (فصل {r.get('chapterNum')})" if r.get("chapterNum") else ""
+                lines.append(f"{idx}. {r.get('bookTitle')}{ch_s} — {r.get('issueType')}\n   {r.get('details') or '-'} (از {r.get('userName')})")
+            tg_send(chat_id, "\n".join(lines))
+        return json_resp(context, {"ok": True})
+
+    if text.startswith("/addadmin ") and is_owner(user_id):
+        target = text.split(maxsplit=1)[1].strip()
+        if target.isdigit() and target not in [str(x) for x in cfg["admins"]]:
+            cfg["admins"].append(target)
+            save_bot_config(cfg)
+        tg_send(chat_id, f"ادمین {target} اضافه شد (هم در ربات و هم در پنل مدیریت مینی‌اپ).")
+        return json_resp(context, {"ok": True})
+
+    if text.startswith("/deladmin ") and is_owner(user_id):
+        target = text.split(maxsplit=1)[1].strip()
+        cfg["admins"] = [str(x) for x in cfg["admins"] if str(x) != target]
+        save_bot_config(cfg)
+        tg_send(chat_id, f"دسترسی ادمین {target} حذف شد.")
+        return json_resp(context, {"ok": True})
+
+    if text == "/admins" and is_admin(user_id, cfg):
+        lst = ", ".join([str(x) for x in cfg.get("admins", [])]) or "هیچ ادمین اضافی ثبت نشده"
+        tg_send(chat_id, f"مالک: {env('OWNER_ID')}\nادمین‌ها: {lst}")
+        return json_resp(context, {"ok": True})
+
+    if text == "/repos" and is_admin(user_id, cfg):
+        tg_send(chat_id, f"ریپوی فعال کتاب‌ها: {cfg.get('activeBookRepo')}\nریپوی فعال عکس‌های دانشنامه: {cfg.get('activeMediaRepo')}")
+        return json_resp(context, {"ok": True})
+
+    if text.startswith("/setrepo ") and is_admin(user_id, cfg):
+        cfg["activeBookRepo"] = text.split(maxsplit=1)[1].strip()
+        save_bot_config(cfg)
+        tg_send(chat_id, f"ریپوی فعال کتاب‌ها تغییر کرد به: {cfg['activeBookRepo']}")
+        return json_resp(context, {"ok": True})
+
+    if text.startswith("/setmediarepo ") and is_admin(user_id, cfg):
+        cfg["activeMediaRepo"] = text.split(maxsplit=1)[1].strip()
+        save_bot_config(cfg)
+        tg_send(chat_id, f"ریپوی فعال عکس‌های دانشنامه تغییر کرد به: {cfg['activeMediaRepo']}")
+        return json_resp(context, {"ok": True})
+
+    if text.startswith("/sync_cards ") and is_admin(user_id, cfg):
+        parts = text.split(maxsplit=3)
+        if len(parts) < 4:
+            tg_send(chat_id, "فرمت صحیح: /sync_cards شناسه_کتاب شماره_جلد لینک_گوگل‌درایو\nمثال: /sync_cards ri 3 https://drive.google.com/...")
+            return json_resp(context, {"ok": True})
+        _, b_id, vol_num, d_url = parts
+        media_repo = cfg.get("activeMediaRepo") or env("DEFAULT_MEDIA_REPO", "eryua-media-1")
+        owner = env("GITHUB_OWNER", "norahciz")
+        st, res = gh_request(
+            "POST",
+            f"/repos/{owner}/{media_repo}/actions/workflows/sync-from-drive.yml/dispatches",
+            {
+                "ref": "main",
+                "inputs": {
+                    "book_id": b_id.strip(),
+                    "volume": vol_num.strip(),
+                    "drive_url": d_url.strip(),
+                    "chat_id": str(chat_id),
+                },
+            },
+        )
+        if st in (200, 201, 204):
+            tg_send(chat_id, f"🚀 انتقال خودکار کارت‌های {b_id} (جلد {vol_num}) روی {media_repo} شروع شد! به‌محض پایان همین‌جا خبر می‌دهم.")
+        else:
+            tg_send(chat_id, f"❌ خطا در شروع GitHub Actions ({st}): {res.get('message', '')}")
+        return json_resp(context, {"ok": True})
+
+    if text.startswith("/import ") and is_admin(user_id, cfg):
+        url = text.split(maxsplit=1)[1].strip()
+        tg_send(chat_id, "در حال دانلود و پردازش EPUB از لینک... کمی صبر کن.")
+        try:
+            raw = download_url_bytes(url)
+            title, slug, ch_num, imgs, has_cov, brepo, mrepo = parse_and_publish_epub(raw, cfg)
+            tg_send(
+                chat_id,
+                f"✅ کتاب «{title}» با موفقیت منتشر شد!\n"
+                f"• فصل‌ها: {ch_num} (ریپو: {brepo})\n"
+                f"• کاور: {'آپلود شد' if has_cov else 'نداشت'} | تصاویر دانشنامه: {imgs} (ریپو: {mrepo})\n"
+                f"• تا ۱ دقیقه دیگر در مینی‌اپ نمایش داده می‌شود.",
+            )
+        except Exception as e:
+            tg_send(chat_id, f"❌ خطا در پردازش لینک: {e}")
+        return json_resp(context, {"ok": True})
+
+    if doc and is_admin(user_id, cfg):
+        fname = (doc.get("file_name") or "").lower()
+        if fname.endswith(".epub"):
+            tg_send(chat_id, "📚 فایل EPUB دریافت شد. در حال استخراج کاور، فصل‌ها و تصاویر و آپلود روی گیت‌هاب...")
+            try:
+                raw = tg_download_file(doc["file_id"])
+                title, slug, ch_num, imgs, has_cov, brepo, mrepo = parse_and_publish_epub(raw, cfg)
+                tg_send(
+                    chat_id,
+                    f"✅ کتاب «{title}» روی مینی‌اپ منتشر شد!\n"
+                    f"• تعداد فصل‌ها: {ch_num} (ذخیره در {brepo})\n"
+                    f"• کاور: {'ثبت شد' if has_cov else 'پیدا نشد'} | تصاویر داخلی: {imgs} (ذخیره در {mrepo})",
+                )
+            except Exception as e:
+                tg_send(chat_id, f"❌ خطا: {e}")
+            return json_resp(context, {"ok": True})
+
+        if fname.endswith(".zip") and caption.startswith("/cards"):
+            parts = caption.split(maxsplit=1)
+            slug = slugify(parts[1]) if len(parts) > 1 else "encyclopedia"
+            tg_send(chat_id, f"🖼 در حال آپلود کارت‌های دانشنامه برای «{slug}»...")
+            try:
+                raw = tg_download_file(doc["file_id"])
+                cnt, mrepo = publish_encyclopedia_zip(raw, slug, cfg)
+                tg_send(chat_id, f"✅ {cnt} کارت دانشنامه با موفقیت در ریپوی {mrepo} آپلود شد.")
+            except Exception as e:
+                tg_send(chat_id, f"❌ خطا: {e}")
+            return json_resp(context, {"ok": True})
+
+    return json_resp(context, {"ok": True})
