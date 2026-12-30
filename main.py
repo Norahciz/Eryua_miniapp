@@ -81,7 +81,10 @@ def tg_send(chat_id, text, reply_markup=None):
     body = {"chat_id": chat_id, "text": text}
     if reply_markup:
         body["reply_markup"] = reply_markup
-    return tg_api("sendMessage", body)
+    res = tg_api("sendMessage", body)
+    if not res.get("ok"):
+        print("TG_SEND_ERR:", res)
+    return res
 
 
 def tg_download_file(file_id):
@@ -720,11 +723,34 @@ def main(context):
     if method == "OPTIONS":
         return json_resp(context, {"ok": True}, 200)
 
+    def parse_req_json(req):
+        # Support all Appwrite Open Runtimes Python 3.11 / 3.12 body attributes
+        for attr in ("body_json", "body_text", "body_raw", "body"):
+            try:
+                val = getattr(req, attr, None)
+            except Exception:
+                continue
+            if val is None or val == "" or val == b"":
+                continue
+            if isinstance(val, dict):
+                return val
+            if isinstance(val, (bytes, bytearray)):
+                try:
+                    return json.loads(val.decode("utf-8", errors="ignore"))
+                except Exception:
+                    continue
+            if isinstance(val, str) and val.strip():
+                try:
+                    return json.loads(val)
+                except Exception:
+                    continue
+        return {}
+
+    update = parse_req_json(context.req)
     try:
-        raw_body = context.req.body
-        update = json.loads(raw_body) if isinstance(raw_body, str) and raw_body.strip() else (raw_body if isinstance(raw_body, dict) else {})
+        context.log(f"REQ method={method} keys={list(update.keys()) if isinstance(update, dict) else type(update).__name__} bot_token_set={bool(env('BOT_TOKEN'))} owner_set={bool(env('OWNER_ID'))}")
     except Exception:
-        return json_resp(context, {"ok": True})
+        pass
 
     # Route 1: Mini App API Request
     if isinstance(update, dict) and update.get("action"):
@@ -761,7 +787,11 @@ def main(context):
                 "• مدیریت ادمین (مالک): /addadmin آیدی · /deladmin آیدی · /admins\n"
                 "• پنل مدیریت داخل خود مینی‌اپ (حذف، چینش، تگ‌گذاری و دسته‌بندی) هم برای شما فعال است."
             )
-        tg_send(chat_id, "به کتابخانه اریوآ خوش آمدی!" + help_extra, kb)
+        r = tg_send(chat_id, "به کتابخانه اریوآ خوش آمدی!" + help_extra, kb)
+        try:
+            context.log(f"START_SENT uid={user_id} is_admin={is_admin(user_id, cfg)} tg_ok={r.get('ok')} err={r.get('error','')}")
+        except Exception:
+            pass
         return json_resp(context, {"ok": True})
 
     if text == "/reports" and is_admin(user_id, cfg):
