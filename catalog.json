@@ -7,8 +7,8 @@
   "books": [
     {
       "id": "sword-god-in-world-of-magic-volume-1",
-      "title": "خدای شمشیر در سرزمین جادو",
-      "author": "نویسنده",
+      "title": "Sword God In World of Magic Volume 1",
+      "author": "EryuaNovel",
       "coverUrl": "",
       "chaptersBaseUrl": "https://norahciz.github.io/eryua-books-1/books/sword-god-in-world-of-magic-volume-1/chapters",
       "mediaBaseUrl": "https://norahciz.github.io/eryua-media-1/books/sword-god-in-world-of-magic-volume-1/images",
@@ -176,12 +176,6 @@
           "title": "فصل ۳۲: ترک سرزمین وحشی",
           "file": "ch_0032.json"
         }
-      ],
-      "category": "فانتزی تاریک",
-      "origin": "cn",
-      "status": "در حال انتشار",
-      "tags": [
-        "فانتزی تاریک"
       ]
     }
   ]
