@@ -706,6 +706,84 @@
   }
   .eryua-acc-btn:active { transform: scale(0.98); }
 
+
+  /* ==========================================================================
+     V15: LIVE CATEGORIZED VISUAL ENCYCLOPEDIA GALLERY & LIGHTBOX
+     ========================================================================== */
+  .p-ency-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  @media (min-width: 680px) {
+    .p-ency-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .p-ency-card {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(214, 178, 111, 0.24);
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.18s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .p-ency-card:active { transform: scale(0.97); }
+  .p-ency-card img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    background: #120f18;
+  }
+  .p-ency-meta {
+    padding: 8px 10px;
+    display: grid;
+    gap: 2px;
+  }
+  .p-ency-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--p-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .p-ency-sub {
+    font-size: 10.5px;
+    color: var(--p-gold);
+  }
+  .eryua-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9800;
+    background: rgba(5, 4, 8, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    gap: 12px;
+  }
+  .eryua-lightbox.is-open { display: flex; }
+  .eryua-lightbox img {
+    max-width: 100%;
+    max-height: 78dvh;
+    border-radius: 14px;
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.85);
+    object-fit: contain;
+  }
+  .eryua-lightbox-cap {
+    color: #f4efe6;
+    font-family: "Vazirmatn", Tahoma, sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+  }
+
   /* Toast */
   .eryua-toast {
     position: fixed;
@@ -1853,6 +1931,7 @@ html, body {
         </div>
       </div>
       <div class="p-header-actions">
+        <button type="button" class="p-account-pill" id="p-admin-btn" style="display:none;border-color:rgba(214,178,111,0.55);background:rgba(214,178,111,0.14);color:#f2d79c;" onclick="openAdminModal()" aria-label="پنل مدیریت">🛡️ مدیریت</button>
         <button type="button" class="p-account-pill" id="p-quick-reader-btn" onclick="switchToReaderWorld()" aria-label="کتاب‌خوان">📖 کتاب‌خوان</button>
         <button type="button" class="p-pill-stat" id="p-wisdom-pill" title="امتیاز خرد">
           <span>✦</span>
@@ -1907,6 +1986,7 @@ html, body {
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+      <button type="button" class="r-btn" id="r-report-btn" title="گزارش مشکل این فصل" onclick="openReportModal(R.novelId, R.chapterNum)">⚑</button>
       <button type="button" class="r-btn" id="r-cc-btn" title="مرکز کنترل ۲۶ ابزاره" onclick="openControlCenter()">⚙️</button>
       <button type="button" class="r-btn" id="r-bookmark-btn" title="نشانک">🔖</button>
       <button type="button" class="r-btn" id="r-audio-btn" title="استودیو صوتی">🎵</button>
@@ -3287,7 +3367,10 @@ class EryuaAudioStudio {
    PROCEDURAL LUXURY SVG BOOK COVER GENERATOR (100% Offline)
    ========================================================================== */
 function makeCoverSvg(n) {
-  const [c1, c2, c3] = n.coverPalette;
+  if (n && n.coverUrl) {
+    return `<img src="${escHtml(n.coverUrl)}" alt="${escHtml(n.title)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;" />`;
+  }
+  const [c1, c2, c3] = n.coverPalette || ["#1a1423", "#322544", "#d6b26f"];
   const badge = n.isCollector ? `<rect x="14" y="14" width="76" height="18" rx="9" fill="${c3}"/><text x="52" y="26.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#181004" font-family="Vazirmatn,Tahoma,sans-serif">کلکسیونی</text>` : "";
   return `<svg viewBox="0 0 160 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escHtml(n.title)}">
     <defs>
@@ -3674,6 +3757,7 @@ function renderCodexTab() {
         <div style="font-size:11.5px;color:var(--p-ink-soft);">${escHtml(e.sub)}</div>
       </article>`).join("")}
     </div>
+    ${typeof renderLiveEncyclopediaGallery === "function" ? renderLiveEncyclopediaGallery(nv) : ""}
   `;
 }
 
@@ -4017,11 +4101,30 @@ function openNovelDetail(novelId) {
       </div>
     ` : ""}
 
+    <!-- Interactive Reader Comments (V16) -->
+    <div class="p-card" style="padding:12px 14px;margin-bottom:14px;" id="eryua-comments-box" data-book-id="${n.id}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:13.5px;">💬 نظرات خوانندگان</strong>
+        <span id="eryua-comments-count" style="font-size:11px;color:var(--p-ink-muted);">در حال بارگذاری...</span>
+      </div>
+      <div style="display:grid;gap:8px;margin-bottom:12px;">
+        <textarea id="eryua-comment-input" rows="2" maxlength="1000" placeholder="نظر یا نقد خود را درباره این اثر بنویسید..." style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.04);border:1px solid var(--p-border-strong);border-radius:10px;padding:9px 11px;color:var(--p-ink);font-family:inherit;font-size:12.5px;resize:vertical;"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--p-ink-soft);cursor:pointer;">
+            <input type="checkbox" id="eryua-comment-spoiler" style="accent-color:#d6b26f;" />
+            <span>حاوی اسپویل داستان</span>
+          </label>
+          <button type="button" class="p-btn p-btn-gold p-btn-sm" id="eryua-comment-submit" onclick="submitBookComment('${n.id}')">ارسال نظر</button>
+        </div>
+      </div>
+      <div id="eryua-comments-list" style="display:grid;gap:8px;"></div>
+    </div>
+
     <!-- Chapters List + Jump + Support -->
     <div class="p-card" style="padding:12px 14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <strong style="font-size:13.5px;">فهرست فصل‌های نمونه آماده مطالعه</strong>
-        <button type="button" class="p-btn p-btn-sm" onclick="showToast('گزارش شما برای بررسی تیم ویراستاری ثبت شد.')">⚑ گزارش مشکل</button>
+        <button type="button" class="p-btn p-btn-sm" style="border-color:rgba(200,90,74,0.45);color:#f0a195;" onclick="openReportModal('${n.id}', 0)">⚑ گزارش مشکل</button>
       </div>
       <div style="display:grid;gap:6px;margin-bottom:12px;">
         ${n.chapters.map(ch => {
@@ -4423,6 +4526,7 @@ function openReader(novelId, chNum) {
   document.getElementById("r-bookmark-btn").classList.toggle("is-on", S.bookmarks.includes(`${n.id}:${ch.num}`));
 
   renderReaderChapter(n, ch);
+  if (typeof ensureRemoteChapterLoaded === "function") ensureRemoteChapterLoaded(n, ch);
   applyV7ReaderStyles();
   document.getElementById("r-scroll").scrollTop = 0; triggerPageAnim();
   audioEngine.playSfx("page_turn");
@@ -7238,6 +7342,262 @@ document.addEventListener("click", (ev) => {
   }
 })();
 
+
+
+/* ==========================================================================
+   V14: LIVE GITHUB MULTI-REPO CATALOG, CHAPTER & ENCYCLOPEDIA IMAGE LOADER
+   ========================================================================== */
+const ERYUA_LIVE_CATALOG_URL = "https://norahciz.github.io/Eryua_miniapp/catalog.json";
+
+async function loadLiveCatalogFromGitHub() {
+  try {
+    const res = await fetch(ERYUA_LIVE_CATALOG_URL + "?t=" + Math.floor(Date.now() / 60000));
+    if (!res.ok) return;
+    const data = await res.json();
+    const books = Array.isArray(data && data.books) ? data.books : [];
+    let changed = false;
+    books.forEach(b => {
+      if (!b || !b.id || !b.title) return;
+      const existing = NOVELS.find(x => x.id === b.id);
+      const chapterList = Array.isArray(b.chapters) && b.chapters.length
+        ? b.chapters.map((c, idx) => ({
+            num: Number(c.num || (idx + 1)),
+            vol: c.vol || "جلد اول",
+            title: c.title || ("فصل " + (idx + 1)),
+            file: c.file || ("ch_" + String(c.num || (idx + 1)).padStart(4, "0") + ".json"),
+            paras: [{ html: "در حال بارگذاری فصل..." }]
+          }))
+        : [{ num: 1, vol: "جلد اول", title: "فصل ۱", file: "ch_0001.json", paras: [{ html: "در حال بارگذاری فصل..." }] }];
+      if (existing) {
+        if (b.coverUrl) existing.coverUrl = b.coverUrl;
+        if (b.chaptersBaseUrl) existing.chaptersBaseUrl = b.chaptersBaseUrl;
+        if (b.totalChapters) existing.totalChapters = b.totalChapters;
+        if (b.chapters && b.chapters.length) existing.chapters = chapterList;
+        changed = true;
+      } else {
+        NOVELS.unshift({
+          id: b.id,
+          origin: b.origin || "cn",
+          isCollector: Boolean(b.isCollector !== false),
+          hasEncyclopedia: Boolean(b.hasEncyclopedia),
+          hasIllustrations: Boolean(b.hasIllustrations),
+          title: b.title,
+          titleEn: b.titleEn || b.id,
+          author: b.author || "نویسنده",
+          coverUrl: b.coverUrl || "",
+          chaptersBaseUrl: b.chaptersBaseUrl || "",
+          mediaBaseUrl: b.mediaBaseUrl || "",
+          coverPalette: b.coverPalette || ["#1a1423", "#322544", "#d6b26f"],
+          coverGlyph: b.coverGlyph || "📖",
+          status: b.status || "منتشرشده",
+          cadence: b.cadence || "به‌روزرسانی خودکار",
+          totalChapters: Number(b.totalChapters || chapterList.length),
+          unit: b.unit || "فصل",
+          estHours: Math.max(1, Math.round((Number(b.totalChapters || chapterList.length)) * 0.15)),
+          rating: Number(b.rating || 4.8),
+          tags: Array.isArray(b.tags) && b.tags.length ? b.tags : ["فانتزی"],
+          synopsis: b.synopsis || "بارگذاری‌شده از طریق ربات اریوآ.",
+          chapters: chapterList
+        });
+        changed = true;
+      }
+    });
+    if (changed) renderPortal();
+  } catch (_) {}
+}
+
+async function ensureRemoteChapterLoaded(n, ch) {
+  if (!n || !ch || !n.chaptersBaseUrl) return;
+  if (Array.isArray(ch.paras) && ch.paras.length > 1 && ch.paras[0] && ch.paras[0].html !== "در حال بارگذاری فصل...") return;
+  const cacheKey = "eryua_ch_" + n.id + "_" + ch.num;
+  try {
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed && Array.isArray(parsed.paragraphs) && parsed.paragraphs.length) {
+        ch.paras = parsed.paragraphs.map(t => ({ html: escHtml(t) }));
+        if (parsed.title) ch.title = parsed.title;
+        if (activeReader.novelId === n.id && activeReader.chNum === ch.num) {
+          renderReaderChapter(n, ch);
+          injectChapterImagesIfAny(parsed.images);
+        }
+        return;
+      }
+    }
+  } catch (_) {}
+
+  try {
+    const file = ch.file || ("ch_" + String(ch.num).padStart(4, "0") + ".json");
+    const url = n.chaptersBaseUrl.replace(/\/+$/, "") + "/" + file;
+    const res = await fetch(url);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && Array.isArray(data.paragraphs) && data.paragraphs.length) {
+      ch.paras = data.paragraphs.map(t => ({ html: escHtml(t) }));
+      if (data.title) ch.title = data.title;
+      try { localStorage.setItem(cacheKey, JSON.stringify({ title: ch.title, paragraphs: data.paragraphs, images: data.images || [] })); } catch (_) {}
+      if (activeReader.novelId === n.id && activeReader.chNum === ch.num) {
+        renderReaderChapter(n, ch);
+        injectChapterImagesIfAny(data.images);
+      }
+    }
+  } catch (_) {}
+}
+
+function injectChapterImagesIfAny(images) {
+  if (!Array.isArray(images) || !images.length) return;
+  const body = document.getElementById("r-article");
+  if (!body) return;
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:grid;gap:12px;margin:18px 0;";
+  images.forEach(src => {
+    if (!src || typeof src !== "string") return;
+    const img = document.createElement("img");
+    img.src = src;
+    img.loading = "lazy";
+    img.alt = "تصویر دانشنامه و فصل";
+    img.style.cssText = "width:100%;max-width:520px;margin:0 auto;border-radius:14px;display:block;box-shadow:0 8px 24px rgba(0,0,0,0.45);";
+    wrap.appendChild(img);
+  });
+  body.appendChild(wrap);
+}
+
+loadLiveCatalogFromGitHub();
+
+
+
+/* ==========================================================================
+   V15: LIVE CATEGORIZED VISUAL ENCYCLOPEDIA GALLERY ENGINE (WEBP READY)
+   ========================================================================== */
+const ERYUA_ENCY_INDEX_URL = "https://norahciz.github.io/Eryua_miniapp/encyclopedia_index.json";
+let liveEncyIndex = {};
+let liveEncyManifests = {};
+let encyUiState = { vol: "", cat: "all", showSpoilers: false };
+
+async function loadLiveEncyclopediaIndex() {
+  try {
+    const res = await fetch(ERYUA_ENCY_INDEX_URL + "?t=" + Math.floor(Date.now() / 60000));
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && typeof data === "object") {
+      liveEncyIndex = data.books || data;
+      if (S.tab === "codex") renderPortal();
+    }
+  } catch (_) {}
+}
+
+async function ensureVolumeManifestLoaded(bookId, volKey, manifestUrl) {
+  const key = bookId + "::" + volKey;
+  if (liveEncyManifests[key]) return;
+  liveEncyManifests[key] = { loading: true };
+  try {
+    const res = await fetch(manifestUrl + "?t=" + Math.floor(Date.now() / 60000));
+    if (!res.ok) { liveEncyManifests[key] = { error: true }; return; }
+    liveEncyManifests[key] = await res.json();
+    if (S.tab === "codex") renderPortal();
+  } catch (_) {
+    liveEncyManifests[key] = { error: true };
+  }
+}
+
+function selectEncyVolume(volKey) {
+  encyUiState.vol = volKey;
+  encyUiState.cat = "all";
+  renderPortal();
+}
+
+function selectEncyCategory(catId) {
+  encyUiState.cat = catId;
+  renderPortal();
+}
+
+function toggleEncySpoilers() {
+  encyUiState.showSpoilers = !encyUiState.showSpoilers;
+  renderPortal();
+}
+
+function openCardLightbox(imgUrl, title) {
+  const lb = document.getElementById("eryua-card-lightbox");
+  const im = document.getElementById("eryua-lb-img");
+  const cp = document.getElementById("eryua-lb-cap");
+  if (!lb || !im || !cp) return;
+  im.src = imgUrl;
+  im.alt = title || "";
+  cp.textContent = title || "";
+  lb.classList.add("is-open");
+}
+
+function closeCardLightbox() {
+  const lb = document.getElementById("eryua-card-lightbox");
+  if (lb) lb.classList.remove("is-open");
+}
+
+function renderLiveEncyclopediaGallery(nv) {
+  const vols = liveEncyIndex && liveEncyIndex[nv.id];
+  if (!Array.isArray(vols) || !vols.length) return "";
+  const activeVol = vols.find(v => String(v.vol) === String(encyUiState.vol)) || vols[0];
+  if (String(encyUiState.vol) !== String(activeVol.vol)) encyUiState.vol = String(activeVol.vol);
+
+  const mKey = nv.id + "::" + activeVol.vol;
+  const manifest = liveEncyManifests[mKey];
+  if (!manifest) {
+    ensureVolumeManifestLoaded(nv.id, activeVol.vol, activeVol.manifestUrl);
+    return `<div class="p-sec-head"><h2 class="p-sec-title">🖼️ گالری کارت‌های دانشنامه (${escHtml(activeVol.title || ("جلد " + activeVol.vol))})</h2></div>
+      <div class="p-card" style="padding:16px;text-align:center;color:var(--p-ink-soft);">در حال بارگذاری کارت‌های دانشنامه...</div>`;
+  }
+  if (manifest.loading) {
+    return `<div class="p-card" style="padding:16px;margin-top:12px;text-align:center;color:var(--p-ink-soft);">در حال بارگذاری کارت‌های دانشنامه...</div>`;
+  }
+  if (manifest.error || !Array.isArray(manifest.cards)) return "";
+
+  const maxCh = S.maxRead[nv.id] || 1;
+  const cats = Array.isArray(manifest.categories) ? manifest.categories : [];
+  const allCards = manifest.cards;
+  const filtered = allCards.filter(c => {
+    if (encyUiState.cat !== "all" && c.category !== encyUiState.cat) return false;
+    if (!encyUiState.showSpoilers && Number(c.firstChapter || 0) > maxCh) return false;
+    return true;
+  });
+  const hiddenSpoilers = allCards.filter(c => (encyUiState.cat === "all" || c.category === encyUiState.cat) && Number(c.firstChapter || 0) > maxCh).length;
+
+  return `
+    <div class="p-sec-head" style="margin-top:18px;">
+      <h2 class="p-sec-title">🖼️ گالری کارت‌های دانشنامه (${toFa(filtered.length)})</h2>
+      <div class="p-chip-row">
+        ${vols.map(v => `<button type="button" class="p-chip ${String(v.vol) === String(activeVol.vol) ? "is-active" : ""}" onclick="selectEncyVolume('${escHtml(String(v.vol))}')">${escHtml(v.title || ("جلد " + toFa(v.vol)))}</button>`).join("")}
+      </div>
+    </div>
+
+    <div class="p-chip-row" style="margin-bottom:8px;">
+      <button type="button" class="p-chip ${encyUiState.cat === "all" ? "is-active" : ""}" onclick="selectEncyCategory('all')">همه دسته‌ها (${toFa(allCards.length)})</button>
+      ${cats.map(cat => {
+        const cnt = allCards.filter(c => c.category === cat.id).length;
+        return `<button type="button" class="p-chip ${encyUiState.cat === cat.id ? "is-active" : ""}" onclick="selectEncyCategory('${escHtml(cat.id)}')">${escHtml((cat.icon ? cat.icon + " " : "") + cat.title)} (${toFa(cnt)})</button>`;
+      }).join("")}
+    </div>
+
+    ${hiddenSpoilers > 0 ? `<div style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--p-ink-soft);">
+      <span>🛡️ ${toFa(hiddenSpoilers)} کارت برای جلوگیری از اسپویل مخفی است.</span>
+      <button type="button" class="p-btn p-btn-sm" onclick="toggleEncySpoilers()">${encyUiState.showSpoilers ? "فعال‌سازی ضداسپویلر" : "نمایش همه کارت‌ها"}</button>
+    </div>` : ""}
+
+    <div class="p-ency-grid">
+      ${filtered.slice(0, 120).map(c => {
+        const catObj = cats.find(x => x.id === c.category);
+        return `<div class="p-ency-card" onclick="openCardLightbox('${escHtml(c.imageUrl)}','${escHtml(c.title)}')">
+          <img src="${escHtml(c.imageUrl)}" alt="${escHtml(c.title)}" loading="lazy" />
+          <div class="p-ency-meta">
+            <div class="p-ency-title">${escHtml(c.title)}</div>
+            <div class="p-ency-sub">${escHtml((catObj && catObj.title) || c.category || "")}</div>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+  `;
+}
+
+loadLiveEncyclopediaIndex();
+
 </script>
 
 <!-- =========================================================================
@@ -7252,6 +7612,915 @@ document.addEventListener("click", (ev) => {
     <div id="eryua-acc-body"></div>
   </div>
 </div>
+
+
+<div class="eryua-lightbox" id="eryua-card-lightbox" onclick="closeCardLightbox()" role="dialog" aria-modal="true" aria-label="نمایش تمام‌صفحه کارت دانشنامه">
+  <img id="eryua-lb-img" src="" alt="" />
+  <div class="eryua-lightbox-cap" id="eryua-lb-cap"></div>
+</div>
+
+
+<style id="eryua-v16-styles">
+.v16-overlay{position:fixed;inset:0;z-index:9990;background:rgba(5,4,8,0.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;direction:rtl;}
+.v16-overlay.open{display:flex;}
+.v16-modal{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:#16131c;border:1px solid rgba(214,178,111,0.32);border-radius:18px;padding:16px;color:#f3eee6;box-shadow:0 24px 60px rgba(0,0,0,0.65);font-family:inherit;}
+.v16-hdr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.v16-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.v16-tab{flex:1;min-width:95px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#cfc7bc;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+.v16-tab.active{background:rgba(214,178,111,0.18);border-color:#d6b26f;color:#f7dfa9;}
+.v16-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:12px;padding:11px;margin-bottom:10px;}
+.v16-input,.v16-select,.v16-textarea{width:100%;box-sizing:border-box;background:#0e0c13;border:1px solid rgba(255,255,255,0.14);border-radius:10px;padding:9px 11px;color:#f3eee6;font-family:inherit;font-size:12.5px;}
+.v16-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:#dfd7cc;font-size:11.5px;cursor:pointer;font-family:inherit;}
+.v16-chip.active{background:rgba(200,90,74,0.22);border-color:#e07a68;color:#ffd5cd;}
+.v16-btn{padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#f3eee6;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+.v16-btn-gold{background:linear-gradient(135deg,#d6b26f,#b5893e);border-color:#e5c88c;color:#141019;}
+.v16-btn-danger{background:rgba(200,72,62,0.18);border-color:rgba(220,90,78,0.45);color:#ffb3aa;}
+.v16-spoiler-blur{filter:blur(5px);cursor:pointer;transition:filter 0.2s ease;}
+.v16-spoiler-blur.revealed{filter:none;}
+</style>
+
+<!-- Report Issue Modal (Users -> Bot Alert) -->
+<div id="eryua-report-modal" class="v16-overlay" onclick="if(event.target===this)closeReportModal()">
+  <div class="v16-modal">
+    <div class="v16-hdr">
+      <strong style="font-size:15px;">⚠️ گزارش خرابی یا مشکل فایل</strong>
+      <button type="button" class="v16-btn" onclick="closeReportModal()">✕ بستن</button>
+    </div>
+    <div id="eryua-report-target" style="font-size:12.5px;color:#d6b26f;margin-bottom:10px;font-weight:700;"></div>
+    <div style="font-size:12px;color:#cfc7bc;margin-bottom:7px;">نوع مشکل را انتخاب کنید:</div>
+    <div id="eryua-report-types" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+      <button type="button" class="v16-chip active" data-rtype="فصل باز نمی‌شود / خرابی فایل" onclick="selectReportType(this)">فصل باز نمی‌شود / خرابی فایل</button>
+      <button type="button" class="v16-chip" data-rtype="جا افتادن یا تکراری بودن فصل" onclick="selectReportType(this)">جا افتادن یا تکراری بودن فصل</button>
+      <button type="button" class="v16-chip" data-rtype="مشکل عکس یا کارت دانشنامه" onclick="selectReportType(this)">مشکل عکس یا کارت دانشنامه</button>
+      <button type="button" class="v16-chip" data-rtype="غلط املایی یا خطای ترجمه" onclick="selectReportType(this)">غلط املایی یا خطای ترجمه</button>
+      <button type="button" class="v16-chip" data-rtype="سایر موارد" onclick="selectReportType(this)">سایر موارد</button>
+    </div>
+    <div style="display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center;margin-bottom:10px;">
+      <label for="eryua-report-ch" style="font-size:12px;color:#cfc7bc;">شماره فصل (اختیاری):</label>
+      <input id="eryua-report-ch" type="number" min="0" class="v16-input" placeholder="مثلا ۱۲" />
+    </div>
+    <textarea id="eryua-report-details" rows="3" maxlength="900" class="v16-textarea" placeholder="توضیح کوتاه درباره مشکل بنویسید تا مستقیم به مدیران اطلاع داده شود..." style="margin-bottom:12px;"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="v16-btn" onclick="closeReportModal()">انصراف</button>
+      <button type="button" class="v16-btn v16-btn-gold" id="eryua-report-submit" onclick="submitIssueReport()">ارسال گزارش به مدیریت</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Studio Modal (Visible ONLY to Verified Owner & Admins) -->
+<div id="eryua-admin-modal" class="v16-overlay" onclick="if(event.target===this)closeAdminModal()">
+  <div class="v16-modal">
+    <div class="v16-hdr">
+      <div>
+        <strong style="font-size:15px;">🛡️ پنل مدیریت کتابخانه اریوآ</strong>
+        <div id="eryua-admin-role-badge" style="font-size:11px;color:#d6b26f;margin-top:2px;"></div>
+      </div>
+      <button type="button" class="v16-btn" onclick="closeAdminModal()">✕ بستن</button>
+    </div>
+    <div class="v16-tabs">
+      <button type="button" class="v16-tab active" data-atab="books" onclick="switchAdminTab('books')">📚 چینش و کتاب‌ها</button>
+      <button type="button" class="v16-tab" data-atab="add" onclick="switchAdminTab('add')">➕ افزودن کتاب</button>
+      <button type="button" class="v16-tab" data-atab="reports" onclick="switchAdminTab('reports')">⚠️ گزارش خرابی</button>
+      <button type="button" class="v16-tab" data-atab="team" onclick="switchAdminTab('team')">👥 ادمین‌ها و سرور</button>
+    </div>
+    <div id="eryua-admin-body"></div>
+  </div>
+</div>
+
+<script id="eryua-v16-engine">
+(function(){
+  const ERYUA_DEFAULT_BOT_API = ""; // آدرس Appwrite Function را اینجا یا در catalog.json بگذارید
+  const ERYUA_CATEGORIES = [
+    "فانتزی تاریک",
+    "شیانشیا و تزکیه",
+    "ادبیات غرب",
+    "فانتزی حماسی",
+    "علمی‌تخیلی",
+    "اسطوره‌ای",
+    "ماجراجویی"
+  ];
+
+  const V16 = {
+    role: "user", // "owner" | "admin" | "user"
+    verified: false,
+    admins: [],
+    ownerId: "",
+    botApiUrl: localStorage.getItem("eryua_bot_api_url") || ERYUA_DEFAULT_BOT_API,
+    hiddenIds: [],
+    order: [],
+    overrides: {},
+    adminTab: "books",
+    reports: [],
+    reportBookId: "",
+    reportType: "فصل باز نمی‌شود / خرابی فایل",
+    editingBookId: null,
+    commentsCache: {}
+  };
+  window.ERYUA_V16 = V16;
+
+  function getRawInitData() {
+    try {
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+        return window.Telegram.WebApp.initData;
+      }
+      const h = (window.location.hash || "").replace(/^#/, "");
+      const hp = new URLSearchParams(h);
+      if (hp.get("tgWebAppData")) return hp.get("tgWebAppData");
+      const sp = new URLSearchParams(window.location.search || "");
+      if (sp.get("tgWebAppData")) return sp.get("tgWebAppData");
+      const ss = sessionStorage.getItem("__telegram__initParams");
+      if (ss) {
+        const parsed = JSON.parse(ss);
+        if (parsed && parsed.tgWebAppData) return parsed.tgWebAppData;
+      }
+    } catch (_) {}
+    return "";
+  }
+
+  async function callBotApi(action, extra) {
+    if (!V16.botApiUrl) return { ok: false, offline: true, error: "آدرس سرور ربات هنوز تنظیم نشده است." };
+    const body = Object.assign({ action: action, initData: getRawInitData() }, extra || {});
+    const res = await fetch(V16.botApiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    return await res.json();
+  }
+
+  function applyCatalogOverridesToNovels() {
+    if (!Array.isArray(window.NOVELS)) return;
+    // 1) Remove hidden books
+    if (V16.hiddenIds.length) {
+      const hset = new Set(V16.hiddenIds);
+      for (let i = NOVELS.length - 1; i >= 0; i--) {
+        if (hset.has(NOVELS[i].id)) NOVELS.splice(i, 1);
+      }
+    }
+    // 2) Apply category, tags, origin overrides
+    NOVELS.forEach(n => {
+      const ov = V16.overrides[n.id];
+      if (!ov) return;
+      if (Array.isArray(ov.tags)) n.tags = ov.tags.slice();
+      if (ov.category) {
+        n.category = ov.category;
+        if (!n.tags.includes(ov.category)) n.tags.unshift(ov.category);
+      }
+      if (ov.origin) n.origin = ov.origin;
+      if (ov.coverUrl) n.coverUrl = ov.coverUrl;
+      if (typeof ov.isCollector === "boolean") n.isCollector = ov.isCollector;
+    });
+    // 3) Apply custom display order
+    if (V16.order.length) {
+      const rank = {};
+      V16.order.forEach((id, idx) => { rank[id] = idx; });
+      NOVELS.sort((a, b) => {
+        const ra = (a.id in rank) ? rank[a.id] : 9999;
+        const rb = (b.id in rank) ? rank[b.id] : 9999;
+        return ra - rb;
+      });
+    }
+  }
+
+  // Wrap loadLiveCatalogFromGitHub to also read V2 botApiUrl / order / hiddenIds / overrides
+  const origLoadCatalog = window.loadLiveCatalogFromGitHub;
+  window.loadLiveCatalogFromGitHub = async function() {
+    try {
+      const res = await fetch(ERYUA_LIVE_CATALOG_URL + "?t=" + Math.floor(Date.now() / 60000));
+      if (res.ok) {
+        const data = await res.json();
+        if (data && typeof data.botApiUrl === "string" && data.botApiUrl.trim()) {
+          V16.botApiUrl = data.botApiUrl.trim();
+        }
+        if (Array.isArray(data && data.hiddenIds)) V16.hiddenIds = data.hiddenIds;
+        if (Array.isArray(data && data.order)) V16.order = data.order;
+        if (data && data.overrides && typeof data.overrides === "object") V16.overrides = data.overrides;
+      }
+    } catch (_) {}
+    if (typeof origLoadCatalog === "function") await origLoadCatalog();
+    applyCatalogOverridesToNovels();
+    if (typeof renderPortal === "function") renderPortal();
+    await verifyAdminRoleSilently();
+  };
+
+  async function verifyAdminRoleSilently() {
+    const btn = document.getElementById("p-admin-btn");
+    if (!btn) return;
+    if (V16.botApiUrl && getRawInitData()) {
+      try {
+        const r = await callBotApi("check_role");
+        if (r && r.ok) {
+          V16.role = r.role || "user";
+          V16.verified = Boolean(r.verified);
+          V16.admins = Array.isArray(r.admins) ? r.admins : [];
+          V16.ownerId = r.ownerId || "";
+        }
+      } catch (_) {}
+    } else if (!getRawInitData() && (location.hostname === "localhost" || location.protocol === "file:")) {
+      // Local preview outside Telegram so owner can inspect Admin UI before deploy
+      V16.role = "owner";
+    }
+    btn.style.display = (V16.role === "owner" || V16.role === "admin") ? "inline-flex" : "none";
+  }
+
+  // ---------------- INTERACTIVE COMMENTS ----------------
+  function getLocalCommentsKey(bookId) { return "eryua_comments_" + bookId; }
+
+  window.loadBookComments = async function(bookId) {
+    const listEl = document.getElementById("eryua-comments-list");
+    const cntEl = document.getElementById("eryua-comments-count");
+    if (!listEl) return;
+    let items = [];
+    try {
+      const ghUrl = "https://norahciz.github.io/Eryua_miniapp/comments/" + encodeURIComponent(bookId) + ".json?t=" + Math.floor(Date.now() / 30000);
+      const r = await fetch(ghUrl);
+      if (r.ok) items = await r.json();
+    } catch (_) {}
+    if (!items.length && V16.botApiUrl) {
+      try {
+        const res = await callBotApi("get_comments", { bookId: bookId });
+        if (res && res.ok && Array.isArray(res.comments)) items = res.comments;
+      } catch (_) {}
+    }
+    if (!items.length) {
+      try { items = JSON.parse(localStorage.getItem(getLocalCommentsKey(bookId)) || "[]"); } catch (_) { items = []; }
+    }
+    V16.commentsCache[bookId] = items;
+    renderBookComments(bookId, items);
+  };
+
+  function renderBookComments(bookId, items) {
+    const listEl = document.getElementById("eryua-comments-list");
+    const cntEl = document.getElementById("eryua-comments-count");
+    if (!listEl) return;
+    if (cntEl) cntEl.textContent = toFa(items.length) + " نظر";
+    if (!items.length) {
+      listEl.innerHTML = '<div style="font-size:12px;color:var(--p-ink-muted);text-align:center;padding:8px 0;">هنوز نظری ثبت نشده است. اولین نفر باشید!</div>';
+      return;
+    }
+    const isAdminUser = (V16.role === "owner" || V16.role === "admin");
+    const activeAcc = (typeof getActiveAccount === "function") ? getActiveAccount() : null;
+    const myId = activeAcc && activeAcc.tgId ? String(activeAcc.tgId) : "";
+    listEl.innerHTML = items.map(c => {
+      const canDel = isAdminUser || (myId && String(c.userId) === myId);
+      const spClass = c.isSpoiler ? 'v16-spoiler-blur' : '';
+      const spBadge = c.isSpoiler ? '<span style="font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(200,90,74,0.2);color:#ffb3aa;">اسپویل (برای نمایش بزنید)</span>' : '';
+      return `
+        <div style="padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="font-size:12px;color:var(--p-gold-bright);">${escHtml(c.author || "خواننده")}</strong>
+              ${spBadge}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:10.5px;color:var(--p-ink-muted);">${escHtml(c.createdAt || "")}</span>
+              ${canDel ? `<button type="button" class="v16-btn v16-btn-danger" style="padding:2px 7px;font-size:10.5px;" onclick="deleteBookComment('${escHtml(bookId)}','${escHtml(c.id)}')">🗑</button>` : ""}
+            </div>
+          </div>
+          <div class="${spClass}" onclick="this.classList.toggle('revealed')" style="font-size:12.5px;line-height:1.7;color:var(--p-ink-soft);white-space:pre-wrap;">${escHtml(c.text || "")}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  window.submitBookComment = async function(bookId) {
+    const inp = document.getElementById("eryua-comment-input");
+    const sp = document.getElementById("eryua-comment-spoiler");
+    const btn = document.getElementById("eryua-comment-submit");
+    if (!inp) return;
+    const txt = inp.value.trim();
+    if (!txt) { showToast("لطفا متن نظر را بنویسید."); return; }
+    const acc = (typeof getActiveAccount === "function") ? getActiveAccount() : null;
+    const author = (acc && acc.displayName) ? acc.displayName : "خواننده";
+    const uid = (acc && acc.tgId) ? String(acc.tgId) : "";
+    if (btn) btn.disabled = true;
+    try {
+      if (V16.botApiUrl) {
+        const res = await callBotApi("post_comment", {
+          bookId: bookId,
+          text: txt,
+          author: author,
+          userId: uid,
+          isSpoiler: Boolean(sp && sp.checked)
+        });
+        if (res && res.ok) {
+          inp.value = "";
+          if (sp) sp.checked = false;
+          V16.commentsCache[bookId] = res.comments || [];
+          renderBookComments(bookId, V16.commentsCache[bookId]);
+          showToast("نظر شما با موفقیت ثبت شد.");
+          return;
+        }
+      }
+      // Graceful local save if Bot API URL not configured yet
+      const localItems = V16.commentsCache[bookId] || [];
+      localItems.unshift({
+        id: "c_" + Date.now(),
+        userId: uid,
+        author: author,
+        text: txt,
+        isSpoiler: Boolean(sp && sp.checked),
+        createdAt: "هم‌اکنون"
+      });
+      localStorage.setItem(getLocalCommentsKey(bookId), JSON.stringify(localItems.slice(0, 100)));
+      V16.commentsCache[bookId] = localItems;
+      inp.value = "";
+      if (sp) sp.checked = false;
+      renderBookComments(bookId, localItems);
+      showToast("نظر ثبت شد.");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  window.deleteBookComment = async function(bookId, commentId) {
+    if (!confirm("این نظر حذف شود؟")) return;
+    if (V16.botApiUrl) {
+      try {
+        const res = await callBotApi("delete_comment", { bookId: bookId, commentId: commentId });
+        if (res && res.ok) {
+          V16.commentsCache[bookId] = res.comments || [];
+          renderBookComments(bookId, V16.commentsCache[bookId]);
+          showToast("نظر حذف شد.");
+          return;
+        }
+      } catch (_) {}
+    }
+    const items = (V16.commentsCache[bookId] || []).filter(c => c.id !== commentId);
+    V16.commentsCache[bookId] = items;
+    localStorage.setItem(getLocalCommentsKey(bookId), JSON.stringify(items));
+    renderBookComments(bookId, items);
+    showToast("نظر حذف شد.");
+  };
+
+  // ---------------- REPORT BROKEN BOOK / FILE -> BOT ALERT ----------------
+  window.openReportModal = function(bookId, chapterNum) {
+    V16.reportBookId = bookId || "";
+    const n = (typeof getNovel === "function" && bookId) ? getNovel(bookId) : null;
+    const targetEl = document.getElementById("eryua-report-target");
+    const chEl = document.getElementById("eryua-report-ch");
+    const detEl = document.getElementById("eryua-report-details");
+    if (targetEl) targetEl.textContent = "📚 کتاب: " + (n ? n.title : (bookId || "عمومی"));
+    if (chEl) chEl.value = chapterNum > 0 ? String(chapterNum) : "";
+    if (detEl) detEl.value = "";
+    const m = document.getElementById("eryua-report-modal");
+    if (m) m.classList.add("open");
+  };
+
+  window.closeReportModal = function() {
+    const m = document.getElementById("eryua-report-modal");
+    if (m) m.classList.remove("open");
+  };
+
+  window.selectReportType = function(btn) {
+    document.querySelectorAll("#eryua-report-types .v16-chip").forEach(x => x.classList.remove("active"));
+    btn.classList.add("active");
+    V16.reportType = btn.getAttribute("data-rtype") || "مشکل فایل یا فصل";
+  };
+
+  window.submitIssueReport = async function() {
+    const btn = document.getElementById("eryua-report-submit");
+    const chVal = Number((document.getElementById("eryua-report-ch") || {}).value || 0);
+    const details = ((document.getElementById("eryua-report-details") || {}).value || "").trim();
+    const n = (typeof getNovel === "function" && V16.reportBookId) ? getNovel(V16.reportBookId) : null;
+    const acc = (typeof getActiveAccount === "function") ? getActiveAccount() : null;
+    if (btn) btn.disabled = true;
+    try {
+      if (V16.botApiUrl) {
+        const res = await callBotApi("submit_report", {
+          bookId: V16.reportBookId,
+          bookTitle: n ? n.title : V16.reportBookId,
+          chapterNum: chVal,
+          issueType: V16.reportType,
+          details: details,
+          userId: acc && acc.tgId ? String(acc.tgId) : "",
+          userName: acc && acc.displayName ? acc.displayName : "خواننده",
+          username: acc && acc.username ? acc.username : ""
+        });
+        if (res && res.ok) {
+          closeReportModal();
+          showToast("✅ گزارش ثبت شد و مستقیم برای مدیریت در ربات ارسال گردید.");
+          return;
+        }
+      }
+      // Local fallback if Bot API URL not set yet
+      const localReps = JSON.parse(localStorage.getItem("eryua_local_reports") || "[]");
+      localReps.unshift({
+        id: "r_" + Date.now(),
+        bookId: V16.reportBookId,
+        bookTitle: n ? n.title : V16.reportBookId,
+        chapterNum: chVal,
+        issueType: V16.reportType,
+        details: details,
+        userName: acc && acc.displayName ? acc.displayName : "خواننده",
+        status: "open",
+        createdAt: "هم‌اکنون"
+      });
+      localStorage.setItem("eryua_local_reports", JSON.stringify(localReps.slice(0, 50)));
+      closeReportModal();
+      showToast("✅ گزارش ثبت شد.");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  // ---------------- IN-APP ADMIN STUDIO ----------------
+  window.openAdminModal = async function() {
+    if (V16.role !== "owner" && V16.role !== "admin") {
+      showToast("دسترسی مدیریت برای این حساب فعال نیست.");
+      return;
+    }
+    const badge = document.getElementById("eryua-admin-role-badge");
+    if (badge) badge.textContent = V16.role === "owner" ? "سطح دسترسی: مالک اصلی (دسترسی کامل)" : "سطح دسترسی: ادمین کتابخانه";
+    const m = document.getElementById("eryua-admin-modal");
+    if (m) m.classList.add("open");
+    switchAdminTab(V16.adminTab || "books");
+  };
+
+  window.closeAdminModal = function() {
+    const m = document.getElementById("eryua-admin-modal");
+    if (m) m.classList.remove("open");
+  };
+
+  window.switchAdminTab = async function(tab) {
+    V16.adminTab = tab;
+    document.querySelectorAll("#eryua-admin-modal .v16-tab").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-atab") === tab);
+    });
+    if (tab === "books") renderAdminBooksTab();
+    else if (tab === "add") renderAdminAddBookTab();
+    else if (tab === "reports") await renderAdminReportsTab();
+    else if (tab === "team") renderAdminTeamTab();
+  };
+
+  function renderAdminBooksTab() {
+    const body = document.getElementById("eryua-admin-body");
+    if (!body) return;
+    const rows = NOVELS.map((n, idx) => {
+      const ov = V16.overrides[n.id] || {};
+      const curCat = ov.category || n.category || (n.tags && n.tags[0]) || "فانتزی تاریک";
+      const curTags = (ov.tags || n.tags || []).join("، ");
+      const isEditing = (V16.editingBookId === n.id);
+      return `
+        <div class="v16-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:800;font-size:13px;">${toFa(idx + 1)}. ${escHtml(n.title)}</div>
+              <div style="font-size:11px;color:#b8afa3;margin-top:2px;">دسته: ${escHtml(curCat)} · تگ‌ها: ${escHtml(curTags || "بدون تگ")}</div>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button type="button" class="v16-btn" title="انتقال به بالا" ${idx===0?"disabled":""} onclick="adminMoveBook(${idx},-1)">⬆️</button>
+              <button type="button" class="v16-btn" title="انتقال به پایین" ${idx===NOVELS.length-1?"disabled":""} onclick="adminMoveBook(${idx},1)">⬇️</button>
+              <button type="button" class="v16-btn" title="ویرایش دسته و تگ" onclick="adminToggleEditBook('${escHtml(n.id)}')">🏷️</button>
+              <button type="button" class="v16-btn v16-btn-danger" title="حذف از مینی‌اپ" onclick="adminDeleteBook('${escHtml(n.id)}')">🗑</button>
+            </div>
+          </div>
+          ${isEditing ? `
+            <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:grid;gap:8px;">
+              <div>
+                <label style="font-size:11.5px;color:#cfc7bc;display:block;margin-bottom:4px;">دسته‌بندی اصلی:</label>
+                <select id="adm-cat-${escHtml(n.id)}" class="v16-select">
+                  ${ERYUA_CATEGORIES.map(c => `<option value="${escHtml(c)}" ${curCat===c?"selected":""}>${escHtml(c)}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label style="font-size:11.5px;color:#cfc7bc;display:block;margin-bottom:4px;">تگ‌ها (با کاما یا «،» جدا کنید):</label>
+                <input id="adm-tags-${escHtml(n.id)}" class="v16-input" value="${escHtml(curTags)}" placeholder="مثلا: تزکیه تاریک، استراتژی، کلکسیونی" />
+              </div>
+              <div>
+                <label style="font-size:11.5px;color:#cfc7bc;display:block;margin-bottom:4px;">🖼️ تغییر یا آپلود کاور (از گالری یا لینک مستقیم):</label>
+                <div style="display:grid;gap:6px;">
+                  <input id="adm-covfile-${escHtml(n.id)}" type="file" accept="image/webp,image/jpeg,image/png" class="v16-input" style="padding:6px;" />
+                  <input id="adm-covurl-${escHtml(n.id)}" class="v16-input" dir="ltr" value="${escHtml(n.coverUrl || "")}" placeholder="یا لینک مستقیم عکس کاور (https://...)" />
+                  <button type="button" class="v16-btn" id="adm-covbtn-${escHtml(n.id)}" onclick="adminUploadBookCover('${escHtml(n.id)}')">⬆️ آپلود و ثبت کاور جدید</button>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:6px;">
+                <button type="button" class="v16-btn" onclick="adminToggleEditBook(null)">بستن</button>
+                <button type="button" class="v16-btn v16-btn-gold" onclick="adminApplyBookMeta('${escHtml(n.id)}')">اعمال روی کتاب</button>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+
+    body.innerHTML = `
+      <div style="font-size:12px;color:#cfc7bc;margin-bottom:10px;">ترتیب نمایش، دسته‌بندی، تگ‌ها یا حذف کتاب‌ها را تنظیم کنید و در پایان دکمه انتشار را بزنید تا برای همه کاربران اعمال شود.</div>
+      ${rows || '<div class="v16-card">هیچ کتابی در فهرست نیست.</div>'}
+      <button type="button" class="v16-btn v16-btn-gold" style="width:100%;padding:11px;margin-top:6px;font-size:13px;" id="adm-publish-btn" onclick="adminPublishCatalog()">💾 ذخیره و انتشار تغییرات برای همه کاربران</button>
+    `;
+  }
+
+  window.adminMoveBook = function(idx, delta) {
+    const ni = idx + delta;
+    if (ni < 0 || ni >= NOVELS.length) return;
+    const tmp = NOVELS[idx];
+    NOVELS[idx] = NOVELS[ni];
+    NOVELS[ni] = tmp;
+    V16.order = NOVELS.map(x => x.id);
+    renderAdminBooksTab();
+    if (typeof renderPortal === "function") renderPortal();
+  };
+
+  window.adminToggleEditBook = function(bookId) {
+    V16.editingBookId = (V16.editingBookId === bookId) ? null : bookId;
+    renderAdminBooksTab();
+  };
+
+  window.adminApplyBookMeta = function(bookId) {
+    const catEl = document.getElementById("adm-cat-" + bookId);
+    const tagsEl = document.getElementById("adm-tags-" + bookId);
+    const cat = catEl ? catEl.value : "";
+    const rawTags = tagsEl ? tagsEl.value : "";
+    const tags = rawTags.split(/[،,]+/).map(s => s.trim()).filter(Boolean);
+    if (cat && !tags.includes(cat)) tags.unshift(cat);
+    V16.overrides[bookId] = Object.assign({}, V16.overrides[bookId] || {}, { category: cat, tags: tags });
+    const n = NOVELS.find(x => x.id === bookId);
+    if (n) { n.category = cat; n.tags = tags; }
+    V16.editingBookId = null;
+    renderAdminBooksTab();
+    if (typeof renderPortal === "function") renderPortal();
+    showToast("تگ‌ها و دسته‌بندی به‌روزرسانی شد (برای ثبت نهایی، دکمه انتشار را بزنید).");
+  };
+
+  window.adminDeleteBook = function(bookId) {
+    const n = NOVELS.find(x => x.id === bookId);
+    if (!n) return;
+    if (!confirm("کتاب «" + n.title + "» از مینی‌اپ حذف شود؟")) return;
+    const idx = NOVELS.findIndex(x => x.id === bookId);
+    if (idx >= 0) NOVELS.splice(idx, 1);
+    if (!V16.hiddenIds.includes(bookId)) V16.hiddenIds.push(bookId);
+    V16.order = NOVELS.map(x => x.id);
+    renderAdminBooksTab();
+    if (typeof renderPortal === "function") renderPortal();
+    showToast("کتاب از فهرست حذف شد (برای ثبت نهایی، دکمه انتشار را بزنید).");
+  };
+
+  window.adminPublishCatalog = async function() {
+    const btn = document.getElementById("adm-publish-btn");
+    if (btn) btn.disabled = true;
+    try {
+      V16.order = NOVELS.map(x => x.id);
+      const res = await callBotApi("admin_save_catalog", {
+        order: V16.order,
+        hiddenIds: V16.hiddenIds,
+        overrides: V16.overrides,
+        botApiUrl: V16.botApiUrl
+      });
+      if (res && res.ok) {
+        showToast("✅ تغییرات با موفقیت روی سرور منتشر شد!");
+      } else {
+        showToast("❌ " + ((res && res.error) || "خطا در ذخیره؛ آدرس سرور ربات را در تب ادمین‌ها چک کنید."));
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  async function renderAdminReportsTab() {
+    const body = document.getElementById("eryua-admin-body");
+    if (!body) return;
+    body.innerHTML = '<div class="v16-card">در حال دریافت گزارش‌های خرابی...</div>';
+    let reps = [];
+    if (V16.botApiUrl) {
+      try {
+        const res = await callBotApi("list_reports");
+        if (res && res.ok && Array.isArray(res.reports)) reps = res.reports;
+      } catch (_) {}
+    }
+    if (!reps.length) {
+      try { reps = JSON.parse(localStorage.getItem("eryua_local_reports") || "[]"); } catch (_) { reps = []; }
+    }
+    V16.reports = reps;
+    if (!reps.length) {
+      body.innerHTML = '<div class="v16-card" style="text-align:center;">✅ هیچ گزارش خرابی ثبت نشده است.</div>';
+      return;
+    }
+    body.innerHTML = reps.map(r => `
+      <div class="v16-card" style="${r.status==='resolved'?'opacity:0.6;':''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+          <strong style="font-size:13px;color:#f2d79c;">${escHtml(r.bookTitle || r.bookId)} ${r.chapterNum ? '(فصل ' + toFa(r.chapterNum) + ')' : ''}</strong>
+          <span style="font-size:10.5px;padding:2px 7px;border-radius:6px;background:${r.status==='resolved'?'rgba(95,158,149,0.22)':'rgba(200,90,74,0.22)'};">${r.status==='resolved'?'حل‌شده':'باز'}</span>
+        </div>
+        <div style="font-size:12px;color:#ffb8ad;margin-bottom:4px;">⚠️ ${escHtml(r.issueType || "")}</div>
+        <div style="font-size:12px;color:#dfd7cc;margin-bottom:6px;">${escHtml(r.details || "بدون توضیح")}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#a89f94;">
+          <span>👤 ${escHtml(r.userName || "کاربر")} · ${escHtml(r.createdAt || "")}</span>
+          <div style="display:flex;gap:5px;">
+            ${r.status !== 'resolved' ? `<button type="button" class="v16-btn v16-btn-gold" style="padding:4px 8px;font-size:11px;" onclick="adminResolveReport('${escHtml(r.id)}','resolve')">✓ حل شد</button>` : ""}
+            <button type="button" class="v16-btn v16-btn-danger" style="padding:4px 8px;font-size:11px;" onclick="adminResolveReport('${escHtml(r.id)}','delete')">🗑</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  window.adminResolveReport = async function(rid, mode) {
+    if (V16.botApiUrl) {
+      const res = await callBotApi("resolve_report", { reportId: rid, mode: mode });
+      if (res && res.ok) {
+        await renderAdminReportsTab();
+        showToast(mode === "delete" ? "گزارش حذف شد." : "گزارش حل‌شده ثبت شد.");
+        return;
+      }
+    }
+    let reps = JSON.parse(localStorage.getItem("eryua_local_reports") || "[]");
+    if (mode === "delete") reps = reps.filter(x => x.id !== rid);
+    else reps.forEach(x => { if (x.id === rid) x.status = "resolved"; });
+    localStorage.setItem("eryua_local_reports", JSON.stringify(reps));
+    await renderAdminReportsTab();
+  };
+
+  function renderAdminTeamTab() {
+    const body = document.getElementById("eryua-admin-body");
+    if (!body) return;
+    const isOwnerUser = (V16.role === "owner");
+    const adminItems = (V16.admins || []).map(a => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.04);margin-bottom:6px;">
+        <span style="font-size:12.5px;font-family:monospace;">${escHtml(String(a))}</span>
+        ${isOwnerUser ? `<button type="button" class="v16-btn v16-btn-danger" style="padding:3px 8px;font-size:11px;" onclick="adminManageTeam('remove','${escHtml(String(a))}')">حذف</button>` : ""}
+      </div>
+    `).join("");
+
+    body.innerHTML = `
+      <div class="v16-card">
+        <strong style="font-size:13px;display:block;margin-bottom:6px;">🔗 آدرس سرور ربات (Appwrite Function URL)</strong>
+        <input id="adm-bot-api-url" class="v16-input" dir="ltr" value="${escHtml(V16.botApiUrl)}" placeholder="https://xxxx.fra.appwrite.run" style="margin-bottom:8px;" />
+        <button type="button" class="v16-btn v16-btn-gold" onclick="adminSaveBotApiUrl()">ذخیره آدرس سرور</button>
+      </div>
+      <div class="v16-card">
+        <strong style="font-size:13px;display:block;margin-bottom:6px;">👥 ادمین‌های دارای دسترسی مدیریت</strong>
+        ${adminItems || '<div style="font-size:12px;color:#a89f94;margin-bottom:8px;">هنوز ادمین اضافی ثبت نشده است.</div>'}
+        ${isOwnerUser ? `
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <input id="adm-new-id" class="v16-input" dir="ltr" placeholder="آیدی عددی تلگرام ادمین جدید..." />
+            <button type="button" class="v16-btn v16-btn-gold" style="flex-shrink:0;" onclick="adminManageTeam('add')">+ افزودن</button>
+          </div>
+        ` : '<div style="font-size:11.5px;color:#a89f94;">افزودن یا حذف ادمین فقط توسط مالک اصلی انجام می‌شود.</div>'}
+      </div>
+    `;
+  }
+
+  window.adminSaveBotApiUrl = function() {
+    const inp = document.getElementById("adm-bot-api-url");
+    if (!inp) return;
+    V16.botApiUrl = inp.value.trim().replace(/\/+$/, "");
+    localStorage.setItem("eryua_bot_api_url", V16.botApiUrl);
+    showToast("آدرس سرور ذخیره شد. برای اعمال برای همه کاربران، در تب کتاب‌ها دکمه انتشار را بزنید.");
+  };
+
+  window.adminManageTeam = async function(op, explicitId) {
+    const tid = explicitId || ((document.getElementById("adm-new-id") || {}).value || "").trim();
+    if (!/^\d+$/.test(tid)) { showToast("لطفا آیدی عددی معتبر وارد کنید."); return; }
+    const res = await callBotApi("admin_manage_admins", { op: op, targetId: tid });
+    if (res && res.ok) {
+      V16.admins = res.admins || [];
+      renderAdminTeamTab();
+      showToast(op === "add" ? "ادمین جدید اضافه شد." : "دسترسی ادمین حذف شد.");
+    } else {
+      showToast("❌ " + ((res && res.error) || "خطا در تغییر لیست ادمین‌ها."));
+    }
+  };
+
+
+  // ---------------- V17: IN-APP COVER UPLOAD & ADD NEW BOOK ----------------
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result || ""));
+      fr.onerror = () => reject(new Error("خطا در خواندن فایل"));
+      fr.readAsDataURL(file);
+    });
+  }
+
+  window.adminUploadBookCover = async function(bookId) {
+    const fileInp = document.getElementById("adm-covfile-" + bookId);
+    const urlInp = document.getElementById("adm-covurl-" + bookId);
+    const btn = document.getElementById("adm-covbtn-" + bookId);
+    const file = fileInp && fileInp.files && fileInp.files[0];
+    const directUrl = urlInp ? urlInp.value.trim() : "";
+    if (!file && !directUrl) { showToast("لطفا یک عکس انتخاب کنید یا لینک کاور را وارد نمایید."); return; }
+    if (file && file.size > 7 * 1024 * 1024) { showToast("حجم عکس کاور نباید بالای ۷ مگابایت باشد."); return; }
+    if (btn) { btn.disabled = true; btn.textContent = "در حال آپلود کاور..."; }
+    try {
+      let dataUrl = "";
+      let ext = "webp";
+      if (file) {
+        dataUrl = await readFileAsDataUrl(file);
+        const m = (file.name || "").toLowerCase().match(/\.(webp|jpg|jpeg|png)$/);
+        if (m) ext = m[1];
+      }
+      if (V16.botApiUrl) {
+        const res = await callBotApi("admin_upload_cover", {
+          bookId: bookId,
+          coverBase64: dataUrl,
+          ext: ext,
+          coverUrl: directUrl
+        });
+        if (res && res.ok && res.coverUrl) {
+          V16.overrides[bookId] = Object.assign({}, V16.overrides[bookId] || {}, { coverUrl: res.coverUrl });
+          const n = NOVELS.find(x => x.id === bookId);
+          if (n) n.coverUrl = res.coverUrl;
+          if (typeof renderPortal === "function") renderPortal();
+          showToast("✅ کاور جدید با موفقیت روی سرور آپلود و ثبت شد!");
+          return;
+        }
+        showToast("❌ " + ((res && res.error) || "خطا در آپلود کاور"));
+        return;
+      }
+      // Local preview fallback before Bot API is connected
+      const previewUrl = dataUrl || directUrl;
+      V16.overrides[bookId] = Object.assign({}, V16.overrides[bookId] || {}, { coverUrl: previewUrl });
+      const n = NOVELS.find(x => x.id === bookId);
+      if (n) n.coverUrl = previewUrl;
+      if (typeof renderPortal === "function") renderPortal();
+      showToast("کاور به‌صورت پیش‌نمایش محلی اعمال شد (برای انتشار همگانی آدرس سرور ربات را متصل کنید).");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "⬆️ آپلود و ثبت کاور جدید"; }
+    }
+  };
+
+  function renderAdminAddBookTab() {
+    const body = document.getElementById("eryua-admin-body");
+    if (!body) return;
+    body.innerHTML = `
+      <div class="v16-card" style="display:grid;gap:9px;">
+        <strong style="font-size:13.5px;color:#f2d79c;">➕ افزودن کتاب جدید مستقیم از مینی‌اپ</strong>
+        <div>
+          <label style="font-size:11.5px;color:#cfc7bc;display:block;margin-bottom:4px;">عنوان کتاب *</label>
+          <input id="newb-title" class="v16-input" placeholder="مثلا: ارباب اسرار" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label style="font-size:11.5px;color:#cfc7bc;display:block;margin-bottom:4px;">نویسنده</label>
+            <input id="newb-author" class="v16-input" placeholder="نام نویسنده" />
+          </div>
+          <div>
+            <label style="font-size:11.5px;color:#cfc7bc;display:block;margin-bottom:4px;">دسته‌بندی</label>
+            <select id="newb-cat" class="v16-select">
+              ${ERYUA_CATEGORIES.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label style="font-size:11.5px;color:#cfc7bc;display:block;margin-bottom:4px;">وضعیت</label>
+            <select id="newb-status" class="v16-select">
+              <option value="در حال انتشار">در حال انتشار</option>
+              <option value="تکمیل‌شده">تکمیل‌شده</option>
+              <option value="نسخه کلکسیونی">نسخه کلکسیونی</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11.5px;color:#cfc7bc;display:block;margin-bottom:4px;">تگ‌ها (با «،» جدا کنید)</label>
+            <input id="newb-tags" class="v16-input" placeholder="فانتزی، تاریک، کلکسیونی" />
+          </div>
+        </div>
+        <div>
+          <label style="font-size:11.5px;color:#cfc7bc;display:block;margin-bottom:4px;">خلاصه داستان</label>
+          <textarea id="newb-syn" rows="2" class="v16-textarea" placeholder="معرفی کوتاه کتاب برای نمایش در صفحه اثر..."></textarea>
+        </div>
+        <div>
+          <label style="font-size:11.5px;color:#cfc7bc;display:block;margin-bottom:4px;">🖼️ کاور کتاب (انتخاب از گالری بدون کاهش کیفیت):</label>
+          <input id="newb-covfile" type="file" accept="image/webp,image/jpeg,image/png" class="v16-input" style="padding:6px;margin-bottom:5px;" />
+          <input id="newb-covurl" class="v16-input" dir="ltr" placeholder="یا لینک مستقیم عکس کاور (اختیاری)" />
+        </div>
+        <div style="padding:9px;border-radius:10px;background:rgba(214,178,111,0.08);border:1px solid rgba(214,178,111,0.25);display:grid;gap:6px;">
+          <strong style="font-size:12px;color:#f2d79c;">📚 فصل‌های کتاب (اختیاری — فایل EPUB)</strong>
+          <input id="newb-epuburl" class="v16-input" dir="ltr" placeholder="لینک گوگل‌درایو یا مستقیم فایل EPUB (برای فایل‌های سنگین)" />
+          <div style="font-size:11px;color:#b8afa3;">یا آپلود مستقیم EPUB سبک (تا ۴ مگابایت):</div>
+          <input id="newb-epubfile" type="file" accept=".epub,application/epub+zip" class="v16-input" style="padding:6px;" />
+        </div>
+        <button type="button" class="v16-btn v16-btn-gold" style="padding:11px;font-size:13px;" id="newb-submit-btn" onclick="adminSubmitNewBook()">✨ ثبت و انتشار کتاب جدید</button>
+      </div>
+    `;
+  }
+
+  window.adminSubmitNewBook = async function() {
+    const title = ((document.getElementById("newb-title") || {}).value || "").trim();
+    if (!title) { showToast("لطفا عنوان کتاب را وارد کنید."); return; }
+    const author = ((document.getElementById("newb-author") || {}).value || "").trim() || "نویسنده";
+    const category = ((document.getElementById("newb-cat") || {}).value || "").trim() || "فانتزی تاریک";
+    const status = ((document.getElementById("newb-status") || {}).value || "").trim() || "در حال انتشار";
+    const rawTags = ((document.getElementById("newb-tags") || {}).value || "").trim();
+    const tags = rawTags.split(/[،,]+/).map(s => s.trim()).filter(Boolean);
+    if (category && !tags.includes(category)) tags.unshift(category);
+    const synopsis = ((document.getElementById("newb-syn") || {}).value || "").trim();
+    const covFile = (document.getElementById("newb-covfile") || {}).files?.[0];
+    const covUrl = ((document.getElementById("newb-covurl") || {}).value || "").trim();
+    const epubUrl = ((document.getElementById("newb-epuburl") || {}).value || "").trim();
+    const epubFile = (document.getElementById("newb-epubfile") || {}).files?.[0];
+    const btn = document.getElementById("newb-submit-btn");
+
+    if (epubFile && epubFile.size > 4.5 * 1024 * 1024) {
+      showToast("فایل EPUB بالای ۴.۵ مگابایت است؛ لینک گوگل‌درایو آن را در کادر بالا قرار دهید یا به ربات بفرستید.");
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "در حال ثبت و انتشار کتاب..."; }
+    try {
+      let coverBase64 = "";
+      let coverExt = "webp";
+      if (covFile) {
+        coverBase64 = await readFileAsDataUrl(covFile);
+        const m = (covFile.name || "").toLowerCase().match(/\.(webp|jpg|jpeg|png)$/);
+        if (m) coverExt = m[1];
+      }
+      let epubBase64 = "";
+      if (epubFile) {
+        epubBase64 = await readFileAsDataUrl(epubFile);
+      }
+
+      if (V16.botApiUrl) {
+        const res = await callBotApi("admin_add_book", {
+          title: title,
+          author: author,
+          category: category,
+          status: status,
+          tags: tags,
+          synopsis: synopsis,
+          coverBase64: coverBase64,
+          coverExt: coverExt,
+          coverUrl: covUrl,
+          epubUrl: epubUrl,
+          epubBase64: epubBase64
+        });
+        if (res && res.ok && res.book) {
+          const b = res.book;
+          NOVELS.unshift({
+            id: b.id,
+            origin: b.origin || "cn",
+            isCollector: true,
+            title: b.title,
+            titleEn: b.id,
+            author: b.author || author,
+            category: b.category || category,
+            coverUrl: b.coverUrl || "",
+            coverPalette: ["#1a1423", "#322544", "#d6b26f"],
+            coverGlyph: "📖",
+            status: b.status || status,
+            cadence: "به‌روزرسانی خودکار",
+            totalChapters: Number(b.totalChapters || 0),
+            unit: "فصل",
+            estHours: Math.max(1, Math.round(Number(b.totalChapters || 1) * 0.15)),
+            rating: 4.9,
+            tags: b.tags || tags,
+            synopsis: b.synopsis || synopsis,
+            chapters: Array.isArray(b.chapters) && b.chapters.length ? b.chapters.map((c, i) => ({
+              num: Number(c.num || (i + 1)),
+              vol: c.vol || "جلد اول",
+              title: c.title || ("فصل " + (i + 1)),
+              file: c.file || ("ch_" + String(i + 1).padStart(4, "0") + ".json"),
+              paras: [{ html: "در حال بارگذاری فصل..." }]
+            })) : [{ num: 1, vol: "جلد اول", title: "معرفی", paras: [{ html: synopsis || "فصل‌ها به‌زودی منتشر می‌شوند." }] }]
+          });
+          if (typeof renderPortal === "function") renderPortal();
+          switchAdminTab("books");
+          showToast("✅ کتاب «" + title + "» با موفقیت روی سرور منتشر شد!");
+          return;
+        }
+        showToast("❌ " + ((res && res.error) || "خطا در ثبت کتاب جدید"));
+        return;
+      }
+      // Local preview if Bot API not yet connected
+      const localId = "book-" + Date.now();
+      NOVELS.unshift({
+        id: localId,
+        origin: "cn",
+        isCollector: true,
+        title: title,
+        titleEn: localId,
+        author: author,
+        category: category,
+        coverUrl: coverBase64 || covUrl,
+        coverPalette: ["#1a1423", "#322544", "#d6b26f"],
+        coverGlyph: "📖",
+        status: status,
+        cadence: "به‌روزرسانی خودکار",
+        totalChapters: 1,
+        unit: "فصل",
+        estHours: 1,
+        rating: 4.9,
+        tags: tags,
+        synopsis: synopsis || "اضافه‌شده از پنل مدیریت.",
+        chapters: [{ num: 1, vol: "جلد اول", title: "معرفی", paras: [{ html: synopsis || "فصل‌ها به‌زودی اضافه می‌شوند." }] }]
+      });
+      if (typeof renderPortal === "function") renderPortal();
+      switchAdminTab("books");
+      showToast("کتاب در حالت پیش‌نمایش محلی اضافه شد (برای انتشار همگانی آدرس سرور ربات را متصل کنید).");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "✨ ثبت و انتشار کتاب جدید"; }
+    }
+  };
+
+  // Boot check on load
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => { setTimeout(verifyAdminRoleSilently, 400); });
+  } else {
+    setTimeout(verifyAdminRoleSilently, 400);
+  }
+})();
+</script>
 
 </body>
 </html>
