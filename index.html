@@ -78,7 +78,7 @@
     position: relative;
     min-height: 100svh;
     isolation: isolate;
-    contain: layout style;
+    contain: style;
     direction: rtl;
     color-scheme: dark;
     background: radial-gradient(1200px 600px at 85% -10%, rgba(214, 178, 111, 0.07), transparent 60%),
@@ -534,21 +534,31 @@
   /* Modal / Sheet inside Portal */
   #eryua-portal .p-overlay {
     position: fixed;
-    inset: 0;
-    z-index: 90;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 900;
     background: rgba(5, 4, 8, 0.8);
     backdrop-filter: blur(10px);
     display: flex;
     align-items: flex-end;
     justify-content: center;
     padding: 0;
+    overscroll-behavior: contain;
   }
   #eryua-portal .p-overlay[hidden] { display: none !important; }
   #eryua-portal .p-sheet {
     width: 100%;
     max-width: 780px;
-    max-height: 92svh;
+    max-height: 90vh;
+    max-height: 90dvh;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     background: #131118;
     border: 1px solid var(--p-border-strong);
     border-bottom: none;
@@ -1931,7 +1941,7 @@ html, body {
         </div>
       </div>
       <div class="p-header-actions">
-        <button type="button" class="p-account-pill" id="p-admin-btn" style="display:none;border-color:rgba(214,178,111,0.55);background:rgba(214,178,111,0.14);color:#f2d79c;" onclick="openAdminModal()" aria-label="پنل مدیریت">🛡️ مدیریت</button>
+        <button type="button" class="er-add-pill" id="p-admin-btn" style="display:none;" onclick="openQuickAddBookModal()" aria-label="افزودن کتاب جدید"><span>＋</span><span>افزودن کتاب</span></button>
         <button type="button" class="p-account-pill" id="p-quick-reader-btn" onclick="switchToReaderWorld()" aria-label="کتاب‌خوان">📖 کتاب‌خوان</button>
         <button type="button" class="p-pill-stat" id="p-wisdom-pill" title="امتیاز خرد">
           <span>✦</span>
@@ -2205,405 +2215,7 @@ const ORIGINS = [
   { id:"jp",   label:"لایت ناول ژاپنی",  short:"ژاپنی",  color:"#b87c96", desc:"آثار جلدی مصور، ایسکای و درام روان‌شناختی" }
 ];
 
-const NOVELS = [
-  /* --- CHINESE (cn) --- */
-  {
-    id:"ri", origin:"cn", isCollector:true, hasIllustrations:false,
-    title:"جنون مقدس", titleEn:"Reverend Insanity", author:"گو ژن رن",
-    coverPalette:["#1d0d11","#4a1922","#d6b26f"], coverGlyph:"蟬",
-    status:"آرشیو کلکسیونی", cadence:"ویرایش نهایی + ۵۲۱ کارت دانشنامه",
-    totalChapters:1021, unit:"فصل", estHours:290,
-    genres:["شیانشیا","فانتزی تاریک","تهذیب","استراتژی","بازگشت در زمان"],
-    tags:["ضدقهرمان بی‌رحم","اقتصاد گو","نبردهای ذهنی","بدون عاشقانه"],
-    ratings:{ story:4.9, world:5.0, chars:4.8, translation:4.9 },
-    synopsis:"فانگ یوآن پس از پانصد سال زندگی خونین، با فعال‌سازی زنجره بهار و پاییز به پانزده‌سالگی در کوه چینگ مائو بازمی‌گردد؛ بی‌تردید، بی‌ندامت و مصمم به دستیابی به جاودانگی.",
-    bloodlines:[
-      { id:"rtoc", match:82, genes:["بازگشت در زمان","تهذیب صعودی","مبارزه با تقدیر"], diff:"در جنون مقدس قهرمان بر پایه سود محض عمل می‌کند، اما در RToC انگیزه بازگشت بر محور رستگاری و پیوندهای انسانی می‌چرخد." },
-      { id:"lotm", match:79, genes:["نسخه کلکسیونی","نظام قدرت قانونمند","نبرد اطلاعات"], diff:"جهان جنون مقدس بر اقتصاد حشرات گو و منطق سرد استوار است، در حالی که ارباب اسرار معما، ترس کیهانی و توازن عقلانیت را محور می‌کند." }
-    ],
-    chapters:[
-      {
-        num:1, vol:"جلد ۱: کوه چینگ مائو", title:"قلب یک اهریمن در پیری پشیمان نمی‌شود",
-        quiz:{ q:"فانگ یوآن با کدام گو افسانه‌ای به ۵۰۰ سال قبل بازگشت؟", opts:["گو مهتاب","زنجره بهار و پاییز","کرم شراب","گو امید"], ans:1 },
-        paras:[
-          { cls:"meka-title", html:"فصل ۱: قلب یک اهریمن در پیری پشیمان نمی‌شود" },
-          { cls:"meka-lead", html:"«فانگ یوآن، آرام <span class=\"eryua-term\" data-term=\"ri-cicada\">زنجره بهار و پاییز</span> را تحویل بده تا مرگی بی‌درد به تو ببخشیم!»" },
-          { cls:"meka-inner", html:"پانصد سال زندگی، هزار نقشه و سقوط در دامان کوهستان. خون از گوشه لبش چکید، اما چشمان تیره‌اش حتی لحظه‌ای نلرزید. در این جهان از <span class=\"eryua-term\" data-term=\"ri-aperture\">روزنه روحی</span> و حشرات گو، پشیمانی سلاح بازندگان است." },
-          { cls:"meka-quote", html:"«اگر دوباره به پانزده‌سالگی بازگردم، همان راه را می‌روم؛ بی‌تردید، بی‌رحم، و تنها به سوی جاودانگی.»" },
-          { cls:"meka-sfx", html:"کِرک—!" },
-          { cls:"meka-note", html:"یادداشت مترجم: این نسخه مطابق ویرایش نهایی اریوآ و با دانشنامه ضداسپویلر هماهنگ شده است." }
-        ]
-      },
-      {
-        num:2, vol:"جلد ۱: کوه چینگ مائو", title:"بیداری در کوه چینگ مائو",
-        quiz:{ q:"قبیله فانگ یوآن در کوه چینگ مائو چه نام دارد؟", opts:["قبیله بای","قبیله گو یوئه","قبیله شیونگ","قبیله شانگ"], ans:1 },
-        paras:[
-          { cls:"meka-title", html:"فصل ۲: بیداری در کوه چینگ مائو" },
-          { cls:"meka-lead", html:"نسیم خنک سحرگاهی از میان بامبوهای <span class=\"eryua-term\" data-term=\"ri-qing-mao\">کوه چینگ مائو</span> گذشت و پرده کتانی اتاق را تکان داد." },
-          { cls:"meka-inner", html:"دستانش کوچک و بی‌زخم بودند. پانصد سال خاطره مانند رودی آرام در ذهنش جریان داشت. کنار او، <span class=\"eryua-term\" data-term=\"ri-fang-zheng\">فانگ ژنگ</span> هنوز در خوابی سبک فرو رفته بود." },
-          { cls:"meka-quote", html:"«در این زندگی، دیگر هیچ فرصتی را به شانس واگذار نمی‌کنم.»" }
-        ]
-      },
-      {
-        num:3, vol:"جلد ۱: کوه چینگ مائو", title:"آیین گشایش روزنه و افسانه‌های رن زو",
-        hasRenZu:true,
-        renZuText:"در روزگاران کهن، رن زو در تاریکی بی‌پایان میان وحوش «مشکل» گرفتار شد. گو قدرت جوانی‌اش را گرفت و گو خرد سال‌های میانسالی‌اش را؛ اما وقتی قلبش را به گو امید سپرد، نوری کوچک از درون سینه‌اش شکفت و وحوش را عقب راند.",
-        quiz:{ q:"در افسانه‌های رن زو، کدام گو نور امید را در قلب او روشن کرد؟", opts:["گو قدرت","گو امید","گو مهتاب","گو قوانین"], ans:1 },
-        paras:[
-          { cls:"meka-title", html:"فصل ۳: آیین گشایش روزنه و افسانه‌های رن زو" },
-          { cls:"meka-lead", html:"درون تالار سنگی <span class=\"eryua-term\" data-term=\"ri-qing-mao\">قبیله گو یوئه</span>، نور گرم <span class=\"eryua-term\" data-term=\"ri-hope-gu\">گو امید</span> بر آب زلال چشمه می‌تابید." },
-          { cls:"meka-inner", html:"هر نوجوانی که گام در آب می‌گذاشت، رویای استعداد درجه A و تسلط بر <span class=\"eryua-term\" data-term=\"ri-moonlight-gu\">گو مهتاب</span> را در سر می‌پروراند؛ اما فانگ یوآن تنها به <span class=\"eryua-term\" data-term=\"ri-ren-zu\">رن زو</span> و قانون پنهان جهان می‌اندیشید." }
-        ]
-      }
-    ]
-  },
-  {
-    id:"lotm", origin:"cn", isCollector:true, hasIllustrations:false,
-    title:"ارباب اسرار", titleEn:"Lord of the Mysteries", author:"کاتل‌فیش غواص",
-    coverPalette:["#0a1526","#193052","#7fb3e8"], coverGlyph:"☽",
-    status:"پایان‌یافته (کتاب اول)", cadence:"نسخه کلکسیونی کامل",
-    totalChapters:1432, unit:"فصل", estHours:215,
-    genres:["رازآلود","استیم‌پانک","وحشت کیهانی","فانتزی ویکتوریایی"],
-    tags:["نظام معجون‌ها","سازمان مخفی","معمای لایه‌لایه","محفل تاروت"],
-    ratings:{ story:4.9, world:5.0, chars:4.9, translation:4.8 },
-    synopsis:"در دنیایی از بخار، ماشین‌آلات، کلیساهای پنهان و ۲۲ مسیر ماورایی، ژو مینگ‌روی در کالبد کلین مورتی بیدار می‌شود و بر فراز مه خاکستری محفل تاروت را بنیان می‌گذارد.",
-    bloodlines:[
-      { id:"botns", match:84, genes:["نمادگرایی غنی","واژه‌نامه کلکسیونی","راوی هوشیار"], diff:"ارباب اسرار رازها را با نظام شفاف معجون‌ها و تالار مه می‌گشاید، اما کتاب خورشید نو حقیقت را پشت حافظه چندلایه راوی می‌پوشاند." },
-      { id:"ss", match:80, genes:["وحشت کیهانی","پیشرفت مبتنی بر شناخت","تنش مداوم"], diff:"برده سایه ریتم بقا و نبرد دارد؛ ارباب اسرار بر کارآگاهی، سیاست کلیساها و جلسات محفل تاروت تکیه می‌کند." }
-    ],
-    chapters:[
-      {
-        num:1, vol:"جلد ۱: دلقک", title:"سرخ‌رنگ",
-        quiz:{ q:"ژو مینگ‌روی در بدن کدام شخصیت بیدار شد؟", opts:["الجر ویلسون","کلین مورتی","دریک برگ","دان اسمیت"], ans:1 },
-        paras:[
-          { cls:"meka-title", html:"فصل ۱: سرخ‌رنگ" },
-          { cls:"meka-lead", html:"درد! دردی تیز که گویی میخی زنگ‌زده را میان شقیقه‌اش می‌کوبید. <span class=\"eryua-term\" data-term=\"lotm-klein\">کلین مورتی</span> با نفسی بریده چشم گشود و هلال ماه سرخ را پشت پرده پوسیده دید." },
-          { cls:"meka-quote", html:"«همه خواهند مرد؛ از جمله من.»" },
-          { cls:"meka-inner", html:"در این جهان، گام نهادن در <span class=\"eryua-term\" data-term=\"lotm-pathway\">مسیرهای بیوندر</span> بهایی سنگین‌تر از مرگ دارد: جنون." }
-        ]
-      },
-      {
-        num:2, vol:"جلد ۱: دلقک", title:"آیین شانس‌افزایی",
-        quiz:{ q:"نام فضای مرموزی که محفل تاروت در آن تشکیل می‌شود چیست؟", opts:["تالار یشم","مه خاکستری","برج سفید","دریای سایه"], ans:1 },
-        paras:[
-          { cls:"meka-title", html:"فصل ۲: آیین شانس‌افزایی" },
-          { cls:"meka-lead", html:"چهار گام در خلاف جهت عقربه‌های ساعت؛ ناگهان زمزمه‌های دیوانه‌وار او را به فضای بالای <span class=\"eryua-term\" data-term=\"lotm-gray-fog\">مه خاکستری</span> کشاند." }
-        ]
-      },
-      {
-        num:3, vol:"جلد ۱: دلقک", title:"نخستین نشست تاروت",
-        quiz:{ q:"لقب کلین در محفل تاروت چیست؟", opts:["عدالت","ابله","خورشید","ستاره"], ans:1 },
-        paras:[
-          { cls:"meka-title", html:"فصل ۳: نخستین نشست تاروت" },
-          { cls:"meka-lead", html:"در انتهای میز بلند برنزی بالای <span class=\"eryua-term\" data-term=\"lotm-gray-fog\">مه خاکستری</span>، <span class=\"eryua-term\" data-term=\"lotm-klein\">کلین مورتی</span> آرام دست بر تکیه‌گاه گذاشت و خود را «ابله» نامید." }
-        ]
-      }
-    ]
-  },
-  {
-    id:"renegade", origin:"cn", isCollector:false, hasIllustrations:false,
-    title:"جاودانه سرکش", titleEn:"Renegade Immortal", author:"ار گن",
-    coverPalette:["#141923","#2a364a","#a8b9d0"], coverGlyph:"劍",
-    status:"پایان‌یافته", cadence:"آرشیو کامل",
-    totalChapters:2088, unit:"فصل", estHours:270,
-    genres:["شیانشیا","تراژدی","اکشن","تهذیب کلاسیک"],
-    tags:["نبرد با سرنوشت","انتقام","رشد تدریجی"],
-    ratings:{ story:4.6, world:4.6, chars:4.5, translation:4.5 },
-    synopsis:"وانگ لین از دهکده‌ای دورافتاده با اراده‌ای شکست‌ناپذیر پا به مسیر بی‌رحم جاودانگی می‌گذارد تا در برابر سرنوشت و آسمان‌ها بایستد.",
-    bloodlines:[
-      { id:"ri", match:76, genes:["شیانشیای تاریک","رشد از خاکستر","جهان بی‌رحم"], diff:"وانگ لین بار عاطفی و خاطره پیوندهایش را حفظ می‌کند، در حالی که فانگ یوآن تنها با منطق سرد پیش می‌رود." }
-    ],
-    chapters:[
-      { num:1, vol:"جلد ۱: آغاز مسیر", title:"سایه دشت‌های مه‌گرفته", paras:[
-        { cls:"meka-title", html:"فصل ۱: سایه دشت‌های مه‌گرفته" },
-        { cls:"meka-lead", html:"وانگ لین پسرک معمولی دهکده‌ای دورافتاده بود، اما در چشمانش اراده‌ای خفته بود که هنوز هیچ فرزانه‌ای آن را ندیده بود." },
-        { cls:"meka-quote", html:"«اگر آسمان‌ها راه را بر من ببندند، با همین دست‌های لرزان آسمان را می‌شکافم.»" }
-      ]},
-      { num:2, vol:"جلد ۱: آغاز مسیر", title:"آزمون فرقه هنگ‌یوئه", paras:[
-        { cls:"meka-title", html:"فصل ۲: آزمون فرقه هنگ‌یوئه" },
-        { cls:"meka-lead", html:"بر فراز پله‌های سنگی فرقه، باد سرد صورت نوآموزان را می‌شست و تنها اراده بود که میان ماندن و سقوط مرز می‌کشید." }
-      ]},
-      { num:3, vol:"جلد ۱: آغاز مسیر", title:"مهره مرموز سنگی", paras:[
-        { cls:"meka-title", html:"فصل ۳: مهره مرموز سنگی" },
-        { cls:"meka-lead", html:"درون دره بارانی، مهره‌ای کدر به دست وانگ لین افتاد که مسیر تمام زندگی‌اش را دگرگون کرد." }
-      ]}
-    ]
-  },
-
-  /* --- KOREAN (kr) --- */
-  {
-    id:"twatf", origin:"kr", isCollector:true, hasIllustrations:false,
-    title:"جهان پس از سقوط", titleEn:"The World After the Fall", author:"سینگ شونگ",
-    coverPalette:["#1d110e","#4a241b","#e08d63"], coverGlyph:"塔",
-    status:"پایان‌یافته", cadence:"نسخه کلکسیونی کامل (۲۴۷ فصل)",
-    totalChapters:247, unit:"فصل", estHours:36,
-    genres:["فانتزی متافیزیکی","اکشن","برج و آخرالزمان","فلسفی"],
-    tags:["ضدسیستم","قهرمان استوار","مفهوم‌پردازی عمیق"],
-    ratings:{ story:4.5, world:4.7, chars:4.5, translation:4.7 },
-    synopsis:"وقتی همه برای فرار از نابودی سنگ بازگشت را شکستند، جه‌هوان تنها کسی بود که در برج کابوس‌ها ماند تا حقیقت پشت توهم سیستم را بشکافد.",
-    bloodlines:[
-      { id:"orv", match:89, genes:["قلم سینگ شونگ","شورش علیه روایت","متافیزیک خدایان"], diff:"در ORV قهرمان از دانش داستان برای بقا بهره می‌برد، اما جه‌هوان کل ساختار سیستم و بازگشت را رد می‌کند." }
-    ],
-    chapters:[
-      {
-        num:1, vol:"جلد ۱: برج کابوس‌ها", title:"مردی که بازگشت را نپذیرفت",
-        quiz:{ q:"چرا جه‌هوان از سنگ بازگشت استفاده نکرد؟", opts:["سنگش شکست","فریب بودن بازگشت را پذیرفت و ماند","دیر رسید","قدرتش کم بود"], ans:1 },
-        paras:[
-          { cls:"meka-title", html:"فصل ۱: مردی که بازگشت را نپذیرفت" },
-          { cls:"meka-lead", html:"وقتی همه سنگ بازگشت را فشردند، <span class=\"eryua-term\" data-term=\"twatf-jaehwan\">جه‌هوان</span> تنها کسی بود که در میان آوار برج کابوس‌ها ایستاد." },
-          { cls:"meka-system", html:"[هشدار سیستم: شما در حال خروج از مسیر سناریوی استاندارد هستید.]" },
-          { cls:"meka-sfx", html:"زِنگ—!" }
-        ]
-      },
-      { num:2, vol:"جلد ۱: برج کابوس‌ها", title:"شکاف در سقف طبقه صدم", paras:[
-        { cls:"meka-title", html:"فصل ۲: شکاف در سقف طبقه صدم" },
-        { cls:"meka-lead", html:"ضربه نیزه <span class=\"eryua-term\" data-term=\"twatf-jaehwan\">جه‌هوان</span> دیوار سنگی آخرین طبقه را شکافت و آسمان خاکستری هرج‌ومرج را آشکار کرد." }
-      ]},
-      { num:3, vol:"جلد ۱: برج کابوس‌ها", title:"بیداری مرحله نخست", paras:[
-        { cls:"meka-title", html:"فصل ۳: بیداری مرحله نخست" },
-        { cls:"meka-lead", html:"او دیگر به پنجره‌های سیستم نیازی نداشت؛ جهان خودش را با نوک نیزه بازنویسی می‌کرد." }
-      ]}
-    ]
-  },
-  {
-    id:"rtoc", origin:"kr", isCollector:false, hasIllustrations:false,
-    title:"حکایت تهذیب یک بازگشته در زمان", titleEn:"A Regressor's Tale of Cultivation", author:"ترمندوس",
-    coverPalette:["#0c1e1d","#1d4440","#84c9be"], coverGlyph:"輪",
-    status:"در حال ترجمه", cadence:"هفته‌ای ۳ فصل",
-    totalChapters:813, unit:"فصل", estHours:135,
-    genres:["تهذیب کره‌ای","بازگشت در زمان","درام","فلسفی"],
-    tags:["پیشرفت با تلاش","چرخه‌های مرگ","رشد عاطفی"],
-    ratings:{ story:4.8, world:4.8, chars:4.9, translation:4.7 },
-    synopsis:"سو اون‌هیون بدون هیچ استعداد ذاتی در جهانی بی‌رحم می‌میرد و دوباره به روز نخست بازمی‌گردد؛ صدها زندگی برای یافتن معنای راستین تهذیب و انسانیت.",
-    bloodlines:[
-      { id:"ri", match:82, genes:["بازگشت در زمان","تهذیب صعودی","مقاومت در برابر تقدیر"], diff:"سو اون‌هیون با قلبی انسانی و وفاداری به همراهانش از میان صدها شکست عبور می‌کند." },
-      { id:"rezero", match:85, genes:["رنج تکرار مرگ","فرسایش روانی","نجات اطرافیان"], diff:"در ری:زیرو هر چرخه کوتاه و پرتنش است، اما در RToC هر زندگی ده‌ها سال طول می‌کشد." }
-    ],
-    chapters:[
-      { num:1, vol:"چرخه ۱", title:"بی‌استعداد در میان کوه‌ها", paras:[
-        { cls:"meka-title", html:"فصل ۱: بی‌استعداد در میان کوه‌ها" },
-        { cls:"meka-lead", html:"هر بار که مرگ سراغم می‌آید، چشمم دوباره در روز نخست این جهان بی‌رحم باز می‌شود." },
-        { cls:"meka-quote", html:"«اگر در یک زندگی به قله نرسم، آن‌قدر بازمی‌گردم تا خودم راه را بسازم.»" }
-      ]},
-      { num:2, vol:"چرخه ۱", title:"نخستین سال‌های شاگردی", paras:[
-        { cls:"meka-title", html:"فصل ۲: نخستین سال‌های شاگردی" },
-        { cls:"meka-lead", html:"دست‌های پینه‌بسته و شمشیر چوبی؛ تنها دارایی کسی که استعداد آسمانی ندارد، صبوری است." }
-      ]},
-      { num:3, vol:"چرخه ۱", title:"پیمان زیر باران پاییزی", paras:[
-        { cls:"meka-title", html:"فصل ۳: پیمان زیر باران پاییزی" },
-        { cls:"meka-lead", html:"حتی اگر همه چیز در چرخه بعدی پاک شود، خاطره‌ای که در روحم حک شده هرگز محو نخواهد شد." }
-      ]}
-    ]
-  },
-  {
-    id:"orv", origin:"kr", isCollector:false, hasIllustrations:false,
-    title:"دیدگاه خواننده دانای کل", titleEn:"Omniscient Reader's Viewpoint", author:"سینگ شونگ",
-    coverPalette:["#0f1924","#21384f","#8bc2e8"], coverGlyph:"星",
-    status:"پایان‌یافته", cadence:"آرشیو کامل",
-    totalChapters:551, unit:"فصل", estHours:92,
-    genres:["متافیکشن","آخرالزمان","اکشن","فانتزی شهری"],
-    tags:["خواننده زیرک","صورت‌های فلکی","پیچش روایی"],
-    ratings:{ story:4.9, world:4.8, chars:4.9, translation:4.8 },
-    synopsis:"کیم دوکجا تنها خواننده‌ای است که رمان ده‌ساله «سه روش برای بقا» را تا پایان خوانده است؛ همان شب، رمان به واقعیت تبدیل می‌شود.",
-    bloodlines:[
-      { id:"twatf", match:89, genes:["قلم سینگ شونگ","شورش علیه روایت","متافیزیک خدایان"], diff:"ORV بر همبستگی کیم دوکجا با همراهان و قدرت داستان بنا شده است، نه تنهایی مطلق." }
-    ],
-    chapters:[
-      { num:1, vol:"سناریوی اول", title:"سه روش برای بقا", paras:[
-        { cls:"meka-title", html:"فصل ۱: سه روش برای بقا" },
-        { cls:"meka-lead", html:"سه راه برای زنده ماندن در جهانی هست که در حال فروپاشی است؛ و تو که اکنون این سطرها را می‌خوانی، زنده خواهی ماند." },
-        { cls:"meka-system", html:"[سرویس رایگان به پایان رسید. سناریوی اصلی شماره ۱ آغاز می‌شود.]" }
-      ]},
-      { num:2, vol:"سناریوی اول", title:"واگن شماره ۳۸۰۷", paras:[
-        { cls:"meka-title", html:"فصل ۲: واگن شماره ۳۸۰۷" },
-        { cls:"meka-lead", html:"صورت‌های فلکی از فراز آسمان تاریک به نخستین انتخاب کیم دوکجا چشم دوختند." }
-      ]},
-      { num:3, vol:"سناریوی اول", title:"قرارداد با دوکابی", paras:[
-        { cls:"meka-title", html:"فصل ۳: قرارداد با دوکابی" },
-        { cls:"meka-lead", html:"لبخند آرام کیم دوکجا نشان می‌داد که این بار، خواننده قواعد بازی را تعیین می‌کند." }
-      ]}
-    ]
-  },
-
-  /* --- WESTERN (west) --- */
-  {
-    id:"botns", origin:"west", isCollector:true, hasIllustrations:false,
-    title:"کتاب خورشید نو", titleEn:"The Book of the New Sun", author:"جین ولف",
-    coverPalette:["#1c101b","#462241","#d99cc5"], coverGlyph:"☀",
-    status:"نسخه کلکسیونی", cadence:"۴ جلد کامل + واژه‌نامه تخصصی",
-    totalChapters:4, unit:"جلد", estHours:42,
-    genres:["شاهکار ادبی علمی‌تخیلی","ادبیات گمانه‌زن","فانتزی تاریک ادبی","فلسفی"],
-    tags:["نثر ادبی","راوی غیرقابل‌اعتماد","واژه‌نامه کهن","نمادگرایی"],
-    ratings:{ story:4.8, world:5.0, chars:4.7, translation:4.8 },
-    synopsis:"میلیون‌ها سال در آینده، زیر نور سرخ و روبه‌مرگ خورشید، سوریان شاگرد صنف شکنجه‌گران از دژ تبعید می‌شود و سفری پررمزوراز را در سرزمین اورث آغاز می‌کند.",
-    bloodlines:[
-      { id:"lotm", match:84, genes:["نمادگرایی غنی","واژه‌نامه کلکسیونی","راوی هوشیار"], diff:"کتاب خورشید نو شاهکار ادبی کلاسیک چندلایه با راوی فراموش‌کار است و لحنی فلسفی و اسطوره‌ای دارد." }
-    ],
-    chapters:[
-      {
-        num:1, vol:"جلد ۱: سایه شکنجه‌گر", title:"رستاخیز و زندگی",
-        quiz:{ q:"نام شمشیر افسانه‌ای سوریان چیست؟", opts:["ترمینوس ایست","زنجره زمان","شمشیر یشم","مهتاب"], ans:0 },
-        paras:[
-          { cls:"meka-title", html:"فصل ۱: رستاخیز و زندگی" },
-          { cls:"meka-lead", html:"ممکن است اکنون که این خاطرات را می‌نگارم، همان صنفی که سال‌ها مرا در دژ سیاه پروراند از یاد مردمان رفته باشد." },
-          { cls:"meka-inner", html:"من <span class=\"eryua-term\" data-term=\"botns-severian\">سوریان</span>، زیر پرتو سرخ خورشید خسته، دست بر قبضه شمشیر ترمینوس ایست گذاشتم." }
-        ]
-      },
-      { num:2, vol:"جلد ۱: سایه شکنجه‌گر", title:"برج ماتاچین", paras:[
-        { cls:"meka-title", html:"فصل ۲: برج ماتاچین" },
-        { cls:"meka-lead", html:"دیوارهای فلزی برج چنان کهن بودند که هیچ‌کس به یاد نمی‌آورد روزگاری برای پرواز به سوی ستارگان ساخته شده بودند." }
-      ]},
-      { num:3, vol:"جلد ۱: سایه شکنجه‌گر", title:"دروازه شهر نسوس", paras:[
-        { cls:"meka-title", html:"فصل ۳: دروازه شهر نسوس" },
-        { cls:"meka-lead", html:"جاده سنگ‌فرش زیر آسمان سرخ تا افق کشیده شده بود و تبعید، آغاز سرنوشت تازه من بود." }
-      ]}
-    ]
-  },
-  {
-    id:"ss", origin:"west", isCollector:false, hasIllustrations:false,
-    title:"برده سایه", titleEn:"Shadow Slave", author:"گیلتی‌تری",
-    coverPalette:["#11131d","#272c44","#9aa8d9"], coverGlyph:"影",
-    status:"در حال انتشار", cadence:"روزی ۲ فصل",
-    totalChapters:1950, unit:"فصل", estHours:230,
-    genres:["فانتزی تاریک","بقا","اکشن","وحشت کیهانی"],
-    tags:["قهرمان زیرک","طلسم کابوس","نقص حقیقت‌گویی"],
-    ratings:{ story:4.8, world:4.9, chars:4.7, translation:4.6 },
-    synopsis:"سانی، نوجوانی از حاشیه شهر، به طلسم کابوس مبتلا می‌شود و با قدرتی پیوندخورده با سایه‌ها و نقصی مرگبار (ناتوانی در دروغ گفتن) باید در ساحل فراموش‌شده زنده بماند.",
-    bloodlines:[
-      { id:"lotm", match:80, genes:["وحشت کیهانی","نظام قدرت مرموز","تنش مداوم"], diff:"برده سایه اکشن و بقا محور است؛ ارباب اسرار بر کارآگاهی و سیاست کلیساها تمرکز دارد." }
-    ],
-    chapters:[
-      { num:1, vol:"جلد ۱: کودک سایه‌ها", title:"نخستین کابوس", paras:[
-        { cls:"meka-title", html:"فصل ۱: نخستین کابوس" },
-        { cls:"meka-lead", html:"در سرمای استخوان‌سوز زنجیرها، سانی چشم گشود و صدای نجوای طلسم کابوس را در سرش شنید." },
-        { cls:"ss-spell-bracket", html:"[طلسم کابوس: نخستین آزمون آغاز شد. نقص شما فعال گردید — حقیقت روشن: شما هرگز نمی‌توانید دروغ بگویید.]" }, { cls:"meka-thought", html:"سانی نفسش را حبس کرد؛ در جهانی که دروغ نخستین سپر بقاست، این نقص حکم مرگ بود." }
-      ]},
-      { num:2, vol:"جلد ۱: کودک سایه‌ها", title:"معبد بی‌نام", paras:[
-        { cls:"meka-title", html:"فصل ۲: معبد بی‌نام" },
-        { cls:"meka-lead", html:"سایه‌ها در تاریکی حرکت می‌کردند؛ اما این بار، سایه خودش بود که به او هشدار می‌داد." }
-      ]},
-      { num:3, vol:"جلد ۱: کودک سایه‌ها", title:"ساحل فراموش‌شده", paras:[
-        { cls:"meka-title", html:"فصل ۳: ساحل فراموش‌شده" },
-        { cls:"meka-lead", html:"دریای سیاه هر شب بالا می‌آمد و تنها نور برج‌های دوردست، مرز میان زندگی و بلعیده‌شدن بود." }
-      ]}
-    ]
-  },
-  {
-    id:"deadwiz", origin:"west", isCollector:false, hasIllustrations:false,
-    title:"خاطرات یک جادوگر مرده", titleEn:"Diary of a Dead Wizard", author:"ایمرانا",
-    coverPalette:["#13171e","#273342","#89a8c9"], coverGlyph:"☠",
-    status:"پرونده شخصیت‌ها آماده", cadence:"به‌زودی · ترجمه اختصاصی",
-    totalChapters:1037, unit:"فصل", estHours:140,
-    genres:["رمان گوتیک","فانتزی تاریک ادبی","رازآلود"],
-    tags:["جادوی کهن","دفترچه خاطرات","فضای گوتیک"],
-    ratings:{ story:4.5, world:4.6, chars:4.6, translation:4.7 },
-    synopsis:"کشف دفترچه جادوگری که پس از مرگ هنوز رازهای ممنوعه برج عاج را می‌نگارد؛ اثری گوتیک و پرتعلیق با پرونده شش شخصیت اصلی.",
-    bloodlines:[
-      { id:"lotm", match:75, genes:["فضای گوتیک","رازهای ممنوعه","جادوی آیینی"], diff:"خاطرات یک جادوگر مرده لحن شخصی‌تر و دفترچه‌ای دارد و بر آکادمی جادوی تاریک متمرکز است." }
-    ],
-    chapters:[
-      { num:1, vol:"پیش‌درآمد", title:"صفحه نخست دفترچه سیاه", paras:[
-        { cls:"meka-title", html:"فصل ۱: صفحه نخست دفترچه سیاه" },
-        { cls:"meka-lead", html:"اگر این سطرها را می‌خوانی، بدان که قلب من سه شب پیش از تپش ایستاده است؛ اما جوهر هنوز خشک نشده." }
-      ]},
-      { num:2, vol:"پیش‌درآمد", title:"شش نام بر حاشیه کاغذ", paras:[
-        { cls:"meka-title", html:"فصل ۲: شش نام بر حاشیه کاغذ" },
-        { cls:"meka-lead", html:"هر نام بهایی داشت و هر طلسم، ردپایی در راهروهای مه‌آلود برج به جا می‌گذاشت." }
-      ]},
-      { num:3, vol:"پیش‌درآمد", title:"فانوس بی‌شعله", paras:[
-        { cls:"meka-title", html:"فصل ۳: فانوس بی‌شعله" },
-        { cls:"meka-lead", html:"در کتابخانه زیرزمینی، کتاب‌هایی هستند که تنها در تاریکی مطلق خوانده می‌شوند." }
-      ]}
-    ]
-  },
-
-  /* --- JAPANESE LIGHT NOVELS (jp) --- */
-  {
-    id:"rezero", origin:"jp", isCollector:false, hasIllustrations:true,
-    title:"ری:زیرو — آغاز زندگی در دنیایی دیگر", titleEn:"Re:Zero − Starting Life in Another World", author:"تاپی ناگاتسوکی",
-    coverPalette:["#1d111b","#42233d","#dba2c0"], coverGlyph:"零",
-    status:"در حال انتشار", cadence:"جلدی · دارای تصاویر رنگی",
-    totalChapters:39, unit:"جلد", estHours:165,
-    genres:["لایت ناول","ایسکای","روان‌شناختی","بازگشت با مرگ"],
-    tags:["مصور","تنش روانی","چرخه‌های مرگ","شخصیت‌پردازی عمیق"],
-    ratings:{ story:4.8, world:4.7, chars:4.9, translation:4.7 },
-    synopsis:"ناتسوکی سوبارو ناگهان به دنیایی فانتزی منتقل می‌شود و درمی‌یابد تنها قدرتش «بازگشت با مرگ» است؛ قدرتی که نمی‌تواند رازش را با هیچ‌کس در میان بگذارد.",
-    bloodlines:[
-      { id:"rtoc", match:85, genes:["بازگشت با مرگ","فرسایش روانی","نجات همراهان"], diff:"ری:زیرو ریتم دلهره‌آور و چرخه‌های کوتاه دارد، اما RToC چرخه‌های چندده‌ساله تهذیب را روایت می‌کند." }
-    ],
-    chapters:[
-      { num:1, vol:"جلد ۱ · مصور", title:"پایان آغاز", paras:[
-        { cls:"meka-title", html:"فصل ۱: پایان آغاز" },
-        { cls:"meka-lead", html:"وقتی از فروشگاه شبانه‌روزی بیرون آمد، نور نئون ناپدید شد و خیابان سنگ‌فرش پایتخت لوگانیکا پیش رویش گشوده شد." },
-        { cls:"meka-note", html:"نسخه لایت ناول ژاپنی شامل تصاویر اختصاصی جلد و پیوست‌های هر آرک است." }
-      ]},
-      { num:2, vol:"جلد ۱ · مصور", title:"نخستین چرخه", paras:[
-        { cls:"meka-title", html:"فصل ۲: نخستین چرخه" },
-        { cls:"meka-lead", html:"چشمانش دوباره مقابل بساط میوه‌فروش باز شد؛ گویی تمام آن تاریکی و درد، تنها یک پلک زدن بوده است." }
-      ]},
-      { num:3, vol:"جلد ۱ · مصور", title:"قول در گرگ‌ومیش", paras:[
-        { cls:"meka-title", html:"فصل ۳: قول در گرگ‌ومیش" },
-        { cls:"meka-lead", html:"اگر این بار هم شکست بخورم، دوباره برمی‌گردم تا لبخندشان را حفظ کنم." }
-      ]}
-    ]
-  },
-  {
-    id:"eightysix", origin:"jp", isCollector:false, hasIllustrations:true,
-    title:"هشتاد و شش (۸۶)", titleEn:"86 − Eighty-Six", author:"آساتو آسامو",
-    coverPalette:["#18151d","#382d42","#d4a5be"], coverGlyph:"86",
-    status:"در حال انتشار", cadence:"جلدی · دارای تصاویر رنگی",
-    totalChapters:13, unit:"جلد", estHours:58,
-    genres:["لایت ناول","علمی‌تخیلی نظامی","درام","مکا"],
-    tags:["مصور","ضدجنگ","شخصیت‌پردازی قوی","فضاسازی سینمایی"],
-    ratings:{ story:4.8, world:4.7, chars:4.8, translation:4.8 },
-    synopsis:"جمهوری سن ماگنولیا ادعا می‌کند جنگش بدون تلفات انسانی است؛ اما در بخش فراموش‌شده هشتاد و شش، نوجوانانی بی‌نام پشت ربات‌های جاگرنات می‌جنگند.",
-    bloodlines:[
-      { id:"threedays", match:71, genes:["درام انسانی","نگاه انتقادی","لحن عاطفی عمیق"], diff:"هشتاد و شش حماسه‌ای جنگی و نظامی است، در حالی که سه روز خوشبختی روایتی آرام و درونی دارد." }
-    ],
-    chapters:[
-      { num:1, vol:"جلد ۱ · مصور", title:"سرزمین بی‌نام", paras:[
-        { cls:"meka-title", html:"فصل ۱: سرزمین بی‌نام" },
-        { cls:"meka-lead", html:"صدای تماس رادیویی در تاریکی دشت مه‌آلود پیچید: «اینجا هندلر یک؛ واحد اسپیرهد، وضعیت را گزارش دهید.»" }
-      ]},
-      { num:2, vol:"جلد ۱ · مصور", title:"صدای ارواح فلزی", paras:[
-        { cls:"meka-title", html:"فصل ۲: صدای ارواح فلزی" },
-        { cls:"meka-lead", html:"پشت دیوارهای سفید پایتخت، هیچ‌کس صدای زنگار و گلوله را در بخش هشتاد و شش نمی‌شنید." }
-      ]},
-      { num:3, vol:"جلد ۱ · مصور", title:"پیش از سپیده‌دم", paras:[
-        { cls:"meka-title", html:"فصل ۳: پیش از سپیده‌دم" },
-        { cls:"meka-lead", html:"«اگر روزی به مقصد رسیدیم، نام ما را به خاطر بسپار.»" }
-      ]}
-    ]
-  },
-  {
-    id:"threedays", origin:"jp", isCollector:false, hasIllustrations:true,
-    title:"سه روز خوشبختی", titleEn:"Three Days of Happiness", author:"سوگارو میاکی",
-    coverPalette:["#1c171b","#40313d","#e6bfd1"], coverGlyph:"三",
-    status:"پایان‌یافته (تک‌جلدی)", cadence:"جلد کامل · مصور",
-    totalChapters:1, unit:"جلد", estHours:6,
-    genres:["لایت ناول","درام","فلسفی","برشی از زندگی"],
-    tags:["تک‌جلدی","عاطفی","تامل در ارزش زمان"],
-    ratings:{ story:4.9, world:4.4, chars:4.9, translation:4.9 },
-    synopsis:"کوسونوکی سی سال از عمر باقی‌مانده خود را به بهایی ناچیز می‌فروشد و در سه ماه پایانی زندگی، معنای واقعی ارزش زمان و خوشبختی را کشف می‌کند.",
-    bloodlines:[
-      { id:"botns", match:68, genes:["تک‌گویی درونی عمیق","تامل در زمان","لحن شاعرانه"], diff:"سه روز خوشبختی در یک آپارتمان ساده و زندگی روزمره می‌گذرد، نه در مقیاس کهن علمی‌تخیلی." }
-    ],
-    chapters:[
-      { num:1, vol:"جلد کامل", title:"بهای سی سال آینده", paras:[
-        { cls:"meka-title", html:"فصل ۱: بهای سی سال آینده" },
-        { cls:"meka-lead", html:"مغازه کوچکی در انتهای کوچه بود که عمر، زمان و سلامتی می‌خرید؛ و ارزش سی سال آینده من، تنها سیصد هزار ین برآورد شد." }
-      ]},
-      { num:2, vol:"جلد کامل", title:"ناظر روزهای پایانی", paras:[
-        { cls:"meka-title", html:"فصل ۲: ناظر روزهای پایانی" },
-        { cls:"meka-lead", html:"میاگی کنار پنجره ایستاد و گفت: «وظیفه من تنها این است که مراقب باشم روزهای باقی‌مانده‌ات را هدر ندهی.»" }
-      ]},
-      { num:3, vol:"جلد کامل", title:"ارزش یک بعدازظهر آرام", paras:[
-        { cls:"meka-title", html:"فصل ۳: ارزش یک بعدازظهر آرام" },
-        { cls:"meka-lead", html:"برای نخستین بار فهمیدم روزهایی که هیچ اتفاق بزرگی نمی‌افتد، گاهی گران‌بهاترین گنج زندگی‌اند." }
-      ]}
-    ]
-  }
-];
+const NOVELS = [];
 
 /* ==========================================================================
    COLLECTOR'S EDITION VISUAL CODEX (18 SPOILER-SAFE ENTRIES)
@@ -3407,16 +3019,14 @@ const DEFAULT_STATE = {
   profileShelf: "reading",
   wisdom: 240,
   streak: 4,
-  badges: ["کلکسیونر"],
-  maxRead: { ri: 12, lotm: 15, twatf: 5, botns: 2, renegade: 3, rtoc: 3, orv: 3, ss: 5, deadwiz: 1, rezero: 2, eightysix: 1, threedays: 1 },
-  lastRead: { novelId: "ri", ch: 1 },
-  shelves: { ri: "reading", lotm: "reading", twatf: "later", botns: "later", threedays: "completed" },
-  readSet: { ri: [1], lotm: [1] },
+  badges: ["آغازگر"],
+  maxRead: {},
+  lastRead: { novelId: "", ch: 1 },
+  shelves: {},
+  readSet: {},
   userRatings: {},
-  notes: [
-    { id:"n1", novelId:"ri", ch:1, text:"اگر دوباره به پانزده‌سالگی بازگردم، همان راه را می‌روم؛ بی‌تردید، بی‌رحم، و تنها به سوی جاودانگی." }
-  ],
-  bookmarks: ["ri:1"],
+  notes: [],
+  bookmarks: [],
   userMcqs: [],
   openQa: INITIAL_OPEN_QA,
   tarot: { codename: "ستاره", pathway: "پیشگو", seq: 9, digestion: 40, posts: [
@@ -3457,7 +3067,7 @@ S.tarot = Object.assign({}, DEFAULT_STATE.tarot, S.tarot || {});
 S.guGame = Object.assign({}, DEFAULT_STATE.guGame, S.guGame || {});
 
 function saveState() { safeSet("eryua_v6_state", S); if (typeof scheduleCloudAutoSync === "function") scheduleCloudAutoSync(); }
-function getNovel(id) { return NOVELS.find(n => n.id === id) || NOVELS[0]; }
+function getNovel(id) { return NOVELS.find(n => n.id === id) || NOVELS[0] || null; }
 function getOrigin(id) { return ORIGINS.find(o => o.id === id) || ORIGINS[0]; }
 
 function addWisdom(pts, msg) {
@@ -3663,6 +3273,13 @@ function renderCatalogTab() {
 function renderCodexTab() {
   const collectors = NOVELS.filter(n => n.isCollector);
   const nv = getNovel(S.codexNovel);
+  if (!nv) {
+    return `<div class="er-empty-card">
+      <div class="er-empty-orb">🧭</div>
+      <h2 class="er-empty-title">دانشنامه بصری اریوآ</h2>
+      <p class="er-empty-desc">به‌محض افزودن کتاب‌های دارای دانشنامه، کارت‌های شخصیت‌ها، گراف روابط و مسیرهای قدرت اینجا نمایش داده می‌شوند.</p>
+    </div>`;
+  }
   const maxCh = S.maxRead[nv.id] || 1;
   const entries = CODEX_ENTRIES.filter(e => e.novel === nv.id && (nv.id !== "ri" || S.codexEra === "all" || e.era === S.codexEra));
   const unlocked = entries.filter(e => e.firstChapter <= maxCh);
@@ -4020,16 +3637,21 @@ function openPortalSheet(html) {
   const sh = document.getElementById("p-sheet");
   const ov = document.getElementById("p-overlay");
   if (!sh || !ov) return;
+  try { window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.expand && window.Telegram.WebApp.expand(); } catch (e) {}
   sh.innerHTML = html;
   ov.hidden = false;
+  document.body.style.overflow = "hidden";
   sh.scrollTop = 0;
 }
 function closePortalSheet() {
-  document.getElementById("p-overlay").hidden = true;
+  const ov = document.getElementById("p-overlay");
+  if (ov) ov.hidden = true;
+  document.body.style.overflow = "";
 }
 
 function openNovelDetail(novelId) {
   const n = getNovel(novelId);
+  if (!n) { showToast("این کتاب در دسترس نیست."); return; }
   const orig = getOrigin(n.origin);
   const readCount = Math.max((S.readSet[n.id] || []).length, 0);
   const pct = Math.min(100, Math.round((readCount / Math.max(1, n.totalChapters)) * 100));
@@ -4504,7 +4126,13 @@ function applyReaderStyles() {
 
 function openReader(novelId, chNum) {
   const n = getNovel(novelId);
-  const ch = n.chapters.find(c => c.num === chNum) || n.chapters[0];
+  if (!n) {
+    const isAdm = window.ERYUA_V16 && (window.ERYUA_V16.role === "owner" || window.ERYUA_V16.role === "admin");
+    showToast(isAdm ? "هنوز کتابی ثبت نشده است؛ از دکمه «+ افزودن کتاب» بالا اولین اثر را اضافه کن." : "هنوز کتابی در کتابخانه منتشر نشده است.");
+    return;
+  }
+  const chList = Array.isArray(n.chapters) && n.chapters.length ? n.chapters : [{ num: 1, vol: "جلد اول", title: "فصل ۱", paras: [{ html: "محتوای این فصل هنوز بارگذاری نشده است." }] }];
+  const ch = chList.find(c => c.num === chNum) || chList[0];
   activeReader.novelId = n.id;
   activeReader.chNum = ch.num;
   S.lastRead = { novelId: n.id, ch: ch.num };
@@ -6100,8 +5728,8 @@ function applyDspPreset(presetId) {
 
 /* --- Two-World Quick Switcher Helper --- */
 function switchToReaderWorld() {
-  const lr = S.lastRead || { novelId: "ri", ch: 1 };
-  openReader(lr.novelId, lr.ch);
+  const lr = S.lastRead || { novelId: "", ch: 1 };
+  openReader(lr.novelId || (NOVELS[0] ? NOVELS[0].id : ""), lr.ch || 1);
 }
 
 /* --- Custom 3x3 Tap Zone Dispatcher --- */
@@ -7399,8 +7027,10 @@ async function loadLiveCatalogFromGitHub() {
           unit: b.unit || "فصل",
           estHours: Math.max(1, Math.round((Number(b.totalChapters || chapterList.length)) * 0.15)),
           rating: Number(b.rating || 4.8),
+          ratings: b.ratings || { story: Number(b.rating || 4.8), world: Number(b.rating || 4.8), chars: Number(b.rating || 4.8), translation: Number(b.rating || 4.8) },
           tags: Array.isArray(b.tags) && b.tags.length ? b.tags : ["فانتزی"],
-          synopsis: b.synopsis || "بارگذاری‌شده از طریق ربات اریوآ.",
+          genres: Array.isArray(b.genres) && b.genres.length ? b.genres : (Array.isArray(b.tags) && b.tags.length ? b.tags : ["فانتزی"]),
+          synopsis: b.synopsis || "منتشرشده در کتابخانه اریوآ.",
           chapters: chapterList
         });
         changed = true;
@@ -8539,6 +8169,852 @@ loadLiveEncyclopediaIndex();
   } else {
     setTimeout(bootV18, 120);
   }
+})();
+</script>
+
+
+<style id="eryua-v20-luxury-theme">
+/* ==========================================================================
+   ERYUA V20 — LUXURY OBSIDIAN GAMIFIED UI (Inspired by 1000270703 & 1000270704)
+   Strictly scoped to #eryua-portal (ZERO leakage to #eryua-reader-world)
+   ZERO external CDNs | ZERO contain: layout | 100% RTL Persian
+   ========================================================================== */
+#eryua-portal {
+  --p-bg: #07070a;
+  --p-surface: #12131a;
+  --p-card: #151620;
+  --p-card-elev: #1c1e2b;
+  --p-gold: #f5b942;
+  --p-gold-bright: #fde08d;
+  --p-gold-deep: #b87314;
+  --p-gold-soft: rgba(245, 185, 66, 0.14);
+  --p-border: rgba(255, 255, 255, 0.08);
+  --p-border-strong: rgba(255, 255, 255, 0.15);
+  --p-ink: #f5f6fa;
+  --p-ink-soft: #9fa5ba;
+  --p-ink-muted: #6c7288;
+  --er-lime: #a3e635;
+  --er-emerald: #22c58b;
+  --er-violet: #9b5cff;
+  --er-magenta: #e879f9;
+  --er-danger: #ff5d6c;
+  contain: style !important;
+  background:
+    radial-gradient(120% 45% at 50% -10%, rgba(74, 34, 128, 0.30) 0%, rgba(7, 7, 10, 0) 68%),
+    linear-gradient(180deg, #07070a 0%, #0d0e14 100%) !important;
+}
+
+/* Sleek Obsidian Top Header */
+#eryua-portal .p-header {
+  background: rgba(8, 9, 13, 0.88) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+#eryua-portal .p-brand-mark {
+  background: linear-gradient(135deg, #f5b942 0%, #9b5cff 100%) !important;
+  color: #0b0a0e !important;
+  font-weight: 900;
+  box-shadow: 0 0 16px rgba(245, 185, 66, 0.35);
+}
+
+/* Top Header Dedicated "+ افزودن کتاب" Pill (Admins Only) */
+#eryua-portal .er-add-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 185, 66, 0.62);
+  background: linear-gradient(135deg, rgba(245, 185, 66, 0.22) 0%, rgba(34, 197, 139, 0.24) 100%);
+  color: #fef3c7;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 0 16px rgba(245, 185, 66, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+#eryua-portal .er-add-pill:active { transform: scale(0.95); }
+
+/* Sleek Dark Glass Bottom Nav */
+#eryua-portal .p-bottom-nav {
+  background: rgba(10, 11, 16, 0.92) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+#eryua-portal .p-nav-btn.is-active {
+  color: #a3e635 !important;
+  position: relative;
+}
+#eryua-portal .p-nav-btn.is-active::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a3e635, #f5b942);
+  box-shadow: 0 0 10px rgba(163, 230, 53, 0.75);
+}
+
+/* 1. Hero Spotlight with Radial Starburst Beams (1000270703.jpg) */
+#eryua-portal .er-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 16px;
+  margin-top: 12px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(155, 92, 255, 0.30), transparent 56%),
+    linear-gradient(145deg, #161826 0%, #0c0d13 100%);
+  border: 1px solid rgba(192, 132, 252, 0.25);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+  isolation: isolate;
+}
+#eryua-portal .er-hero::before {
+  content: "";
+  position: absolute;
+  inset: -45% -20% -20% -30%;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 140deg at 22% 20%,
+    rgba(245, 185, 66, 0.14) 0deg 8deg,
+    transparent 8deg 22deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 22% 24%, #000 0%, transparent 68%);
+  mask-image: radial-gradient(circle at 22% 24%, #000 0%, transparent 68%);
+}
+#eryua-portal .er-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #f5b942;
+  margin-bottom: 5px;
+}
+#eryua-portal .er-hero-title {
+  margin: 0 0 5px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #f8fafc;
+  line-height: 1.3;
+}
+#eryua-portal .er-hero-sub {
+  margin: 0;
+  font-size: 12px;
+  color: #9fa5ba;
+  line-height: 1.6;
+}
+#eryua-portal .er-hero-medal {
+  width: 66px;
+  height: 74px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 8px 18px rgba(245, 185, 66, 0.36));
+}
+
+/* 2. Glowing Violet-to-Indigo User Rank Banner (1000270703.jpg) */
+#eryua-portal .er-rank-banner {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #3b1d5e 0%, #2a1848 52%, #1d1434 100%);
+  border: 1px solid rgba(216, 148, 255, 0.36);
+  box-shadow: 0 8px 26px rgba(91, 33, 182, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+#eryua-portal .er-rank-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#eryua-portal .er-rank-ava {
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; font-weight: 900; font-size: 15px; color: #fff;
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+}
+#eryua-portal .er-rank-name { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#eryua-portal .er-rank-xp { font-size: 12px; font-weight: 700; color: #fde047; margin-top: 1px; }
+#eryua-portal .er-rank-badge-box {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 6px 10px; border-radius: 999px;
+  background: rgba(12, 8, 24, 0.55); border: 1px solid rgba(232, 121, 249, 0.32);
+}
+#eryua-portal .er-rank-star {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, #f472b6, #a21caf); color: #fff; font-size: 11px;
+  box-shadow: 0 0 12px rgba(232, 121, 249, 0.55);
+}
+
+/* 3. 7-Day Reading Streak Card (1000270704.jpg) */
+#eryua-portal .er-streak-card {
+  position: relative;
+  margin-top: 16px;
+  padding: 18px 12px 13px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #171a24 0%, #11131a 100%);
+  border: 1px solid rgba(245, 185, 66, 0.26);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+}
+#eryua-portal .er-streak-tag {
+  position: absolute; top: -11px; right: 14px;
+  padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  color: #1b1102; background: linear-gradient(90deg, #fde047, #f59e0b);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+}
+#eryua-portal .er-streak-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; font-size: 12px; }
+#eryua-portal .er-streak-track {
+  position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; align-items: center;
+}
+#eryua-portal .er-streak-track::before {
+  content: ""; position: absolute; top: 15px; right: 7%; left: 7%; height: 3px;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.08);
+}
+#eryua-portal .er-streak-node { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+#eryua-portal .er-streak-dot {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; font-weight: 800; background: #1f2330; color: #7a8198;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+}
+#eryua-portal .er-streak-node.is-done .er-streak-dot {
+  background: linear-gradient(135deg, #fde047, #d97706); border-color: #fef08a; color: #1f1300;
+  box-shadow: 0 0 12px rgba(245, 185, 66, 0.45);
+}
+#eryua-portal .er-streak-node.is-today .er-streak-dot {
+  background: #2b2110; border: 2px solid #f5b942; color: #f5b942;
+  box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.18);
+}
+#eryua-portal .er-streak-day { font-size: 10px; color: #8c93aa; font-weight: 600; }
+
+/* 4. Glowing 5-Tile Category Quick-Filter Grid */
+#eryua-portal .er-origins-grid {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-top: 10px;
+}
+#eryua-portal .er-origin-tile {
+  appearance: none; border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, #171a24 0%, #101218 100%);
+  border-radius: 14px; padding: 10px 4px 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  color: #f4f6fa; font-family: inherit; cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+#eryua-portal .er-origin-tile:active { transform: scale(0.94); }
+#eryua-portal .er-origin-tile-ico {
+  width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 0 14px var(--tglow, rgba(155, 92, 255, 0.35));
+}
+#eryua-portal .er-origin-tile[data-tile="cn"] { --tglow: rgba(244, 63, 94, 0.42); }
+#eryua-portal .er-origin-tile[data-tile="kr"] { --tglow: rgba(56, 189, 248, 0.42); }
+#eryua-portal .er-origin-tile[data-tile="west"] { --tglow: rgba(245, 185, 66, 0.42); }
+#eryua-portal .er-origin-tile[data-tile="jp"] { --tglow: rgba(167, 139, 250, 0.45); }
+#eryua-portal .er-origin-tile[data-tile="codex"] { --tglow: rgba(52, 211, 153, 0.42); }
+#eryua-portal .er-origin-tile-lbl { font-size: 10px; font-weight: 700; white-space: nowrap; }
+
+/* 5. Luxury Book Card + Inline Per-Book Admin Popover */
+#eryua-portal .p-novel-card {
+  position: relative !important;
+  overflow: visible !important;
+  background: linear-gradient(155deg, #1a1d28 0%, #12141c 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+#eryua-portal .p-novel-card.is-menu-open {
+  z-index: 45;
+  border-color: rgba(245, 185, 66, 0.55) !important;
+}
+#eryua-portal .er-card-admin-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 5;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 185, 66, 0.38);
+  background: rgba(14, 16, 22, 0.88);
+  backdrop-filter: blur(8px);
+  color: #fde08d;
+  font-size: 16px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+#eryua-portal .er-card-admin-btn:active { transform: scale(0.92); }
+#eryua-portal .er-card-popover {
+  position: absolute;
+  top: 44px;
+  left: 10px;
+  z-index: 60;
+  width: 205px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(19, 22, 31, 0.97);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+}
+#eryua-portal .er-card-popover.open { display: flex; }
+#eryua-portal .er-pop-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #f4f6fa;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: right;
+  cursor: pointer;
+}
+#eryua-portal .er-pop-item:hover { background: rgba(255, 255, 255, 0.08); }
+#eryua-portal .er-pop-item.is-danger { color: #ff6b7a; }
+#eryua-portal .er-pop-item.is-danger:hover { background: rgba(255, 93, 108, 0.15); }
+#eryua-portal .er-pop-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+#eryua-portal .er-pop-row .er-pop-item { justify-content: center; background: rgba(255, 255, 255, 0.04); font-size: 11.5px; padding: 7px 6px; }
+#eryua-portal .er-pop-sep { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 3px 4px; }
+
+/* 6. Empty State Card (Zero Test Books) */
+#eryua-portal .er-empty-card {
+  margin-top: 14px;
+  padding: 28px 18px;
+  border-radius: 20px;
+  text-align: center;
+  background: linear-gradient(180deg, #161823 0%, #10121a 100%);
+  border: 1px dashed rgba(245, 185, 66, 0.34);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+#eryua-portal .er-empty-orb {
+  width: 58px; height: 58px; margin: 0 auto 12px; border-radius: 18px;
+  display: grid; place-items: center; font-size: 26px;
+  background: linear-gradient(135deg, rgba(245, 185, 66, 0.22), rgba(155, 92, 255, 0.24));
+  border: 1px solid rgba(245, 185, 66, 0.38);
+  box-shadow: 0 8px 22px rgba(155, 92, 255, 0.22);
+}
+#eryua-portal .er-empty-title { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: #f8fafc; }
+#eryua-portal .er-empty-desc { margin: 0 auto 14px; max-width: 34ch; font-size: 12.5px; color: #9fa5ba; line-height: 1.7; }
+#eryua-portal .er-cta-glow {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 11px 20px; border-radius: 14px; border: 0;
+  font-family: inherit; font-size: 13px; font-weight: 800; color: #09110d;
+  background: linear-gradient(135deg, #fde047 0%, #a3e635 60%, #22c58b 100%);
+  box-shadow: 0 8px 24px rgba(163, 230, 53, 0.32);
+  cursor: pointer;
+}
+
+/* 7. 3D Top-3 Podium + Ranked Rows in Arena (1000270703 & 1000270704) */
+#eryua-portal .er-podium-stage {
+  position: relative; overflow: hidden; border-radius: 20px; padding: 22px 12px 0; margin-bottom: 14px;
+  background: radial-gradient(circle at 50% 24%, rgba(245, 185, 66, 0.22), transparent 56%), linear-gradient(180deg, #151926 0%, #0b0d13 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+#eryua-portal .er-podium-stage::before {
+  content: ""; position: absolute; inset: -30% -20% 0 -20%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% 28%, rgba(245, 185, 66, 0.16) 0deg 9deg, transparent 9deg 24deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 28%, #000 0%, transparent 66%);
+  mask-image: radial-gradient(circle at 50% 28%, #000 0%, transparent 66%);
+}
+#eryua-portal .er-podium { position: relative; z-index: 1; direction: ltr; display: grid; grid-template-columns: 1fr 1.14fr 1fr; align-items: end; gap: 8px; }
+#eryua-portal .er-pod-col { direction: rtl; display: flex; flex-direction: column; align-items: center; text-align: center; }
+#eryua-portal .er-pod-ava { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: #23283a; border: 2px solid rgba(255,255,255,0.2); margin-bottom: 5px; }
+#eryua-portal .er-pod-col.p1 .er-pod-ava { width: 54px; height: 54px; border-color: #f5b942; box-shadow: 0 0 20px rgba(245, 185, 66, 0.55); background: linear-gradient(135deg, #f59e0b, #7c3aed); }
+#eryua-portal .er-pod-name { font-size: 11px; font-weight: 800; max-width: 92px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#eryua-portal .er-pod-xp { font-size: 10px; font-weight: 700; color: #fde047; margin: 2px 0 7px; }
+#eryua-portal .er-pod-block { width: 100%; border-radius: 12px 12px 0 0; display: grid; place-items: center; font-size: 26px; font-weight: 900; color: #fff; }
+#eryua-portal .er-pod-col.p1 .er-pod-block { height: 104px; background: linear-gradient(180deg, #ffca4b 0%, #b87314 100%); }
+#eryua-portal .er-pod-col.p2 .er-pod-block { height: 78px; background: linear-gradient(180deg, #f39554 0%, #9d4218 100%); }
+#eryua-portal .er-pod-col.p3 .er-pod-block { height: 62px; background: linear-gradient(180deg, #cbd5e1 0%, #475569 100%); }
+
+#eryua-portal .er-lb-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 14px; background: #141620; border: 1px solid rgba(255,255,255,0.07);
+}
+#eryua-portal .er-lb-row.top1 {
+  background: linear-gradient(90deg, rgba(184, 115, 20, 0.34) 0%, rgba(24, 21, 18, 0.96) 100%);
+  border-color: rgba(245, 185, 66, 0.58);
+  box-shadow: 0 0 18px rgba(245, 185, 66, 0.16);
+}
+
+/* Profile Server Admin Panel (Team & Reports relocated out of header) */
+#eryua-portal .er-profile-admin {
+  margin-top: 14px; padding: 14px; border-radius: 18px;
+  background: linear-gradient(180deg, #171a24, #11131b);
+  border: 1px solid rgba(245, 185, 66, 0.30);
+}
+#eryua-portal .er-profile-admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+#eryua-portal .er-admin-tile-btn {
+  display: flex; align-items: center; gap: 8px; padding: 11px 12px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #f4f6fa; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+#eryua-portal .er-admin-tile-btn:active { background: rgba(245, 185, 66, 0.12); border-color: rgba(245, 185, 66, 0.45); }
+</style>
+
+
+<script id="eryua-v20-redesign">
+(function(){
+  "use strict";
+
+  function isAdminNow() {
+    return !!(window.ERYUA_V16 && (window.ERYUA_V16.role === "owner" || window.ERYUA_V16.role === "admin"));
+  }
+
+  /* 1. Direct "+ افزودن کتاب" Modal from Top Bar */
+  window.openQuickAddBookModal = function() {
+    if (!isAdminNow()) { showToast("دسترسی مدیریت فعال نیست."); return; }
+    if (window.ERYUA_V16) window.ERYUA_V16.adminTab = "add";
+    if (typeof window.openAdminModal === "function") window.openAdminModal();
+  };
+
+  /* 2. Open Team or Reports directly from Profile (کارنامه) */
+  window.openAdminSection = function(tabName) {
+    if (!isAdminNow()) return;
+    if (window.ERYUA_V16) window.ERYUA_V16.adminTab = tabName || "team";
+    if (typeof window.openAdminModal === "function") window.openAdminModal();
+  };
+
+  /* 3. Per-Book Inline Admin Popover (toggle, close, quick actions) */
+  window.closeAllBookMenus = function() {
+    document.querySelectorAll("#eryua-portal .er-card-popover.open").forEach(p => p.classList.remove("open"));
+    document.querySelectorAll("#eryua-portal .p-novel-card.is-menu-open").forEach(c => c.classList.remove("is-menu-open"));
+  };
+
+  window.toggleBookAdminMenu = function(ev, bookId) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    const pop = document.getElementById("er-pop-" + bookId);
+    if (!pop) return;
+    const wasOpen = pop.classList.contains("open");
+    window.closeAllBookMenus();
+    if (!wasOpen) {
+      pop.classList.add("open");
+      const card = pop.closest(".p-novel-card");
+      if (card) card.classList.add("is-menu-open");
+      haptic("light");
+    }
+  };
+
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest(".er-card-popover") && !e.target.closest(".er-card-admin-btn")) {
+      window.closeAllBookMenus();
+    }
+  });
+
+  window.inlineAdminChangeCover = function(ev, bookId) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    window.closeAllBookMenus();
+    if (typeof window.adminUploadBookCover === "function") {
+      window.adminUploadBookCover(bookId);
+    }
+  };
+
+  window.inlineAdminEditBook = function(ev, bookId) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    window.closeAllBookMenus();
+    const n = getNovel(bookId);
+    if (!n) return;
+    const tagsStr = Array.isArray(n.tags) ? n.tags.join("، ") : (Array.isArray(n.genres) ? n.genres.join("، ") : "");
+    openPortalSheet(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="margin:0;font-size:16px;color:var(--p-gold-bright);">✏️ ویرایش سریع کتاب</h3>
+        <button type="button" class="p-btn p-btn-sm" onclick="closePortalSheet()">✕ بستن</button>
+      </div>
+      <div style="display:grid;gap:10px;">
+        <div>
+          <label style="font-size:11.5px;color:var(--p-ink-soft);display:block;margin-bottom:4px;">عنوان کتاب</label>
+          <input id="er-qe-title" class="v16-input" value="${escHtml(n.title || "")}" />
+        </div>
+        <div>
+          <label style="font-size:11.5px;color:var(--p-ink-soft);display:block;margin-bottom:4px;">نویسنده</label>
+          <input id="er-qe-author" class="v16-input" value="${escHtml(n.author || "")}" />
+        </div>
+        <div>
+          <label style="font-size:11.5px;color:var(--p-ink-soft);display:block;margin-bottom:4px;">خاستگاه / دسته‌بندی</label>
+          <select id="er-qe-origin" class="v16-select">
+            <option value="cn" ${n.origin === "cn" ? "selected" : ""}>ناول چینی</option>
+            <option value="kr" ${n.origin === "kr" ? "selected" : ""}>ناول کره‌ای</option>
+            <option value="west" ${n.origin === "west" ? "selected" : ""}>رمان غربی</option>
+            <option value="jp" ${n.origin === "jp" ? "selected" : ""}>لایت ناول</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11.5px;color:var(--p-ink-soft);display:block;margin-bottom:4px;">برچسب‌ها (با ویرگول جدا کن)</label>
+          <input id="er-qe-tags" class="v16-input" value="${escHtml(tagsStr)}" />
+        </div>
+        <div>
+          <label style="font-size:11.5px;color:var(--p-ink-soft);display:block;margin-bottom:4px;">خلاصه داستان</label>
+          <textarea id="er-qe-syn" class="v16-input" rows="3">${escHtml(n.synopsis || "")}</textarea>
+        </div>
+        <button type="button" class="er-cta-glow" style="width:100%;margin-top:4px;" onclick="saveInlineQuickEdit('${escHtml(n.id)}')">💾 ذخیره تغییرات در سرور</button>
+      </div>
+    `);
+  };
+
+  window.saveInlineQuickEdit = async function(bookId) {
+    const n = getNovel(bookId);
+    if (!n) return;
+    const title = (document.getElementById("er-qe-title")?.value || "").trim();
+    const author = (document.getElementById("er-qe-author")?.value || "").trim();
+    const origin = document.getElementById("er-qe-origin")?.value || n.origin || "cn";
+    const tagsRaw = (document.getElementById("er-qe-tags")?.value || "").trim();
+    const syn = (document.getElementById("er-qe-syn")?.value || "").trim();
+    if (!title) { showToast("عنوان کتاب نمی‌تواند خالی باشد."); return; }
+    const tags = tagsRaw.split(/[،,]/).map(s => s.trim()).filter(Boolean);
+    n.title = title;
+    n.author = author || n.author;
+    n.origin = origin;
+    n.tags = tags.length ? tags : ["فانتزی"];
+    n.genres = n.tags.slice();
+    n.synopsis = syn;
+    if (window.ERYUA_V16) {
+      window.ERYUA_V16.overrides[bookId] = Object.assign({}, window.ERYUA_V16.overrides[bookId] || {}, {
+        title: n.title, author: n.author, origin: n.origin, tags: n.tags, synopsis: n.synopsis
+      });
+    }
+    closePortalSheet();
+    renderPortal();
+    if (typeof window.adminPublishCatalog === "function") {
+      await window.adminPublishCatalog();
+    } else {
+      showToast("تغییرات ذخیره شد.");
+    }
+  };
+
+  window.inlineAdminMoveBook = async function(ev, bookId, delta) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    window.closeAllBookMenus();
+    const idx = NOVELS.findIndex(x => x.id === bookId);
+    if (idx < 0) return;
+    const next = idx + delta;
+    if (next < 0 || next >= NOVELS.length) return;
+    const tmp = NOVELS[idx];
+    NOVELS[idx] = NOVELS[next];
+    NOVELS[next] = tmp;
+    if (window.ERYUA_V16) window.ERYUA_V16.order = NOVELS.map(x => x.id);
+    renderPortal();
+    if (typeof window.adminPublishCatalog === "function") await window.adminPublishCatalog();
+  };
+
+  window.inlineAdminDeleteBook = async function(ev, bookId) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    window.closeAllBookMenus();
+    const n = getNovel(bookId);
+    if (!n) return;
+    if (!confirm("کتاب «" + n.title + "» از کتابخانه و سرور حذف شود؟")) return;
+    const idx = NOVELS.findIndex(x => x.id === bookId);
+    if (idx >= 0) NOVELS.splice(idx, 1);
+    if (window.ERYUA_V16) {
+      if (!window.ERYUA_V16.hiddenIds.includes(bookId)) window.ERYUA_V16.hiddenIds.push(bookId);
+      window.ERYUA_V16.order = NOVELS.map(x => x.id);
+    }
+    closePortalSheet();
+    renderPortal();
+    if (typeof window.adminPublishCatalog === "function") {
+      await window.adminPublishCatalog();
+    } else {
+      showToast("کتاب حذف شد.");
+    }
+  };
+
+  /* 4. Override renderNovelCard with Luxury Card + Inline Admin Popover */
+  window.renderNovelCard = function(n) {
+    const orig = getOrigin(n.origin);
+    const readChs = (S.readSet[n.id] || []).length;
+    const totalCh = Math.max(1, Number(n.totalChapters) || (Array.isArray(n.chapters) ? n.chapters.length : 1));
+    const pct = Math.min(100, Math.round((Math.max(readChs, S.maxRead[n.id] ? 1 : 0) / totalCh) * 100));
+    const genres = Array.isArray(n.genres) && n.genres.length ? n.genres : (Array.isArray(n.tags) ? n.tags : ["فانتزی"]);
+    const r = n.ratings || { story: 4.8, world: 4.8, chars: 4.8, translation: 4.8 };
+    const avg = ((r.story + r.world + r.chars + r.translation) / 4).toFixed(1);
+    const adminUi = isAdminNow() ? `
+      <button type="button" class="er-card-admin-btn" aria-label="مدیریت کتاب" onclick="toggleBookAdminMenu(event,'${escHtml(n.id)}')">⋮</button>
+      <div class="er-card-popover" id="er-pop-${escHtml(n.id)}" onclick="event.stopPropagation()">
+        <button type="button" class="er-pop-item" onclick="inlineAdminChangeCover(event,'${escHtml(n.id)}')"><span>🖼️</span><span>تغییر جلد</span></button>
+        <button type="button" class="er-pop-item" onclick="inlineAdminEditBook(event,'${escHtml(n.id)}')"><span>✏️</span><span>ویرایش جزئیات</span></button>
+        <div class="er-pop-sep"></div>
+        <div class="er-pop-row">
+          <button type="button" class="er-pop-item" onclick="inlineAdminMoveBook(event,'${escHtml(n.id)}',-1)"><span>⬆️</span><span>بالا</span></button>
+          <button type="button" class="er-pop-item" onclick="inlineAdminMoveBook(event,'${escHtml(n.id)}',1)"><span>⬇️</span><span>پایین</span></button>
+        </div>
+        <div class="er-pop-sep"></div>
+        <button type="button" class="er-pop-item is-danger" onclick="inlineAdminDeleteBook(event,'${escHtml(n.id)}')"><span>🗑️</span><span>حذف کتاب</span></button>
+      </div>` : "";
+    return `<article class="p-card ${n.isCollector ? "p-card--collector" : ""} p-card--clickable p-novel-card" data-open-novel="${escHtml(n.id)}">
+      ${adminUi}
+      <div class="p-cover-box">${makeCoverSvg(n)}</div>
+      <div class="p-novel-meta" style="${isAdminNow() ? "padding-left:30px;" : ""}">
+        <div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:5px;">
+            <span class="p-origin-pill" data-origin="${escHtml(n.origin)}">${escHtml(orig.label)}</span>
+            ${n.isCollector ? `<span class="p-collector-badge">✦ ویژه</span>` : ""}
+          </div>
+          <h3 class="p-novel-title">${escHtml(n.title)}</h3>
+          <div class="p-novel-sub">${escHtml(n.author || "نویسنده")} · ${toFa(totalCh)} ${escHtml(n.unit || "فصل")}</div>
+        </div>
+        <div class="p-chip-row">
+          ${genres.slice(0, 3).map(g => `<span class="p-chip" style="pointer-events:none;font-size:10px;padding:2px 7px;">${escHtml(g)}</span>`).join("")}
+        </div>
+        <div style="display:grid;gap:5px;margin-top:4px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;">
+            <span style="color:var(--p-gold);font-weight:700;">★ ${toFa(avg)}</span>
+            <span style="color:var(--p-ink-soft);">${toFa(pct)}٪ مطالعه</span>
+          </div>
+          <div class="p-progress-track" style="height:5px;"><div class="p-progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#a3e635,#f5b942);"></div></div>
+        </div>
+      </div>
+    </article>`;
+  };
+
+  /* 5. Override renderHomeTab with V20 Luxury Gamified Home (Zero Test Books Safe) */
+  window.renderHomeTab = function() {
+    const acc = (typeof getActiveAccount === "function") ? getActiveAccount() : { displayName: "خواننده اریوآ" };
+    const name = acc.displayName || "خواننده اریوآ";
+    const initial = name.trim().charAt(0) || "ا";
+    const streak = Math.min(7, Math.max(1, Number(S.streak) || 1));
+    const cur = getNovel(S.lastRead && S.lastRead.novelId);
+    const curCh = (S.lastRead && S.lastRead.ch) || 1;
+    const isAdm = isAdminNow();
+
+    const streakNodes = Array.from({ length: 7 }, (_, i) => {
+      const d = i + 1;
+      const cls = d < streak ? "is-done" : (d === streak ? "is-today" : "");
+      return `<div class="er-streak-node ${cls}">
+        <div class="er-streak-dot">${d < streak ? "✓" : toFa(d)}</div>
+        <span class="er-streak-day">روز ${toFa(d)}</span>
+      </div>`;
+    }).join("");
+
+    const librarySection = NOVELS.length ? `
+      ${cur ? `
+      <div class="p-sec-head" style="margin-top:16px;">
+        <div><h2 class="p-sec-title">📖 ادامه مطالعه</h2></div>
+      </div>
+      <section class="p-resume-hero" style="background:linear-gradient(145deg,#181b27,#11131b);border:1px solid rgba(245,185,66,0.28);border-radius:18px;">
+        <div class="p-cover-box" style="width:74px;">${makeCoverSvg(cur)}</div>
+        <div style="min-width:0;">
+          <h3 style="margin:0;font-size:16px;font-weight:800;">${escHtml(cur.title)}</h3>
+          <div style="font-size:12px;color:var(--p-ink-soft);margin:4px 0 10px;">فصل ${toFa(curCh)} از ${toFa(cur.totalChapters || 1)} ${escHtml(cur.unit || "فصل")}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="er-cta-glow" style="padding:7px 14px;font-size:12px;" data-read-novel="${escHtml(cur.id)}" data-read-ch="${curCh}">ادامه خواندن</button>
+            <button type="button" class="p-btn p-btn-sm" data-open-novel="${escHtml(cur.id)}">جزئیات</button>
+          </div>
+        </div>
+      </section>` : ""}
+
+      <div class="p-sec-head" style="margin-top:16px;">
+        <div>
+          <h2 class="p-sec-title">📚 کتابخانه اریوآ</h2>
+          <span class="p-sec-sub">${toFa(NOVELS.length)} اثر فعال روی سرور</span>
+        </div>
+        <button type="button" class="p-link-btn" data-go-tab="catalog">همه آثار ←</button>
+      </div>
+      <div class="p-grid-2">
+        ${NOVELS.map(window.renderNovelCard).join("")}
+      </div>
+    ` : `
+      <div class="er-empty-card">
+        <div class="er-empty-orb">📚</div>
+        <h2 class="er-empty-title">کتابخانه آماده انتشار است</h2>
+        <p class="er-empty-desc">${isAdm
+          ? "تمام کتاب‌های تست پاک شدند. از دکمه زیر یا «+ افزودن کتاب» در نوار بالا، اولین کتاب واقعی خودت را روی سرور منتشر کن."
+          : "کتابخانه اریوآ به‌زودی با آثار تازه و دست‌چین‌شده به‌روزرسانی می‌شود."}</p>
+        ${isAdm ? `<button type="button" class="er-cta-glow" onclick="openQuickAddBookModal()">＋ افزودن اولین کتاب به سرور</button>` : ""}
+      </div>
+    `;
+
+    return `
+      <section class="er-hero">
+        <div style="min-width:0;">
+          <div class="er-hero-eyebrow"><span>✦</span><span>تالار ادبیات فانتزی اریوآ</span></div>
+          <h1 class="er-hero-title">کتابخانه هوشمند اریوآ</h1>
+          <p class="er-hero-sub">مطالعه روان، دانشنامه بصری و همگام‌سازی خودکار پیشرفت خواندن در تلگرام.</p>
+        </div>
+        <svg viewBox="0 0 80 88" class="er-hero-medal" aria-hidden="true">
+          <path d="M22 4h14l8 30H30z" fill="#9b5cff"/>
+          <path d="M58 4H44l-8 30h14z" fill="#e879f9"/>
+          <circle cx="40" cy="58" r="22" fill="#f5b942" stroke="#fde68a" stroke-width="3"/>
+          <circle cx="40" cy="58" r="15" fill="none" stroke="#92400e" stroke-width="2"/>
+          <text x="40" y="65" text-anchor="middle" font-size="20" font-weight="900" fill="#451a03">✦</text>
+        </svg>
+      </section>
+
+      <div class="er-rank-banner">
+        <div class="er-rank-user">
+          <div class="er-rank-ava">${escHtml(initial)}</div>
+          <div style="min-width:0;">
+            <div class="er-rank-name">${escHtml(name)}</div>
+            <div class="er-rank-xp">🪙 ${toFa(S.wisdom || 0)} امتیاز خرد</div>
+          </div>
+        </div>
+        <div class="er-rank-badge-box">
+          <span class="er-rank-star">★</span>
+          <strong style="font-size:14px;color:#fff;">سطح ${toFa(Math.max(1, Math.floor((S.wisdom || 0) / 100) + 1))}</strong>
+        </div>
+      </div>
+
+      <section class="er-streak-card">
+        <div class="er-streak-tag">🔥 روند ۷ روزه مطالعه</div>
+        <div class="er-streak-head">
+          <strong style="color:#f5b942;">${toFa(streak)} روز پیوسته</strong>
+          <span style="color:#8c93aa;font-size:11px;">هر روز مطالعه، امتیاز بیشتر</span>
+        </div>
+        <div class="er-streak-track">${streakNodes}</div>
+      </section>
+
+      <div class="p-sec-head" style="margin-top:16px;margin-bottom:4px;">
+        <h2 class="p-sec-title">دسته‌بندی آثار</h2>
+      </div>
+      <div class="er-origins-grid">
+        <button type="button" class="er-origin-tile" data-tile="cn" onclick="S.origin='cn';S.tab='catalog';renderPortal();">
+          <span class="er-origin-tile-ico">🐉</span><span class="er-origin-tile-lbl">ناول چینی</span>
+        </button>
+        <button type="button" class="er-origin-tile" data-tile="kr" onclick="S.origin='kr';S.tab='catalog';renderPortal();">
+          <span class="er-origin-tile-ico">⚔️</span><span class="er-origin-tile-lbl">ناول کره‌ای</span>
+        </button>
+        <button type="button" class="er-origin-tile" data-tile="west" onclick="S.origin='west';S.tab='catalog';renderPortal();">
+          <span class="er-origin-tile-ico">🏰</span><span class="er-origin-tile-lbl">رمان غربی</span>
+        </button>
+        <button type="button" class="er-origin-tile" data-tile="jp" onclick="S.origin='jp';S.tab='catalog';renderPortal();">
+          <span class="er-origin-tile-ico">⚡</span><span class="er-origin-tile-lbl">لایت ناول</span>
+        </button>
+        <button type="button" class="er-origin-tile" data-tile="codex" onclick="S.tab='codex';renderPortal();">
+          <span class="er-origin-tile-ico">🧭</span><span class="er-origin-tile-lbl">دانشنامه</span>
+        </button>
+      </div>
+
+      ${librarySection}
+    `;
+  };
+
+  /* 6. Enhance Arena Tab with 3D Podium & Ranked Leaderboard at top */
+  const _origRenderArenaTab = window.renderArenaTab;
+  window.renderArenaTab = function() {
+    const acc = (typeof getActiveAccount === "function") ? getActiveAccount() : { displayName: "شما" };
+    const myName = acc.displayName || "شما";
+    const myXp = Number(S.wisdom || 240);
+    const podiumHtml = `
+      <div class="er-podium-stage">
+        <div class="er-podium">
+          <div class="er-pod-col p2">
+            <div class="er-pod-ava">آ</div>
+            <div class="er-pod-name">آرش</div>
+            <div class="er-pod-xp">${toFa(Math.max(180, myXp - 40))} خرد</div>
+            <div class="er-pod-block">۲</div>
+          </div>
+          <div class="er-pod-col p1">
+            <div class="er-pod-ava">${escHtml(myName.trim().charAt(0) || "✦")}</div>
+            <div class="er-pod-name">${escHtml(myName)}</div>
+            <div class="er-pod-xp">${toFa(myXp)} خرد</div>
+            <div class="er-pod-block">۱</div>
+          </div>
+          <div class="er-pod-col p3">
+            <div class="er-pod-ava">س</div>
+            <div class="er-pod-name">سارا</div>
+            <div class="er-pod-xp">${toFa(Math.max(120, myXp - 90))} خرد</div>
+            <div class="er-pod-block">۳</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;gap:7px;margin-bottom:16px;">
+        <div class="er-lb-row top1">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <span style="font-size:16px;">🥇</span>
+            <strong style="font-size:13px;">${escHtml(myName)}</strong>
+          </div>
+          <span style="font-size:12px;font-weight:800;color:#fde047;">🪙 ${toFa(myXp)} خرد</span>
+        </div>
+      </div>
+    `;
+    const base = (typeof _origRenderArenaTab === "function") ? _origRenderArenaTab() : "";
+    return podiumHtml + base;
+  };
+
+  /* 7. Enhance Profile Tab (کارنامه) with Clean Admin Team & Reports Card + Safe Notes */
+  const _origRenderProfileTab = window.renderProfileTab;
+  window.renderProfileTab = function() {
+    // Filter out orphaned shelves/notes from deleted test books
+    Object.keys(S.shelves || {}).forEach(id => { if (!NOVELS.some(n => n.id === id)) delete S.shelves[id]; });
+    S.notes = (S.notes || []).filter(nt => NOVELS.some(n => n.id === nt.novelId));
+    let htmlOut = (typeof _origRenderProfileTab === "function") ? _origRenderProfileTab() : "";
+    if (isAdminNow()) {
+      const roleLabel = window.ERYUA_V16.role === "owner" ? "مالک سرور" : "ادمین";
+      const adminBlock = `
+        <section class="er-profile-admin">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13px;color:#fde08d;">🛡️ مدیریت سرور اریوآ</strong>
+            <span style="font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(245,185,66,0.14);color:#fde08d;border:1px solid rgba(245,185,66,0.35);">${roleLabel}</span>
+          </div>
+          <div class="er-profile-admin-grid">
+            <button type="button" class="er-admin-tile-btn" onclick="openAdminSection('team')"><span>👥</span><span>مدیریت ادمین‌ها</span></button>
+            <button type="button" class="er-admin-tile-btn" onclick="openAdminSection('reports')"><span>⚑</span><span>گزارش‌های خرابی</span></button>
+          </div>
+        </section>
+      `;
+      htmlOut = adminBlock + htmlOut;
+    }
+    return htmlOut;
+  };
+
+  /* 8. Ensure Catalog Tab renders clean empty state when NOVELS = [] */
+  const _origRenderCatalogTab = window.renderCatalogTab;
+  window.renderCatalogTab = function() {
+    if (!NOVELS.length) {
+      const isAdm = isAdminNow();
+      return `<div class="er-empty-card">
+        <div class="er-empty-orb">📚</div>
+        <h2 class="er-empty-title">فهرست کتاب‌ها خالی است</h2>
+        <p class="er-empty-desc">${isAdm
+          ? "هنوز هیچ کتابی اضافه نشده است. اولین کتاب را از اینجا یا دکمه «+ افزودن کتاب» در نوار بالا ثبت کن."
+          : "هنوز اثری در این بخش منتشر نشده است."}</p>
+        ${isAdm ? `<button type="button" class="er-cta-glow" onclick="openQuickAddBookModal()">＋ افزودن کتاب جدید</button>` : ""}
+      </div>`;
+    }
+    return (typeof _origRenderCatalogTab === "function") ? _origRenderCatalogTab() : "";
+  };
+
+  /* 9. Add compact Admin Quick Bar inside Book Detail Sheet */
+  const _origOpenNovelDetail = window.openNovelDetail;
+  window.openNovelDetail = function(novelId) {
+    if (typeof _origOpenNovelDetail === "function") _origOpenNovelDetail(novelId);
+    if (!isAdminNow()) return;
+    const sh = document.getElementById("p-sheet");
+    if (!sh || sh.querySelector(".er-detail-admin-bar")) return;
+    const bar = document.createElement("div");
+    bar.className = "er-detail-admin-bar";
+    bar.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;padding:8px 10px;border-radius:12px;background:rgba(245,185,66,0.08);border:1px solid rgba(245,185,66,0.28);";
+    bar.innerHTML = `
+      <button type="button" class="p-btn p-btn-sm" onclick="inlineAdminChangeCover(event,'${escHtml(novelId)}')">🖼️ تغییر جلد</button>
+      <button type="button" class="p-btn p-btn-sm" onclick="inlineAdminEditBook(event,'${escHtml(novelId)}')">✏️ ویرایش</button>
+      <button type="button" class="p-btn p-btn-sm" style="border-color:rgba(255,93,108,0.45);color:#ff808d;" onclick="inlineAdminDeleteBook(event,'${escHtml(novelId)}')">🗑️ حذف کتاب</button>
+    `;
+    if (sh.firstElementChild && sh.firstElementChild.nextSibling) {
+      sh.insertBefore(bar, sh.firstElementChild.nextSibling);
+    } else {
+      sh.prepend(bar);
+    }
+  };
+
+  /* Re-render portal cleanly once V20 hooks are attached */
+  if (typeof renderPortal === "function") renderPortal();
 })();
 </script>
 
