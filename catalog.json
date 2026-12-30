@@ -4,5 +4,179 @@
   "hiddenIds": [],
   "order": [],
   "overrides": {},
-  "books": []
+  "books": [
+    {
+      "id": "sword-god-in-world-of-magic-volume-1",
+      "title": "Sword God In World of Magic Volume 1",
+      "author": "EryuaNovel",
+      "coverUrl": "",
+      "chaptersBaseUrl": "https://norahciz.github.io/eryua-books-1/books/sword-god-in-world-of-magic-volume-1/chapters",
+      "mediaBaseUrl": "https://norahciz.github.io/eryua-media-1/books/sword-god-in-world-of-magic-volume-1/images",
+      "totalChapters": 32,
+      "hasEncyclopedia": false,
+      "hasIllustrations": false,
+      "chapters": [
+        {
+          "num": 1,
+          "title": "فصل ۱: شهاب‌ها",
+          "file": "ch_0001.json"
+        },
+        {
+          "num": 2,
+          "title": "فصل ۲: الکس",
+          "file": "ch_0002.json"
+        },
+        {
+          "num": 3,
+          "title": "فصل ۳: خواب؟",
+          "file": "ch_0003.json"
+        },
+        {
+          "num": 4,
+          "title": "فصل ۴: مرگ",
+          "file": "ch_0004.json"
+        },
+        {
+          "num": 5,
+          "title": "فصل ۵: جادوگرها",
+          "file": "ch_0005.json"
+        },
+        {
+          "num": 6,
+          "title": "فصل ۶: شانگ",
+          "file": "ch_0006.json"
+        },
+        {
+          "num": 7,
+          "title": "فصل ۷: بدن تازه و محیط تازه",
+          "file": "ch_0007.json"
+        },
+        {
+          "num": 8,
+          "title": "فصل ۸: زیر نظر گرفتن",
+          "file": "ch_0008.json"
+        },
+        {
+          "num": 9,
+          "title": "فصل ۹: اولین شکار",
+          "file": "ch_0009.json"
+        },
+        {
+          "num": 10,
+          "title": "فصل ۱۰: مانا",
+          "file": "ch_0010.json"
+        },
+        {
+          "num": 11,
+          "title": "فصل ۱۱: شمشیر",
+          "file": "ch_0011.json"
+        },
+        {
+          "num": 12,
+          "title": "فصل ۱۲: لحظه‌ای آرامش",
+          "file": "ch_0012.json"
+        },
+        {
+          "num": 13,
+          "title": "فصل ۱۳: تمرین",
+          "file": "ch_0013.json"
+        },
+        {
+          "num": 14,
+          "title": "فصل ۱۴: قدرت!",
+          "file": "ch_0014.json"
+        },
+        {
+          "num": 15,
+          "title": "فصل ۱۵: گشتی کوتاه",
+          "file": "ch_0015.json"
+        },
+        {
+          "num": 16,
+          "title": "فصل ۱۶: میوه",
+          "file": "ch_0016.json"
+        },
+        {
+          "num": 17,
+          "title": "فصل ۱۷: پیش رفتن",
+          "file": "ch_0017.json"
+        },
+        {
+          "num": 18,
+          "title": "فصل ۱۸: نتیجه",
+          "file": "ch_0018.json"
+        },
+        {
+          "num": 19,
+          "title": "فصل ۱۹: پیشرفت",
+          "file": "ch_0019.json"
+        },
+        {
+          "num": 20,
+          "title": "فصل ۲۰: اراده",
+          "file": "ch_0020.json"
+        },
+        {
+          "num": 21,
+          "title": "فصل ۲۱: فرمانروای بی‌رقیب",
+          "file": "ch_0021.json"
+        },
+        {
+          "num": 22,
+          "title": "فصل ۲۲: دشمن، آسوده‌طلبی است",
+          "file": "ch_0022.json"
+        },
+        {
+          "num": 23,
+          "title": "فصل ۲۳: سرما",
+          "file": "ch_0023.json"
+        },
+        {
+          "num": 24,
+          "title": "فصل ۲۴: خرس",
+          "file": "ch_0024.json"
+        },
+        {
+          "num": 25,
+          "title": "فصل ۲۵: آن چیز",
+          "file": "ch_0025.json"
+        },
+        {
+          "num": 26,
+          "title": "فصل ۲۶: برج اثیری",
+          "file": "ch_0026.json"
+        },
+        {
+          "num": 27,
+          "title": "فصل ۲۷: آزمایش و معامله",
+          "file": "ch_0027.json"
+        },
+        {
+          "num": 28,
+          "title": "فصل ۲۸: هم‌خوانی عنصری؟",
+          "file": "ch_0028.json"
+        },
+        {
+          "num": 29,
+          "title": "فصل ۲۹: انسان",
+          "file": "ch_0029.json"
+        },
+        {
+          "num": 30,
+          "title": "فصل ۳۰: گردباد",
+          "file": "ch_0030.json"
+        },
+        {
+          "num": 31,
+          "title": "فصل ۳۱: فراموشی",
+          "file": "ch_0031.json"
+        },
+        {
+          "num": 32,
+          "title": "فصل ۳۲: ترک سرزمین وحشی",
+          "file": "ch_0032.json"
+        }
+      ]
+    }
+  ]
 }
