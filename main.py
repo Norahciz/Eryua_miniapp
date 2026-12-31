@@ -272,6 +272,149 @@ def gh_commit_many_texts(repo, path_to_text, message="Batch upload by Eryua Bot"
     return True
 
 
+
+def gh_delete_paths(repo, prefixes=None, exact_paths=None, message="Delete book files by Eryua Bot"):
+    """Atomically delete all blobs matching prefixes or exact_paths in ONE GitHub commit.
+    Returns count of deleted files (0 if nothing matched or repo empty).
+    """
+    prefixes = [p.lstrip("/") for p in (prefixes or []) if p]
+    exact_set = set(p.lstrip("/") for p in (exact_paths or []) if p)
+    if not prefixes and not exact_set:
+        return 0
+    owner = env("GITHUB_OWNER", "norahciz")
+    st, ref_data = gh_request("GET", f"/repos/{owner}/{repo}/git/ref/heads/main")
+    if st != 200 or not ref_data.get("object", {}).get("sha"):
+        return 0
+    head_sha = ref_data["object"]["sha"]
+    st2, commit_data = gh_request("GET", f"/repos/{owner}/{repo}/git/commits/{head_sha}")
+    if st2 != 200 or not commit_data.get("tree", {}).get("sha"):
+        return 0
+    base_tree_sha = commit_data["tree"]["sha"]
+    st_t, tree_data = gh_request("GET", f"/repos/{owner}/{repo}/git/trees/{base_tree_sha}?recursive=1")
+    if st_t != 200 or not isinstance(tree_data.get("tree"), list):
+        return 0
+    matched = []
+    for item in tree_data["tree"]:
+        if item.get("type") != "blob":
+            continue
+        p = item.get("path", "")
+        if p in exact_set or any(p.startswith(pref) for pref in prefixes):
+            matched.append(p)
+    if not matched:
+        return 0
+    delete_entries = [
+        {"path": p, "mode": "100644", "type": "blob", "sha": None}
+        for p in matched
+    ]
+    st3, tree_res = gh_request("POST", f"/repos/{owner}/{repo}/git/trees", {
+        "base_tree": base_tree_sha,
+        "tree": delete_entries,
+    })
+    if st3 not in (200, 201) or not tree_res.get("sha"):
+        raise RuntimeError(f"خطای حذف فایل‌ها در گیت‌هاب ({repo}): {tree_res.get('message', st3)}")
+    st4, new_commit = gh_request("POST", f"/repos/{owner}/{repo}/git/commits", {
+        "message": message,
+        "tree": tree_res["sha"],
+        "parents": [head_sha],
+    })
+    if st4 not in (200, 201) or not new_commit.get("sha"):
+        raise RuntimeError(f"خطای ساخت کامیت حذف ({repo}): {new_commit.get('message', st4)}")
+    st5, upd_res = gh_request("PATCH", f"/repos/{owner}/{repo}/git/refs/heads/main", {
+        "sha": new_commit["sha"],
+        "force": False,
+    })
+    if st5 not in (200, 201):
+        raise RuntimeError(f"خطای به‌روزرسانی شاخه پس از حذف ({repo}): {upd_res.get('message', st5)}")
+    return len(matched)
+
+
+def gh_list_dir_names(repo, dir_path="books"):
+    """List immediate subfolder names inside a GitHub repo directory."""
+    owner = env("GITHUB_OWNER", "norahciz")
+    st, data = gh_request("GET", f"/repos/{owner}/{repo}/contents/{dir_path.strip('/')}")
+    if st != 200 or not isinstance(data, list):
+        return []
+    return [item["name"] for item in data if item.get("type") == "dir" and item.get("name")]
+
+
+def extract_book_slugs(book):
+    """Collect every books/<slug> folder referenced by a catalog book entry (main + all merged volumes)."""
+    slugs = set()
+    if not isinstance(book, dict):
+        return slugs
+    bid = str(book.get("id") or "").strip()
+    if bid:
+        slugs.add(bid)
+
+    def _pull_url(u):
+        if not isinstance(u, str):
+            return
+        m = re.search(r"/books/([^/?#]+)", u)
+        if m:
+            slugs.add(m.group(1).strip())
+
+    _pull_url(book.get("chaptersBaseUrl"))
+    _pull_url(book.get("mediaBaseUrl"))
+    _pull_url(book.get("cover"))
+    for v in (book.get("volumes") or []):
+        if isinstance(v, dict):
+            if v.get("slug"):
+                slugs.add(str(v["slug"]).strip())
+            _pull_url(v.get("chaptersBaseUrl"))
+    for ch in (book.get("chapters") or []):
+        if isinstance(ch, dict):
+            _pull_url(ch.get("chaptersBaseUrl"))
+    return {s for s in slugs if s}
+
+
+def hard_delete_book_assets(slugs, cfg):
+    """Delete book chapters, media, and comments across activeBookRepo, activeMediaRepo, and legacy CATALOG_REPO."""
+    slug_list = sorted({re.sub(r"[^a-zA-Z0-9._-]", "", str(s)) for s in slugs if s})
+    if not slug_list:
+        return {"bookFiles": 0, "mediaFiles": 0, "legacyComments": 0}
+    book_repo = cfg.get("activeBookRepo") or env("DEFAULT_BOOK_REPO", "eryua-books-1")
+    media_repo = cfg.get("activeMediaRepo") or env("DEFAULT_MEDIA_REPO", "eryua-media-1")
+    cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
+
+    book_prefixes = []
+    book_exact = []
+    media_prefixes = []
+    legacy_prefixes = []
+    legacy_exact = []
+    for s in slug_list:
+        book_prefixes.append(f"books/{s}/")
+        book_prefixes.append(f"comments/{s}_")
+        book_exact.append(f"comments/{s}.json")
+        media_prefixes.append(f"books/{s}/")
+        legacy_prefixes.append(f"comments/{s}_")
+        legacy_exact.append(f"comments/{s}.json")
+
+    label = ", ".join(slug_list[:3]) + ("..." if len(slug_list) > 3 else "")
+    res = {"bookFiles": 0, "mediaFiles": 0, "legacyComments": 0}
+    try:
+        res["bookFiles"] = gh_delete_paths(
+            book_repo, prefixes=book_prefixes, exact_paths=book_exact,
+            message=f"Hard-delete book files: {label}",
+        )
+    except Exception:
+        pass
+    try:
+        res["mediaFiles"] = gh_delete_paths(
+            media_repo, prefixes=media_prefixes,
+            message=f"Hard-delete book media: {label}",
+        )
+    except Exception:
+        pass
+    try:
+        res["legacyComments"] = gh_delete_paths(
+            cat_repo, prefixes=legacy_prefixes, exact_paths=legacy_exact,
+            message=f"Clean legacy comments: {label}",
+        )
+    except Exception:
+        pass
+    return res
+
+
 # ---------------------------------------------------------------------------
 # Admin & Config State stored in CATALOG_REPO
 # ---------------------------------------------------------------------------
@@ -314,11 +457,192 @@ def notify_all_admins(cfg, text):
 # ---------------------------------------------------------------------------
 # Zero-Dependency EPUB Parser (Cover + Chapters + Encyclopedia Images)
 # ---------------------------------------------------------------------------
+FA_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+ORDINAL_MAP = {
+    "اول": 1, "یکم": 1, "یک": 1,
+    "دوم": 2, "دو": 2,
+    "سوم": 3, "سه": 3,
+    "چهارم": 4, "چهار": 4,
+    "پنجم": 5, "پنج": 5,
+    "ششم": 6, "شش": 6,
+    "هفتم": 7, "هفت": 7,
+    "هشتم": 8, "هشت": 8,
+    "نهم": 9, "نه": 9,
+    "دهم": 10, "ده": 10,
+    "یازدهم": 11, "دوازدهم": 12, "سیزدهم": 13, "چهاردهم": 14, "پانزدهم": 15,
+}
+VOL_PATTERNS = [
+    re.compile(r"(?:[-–—:|()\[\]]*\s*)(?:جلد|کتاب|بخش|دفتر)\s*(?:شماره\s*)?(\d+)\s*[)\]]*$", re.I),
+    re.compile(r"(?:[-–—:|()\[\]]*\s*)(?:جلد|کتاب|بخش|دفتر)\s*(" + "|".join(ORDINAL_MAP.keys()) + r")\s*[)\]]*$", re.I),
+    re.compile(r"(?:[-–—:|()\[\]]*\s*)(?:vol\.?|volume|book|part|v)\s*(\d+)\s*[)\]]*$", re.I),
+]
+
+
+def normalize_book_key(text):
+    s = (text or "").translate(FA_DIGITS).replace("ي", "ی").replace("ك", "ک")
+    return re.sub(r"[\u200c\s\-–—_:.,،!؟?()\[\]«»\"']+", "", s).lower()
+
+
+def parse_volume_meta(title_or_filename):
+    raw = (title_or_filename or "").strip()
+    cleaned = re.sub(r"\.epub$", "", raw, flags=re.I)
+    cleaned = re.sub(r"[_]+", " ", cleaned.translate(FA_DIGITS))
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    vol_num = None
+    base = cleaned
+    for rx in VOL_PATTERNS:
+        m = rx.search(base)
+        if m:
+            tok = m.group(1)
+            vol_num = int(tok) if tok.isdigit() else ORDINAL_MAP.get(tok)
+            base = re.sub(r"[-–—:|(\[\s]+$", "", base[: m.start()]).strip()
+            break
+    return {
+        "base_title": base or raw,
+        "volume_number": vol_num,
+        "norm_key": normalize_book_key(base or raw),
+    }
+
+
 def slugify(text):
     s = re.sub(r"[^a-zA-Z0-9]+", "-", (text or "").lower()).strip("-")
     if not s:
-        s = "book-" + str(abs(hash(text or "eryua")) % 100000)
+        h = hashlib.sha1((text or "eryua").strip().encode("utf-8")).hexdigest()[:10]
+        s = "book-" + h
     return s[:40]
+
+
+def suggest_merge_target(catalog, title="", epub_filename=""):
+    meta = parse_volume_meta(title or epub_filename)
+    fmeta = parse_volume_meta(epub_filename) if epub_filename else {"norm_key": "", "volume_number": None}
+    key = meta["norm_key"] or fmeta["norm_key"]
+    if len(key) < 3:
+        return None
+    for b in catalog.get("books") or []:
+        bm = parse_volume_meta(b.get("title") or "")
+        if not bm["norm_key"]:
+            continue
+        if bm["norm_key"] == key or bm["norm_key"] in key or key in bm["norm_key"]:
+            vols = b.get("volumes") or []
+            existing_nums = [int(v.get("volumeNumber") or 1) for v in vols] or [1]
+            suggested_num = meta["volume_number"] or fmeta["volume_number"] or (max(existing_nums) + 1)
+            return {
+                "book_id": b["id"],
+                "book_title": b.get("title") or b["id"],
+                "suggested_volume_number": suggested_num,
+                "existing_volumes": len(existing_nums),
+            }
+    return None
+
+
+def merge_volume_into_book(book, volume_number, volume_title, chapters_base_url, new_chapters):
+    vols = list(book.get("volumes") or [])
+    if not vols and book.get("chapters"):
+        vols.append({
+            "volumeNumber": 1,
+            "title": "جلد 1",
+            "chaptersBaseUrl": book.get("chaptersBaseUrl") or "",
+            "chapters": list(book["chapters"]),
+        })
+    vols = [v for v in vols if int(v.get("volumeNumber") or 0) != int(volume_number)]
+    v_label = volume_title or f"جلد {volume_number}"
+    normalized_chs = []
+    for idx, ch in enumerate(new_chapters, start=1):
+        cnum = int(ch.get("num") or idx)
+        normalized_chs.append({
+            "num": cnum,
+            "vol": ch.get("vol") or v_label,
+            "title": ch.get("title") or f"فصل {cnum}",
+            "file": ch.get("file") or f"ch_{cnum:04d}.json",
+            "chaptersBaseUrl": ch.get("chaptersBaseUrl") or chapters_base_url,
+        })
+    vols.append({
+        "volumeNumber": int(volume_number),
+        "title": v_label,
+        "chaptersBaseUrl": chapters_base_url,
+        "chapters": normalized_chs,
+    })
+    vols.sort(key=lambda v: int(v.get("volumeNumber") or 1))
+
+    flat = []
+    seq = 0
+    for v in vols:
+        vbase = v.get("chaptersBaseUrl") or book.get("chaptersBaseUrl") or ""
+        vtit = v.get("title") or f"جلد {v.get('volumeNumber', 1)}"
+        for c in v.get("chapters") or []:
+            seq += 1
+            flat.append({
+                "num": seq,
+                "vol": c.get("vol") or vtit,
+                "title": c.get("title") or f"فصل {seq}",
+                "file": c.get("file") or f"ch_{seq:04d}.json",
+                "chaptersBaseUrl": c.get("chaptersBaseUrl") or vbase,
+            })
+    book["volumes"] = vols
+    book["chapters"] = flat
+    book["totalChapters"] = len(flat)
+    return book
+
+
+def consolidate_existing_catalog(catalog):
+    books = catalog.get("books") or []
+    grouped = {}
+    order = []
+    passthru = []
+    for b in books:
+        vm = parse_volume_meta(b.get("title") or "")
+        k = vm["norm_key"]
+        if len(k) >= 3:
+            if k not in grouped:
+                grouped[k] = []
+                order.append(k)
+            grouped[k].append((vm["volume_number"] or 1, b))
+        else:
+            passthru.append(b)
+    out_books = []
+    merged_count = 0
+    for k in order:
+        parts = sorted(grouped[k], key=lambda item: item[0])
+        if len(parts) == 1:
+            out_books.append(parts[0][1])
+            continue
+        merged_count += len(parts) - 1
+        master = dict(parts[0][1])
+        master["title"] = parse_volume_meta(master.get("title") or "")["base_title"]
+        master["volumes"] = []
+        master["chapters"] = []
+        for vnum, pb in parts:
+            merge_volume_into_book(
+                master,
+                volume_number=vnum,
+                volume_title=f"جلد {vnum}",
+                chapters_base_url=pb.get("chaptersBaseUrl") or "",
+                new_chapters=pb.get("chapters") or [],
+            )
+        out_books.append(master)
+    out_books.extend(passthru)
+    catalog["books"] = out_books
+    return catalog, merged_count
+
+
+def peek_epub_title(epub_bytes):
+    try:
+        with zipfile.ZipFile(io.BytesIO(epub_bytes), "r") as zf:
+            names = set(zf.namelist())
+            c_root = ET.fromstring(zf.read("META-INF/container.xml"))
+            opf_path = ""
+            for el in c_root.iter():
+                if el.tag.endswith("rootfile") and el.attrib.get("full-path"):
+                    opf_path = el.attrib["full-path"]
+                    break
+            if opf_path and opf_path in names:
+                opf_root = ET.fromstring(zf.read(opf_path))
+                for el in opf_root.iter():
+                    if el.tag.split("}")[-1].lower() == "title" and el.text and el.text.strip():
+                        return el.text.strip()
+    except Exception:
+        pass
+    return ""
 
 
 def strip_html_to_paragraphs(xhtml_text):
@@ -343,7 +667,7 @@ def strip_html_to_paragraphs(xhtml_text):
     return ch_title, paragraphs, imgs
 
 
-def parse_and_publish_epub(epub_bytes, cfg):
+def parse_and_publish_epub(epub_bytes, cfg, epub_filename="", merge_into_book_id="", volume_number=None, volume_title="", force_new=False):
     book_repo = cfg.get("activeBookRepo") or env("DEFAULT_BOOK_REPO", "eryua-books-1")
     media_repo = cfg.get("activeMediaRepo") or env("DEFAULT_MEDIA_REPO", "eryua-media-1")
     cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
@@ -390,7 +714,33 @@ def parse_and_publish_epub(epub_bytes, cfg):
                 if idref:
                     spine_ids.append(idref)
 
-        slug = slugify(title)
+        catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
+        vmeta = parse_volume_meta(title or epub_filename)
+        fmeta = parse_volume_meta(epub_filename) if epub_filename else {"base_title": "", "volume_number": None, "norm_key": ""}
+
+        target_book = None
+        if merge_into_book_id:
+            target_book = next((b for b in catalog.get("books", []) if str(b.get("id")) == str(merge_into_book_id)), None)
+        elif not force_new:
+            sugg = suggest_merge_target(catalog, title, epub_filename)
+            if sugg:
+                target_book = next((b for b in catalog.get("books", []) if str(b.get("id")) == str(sugg["book_id"])), None)
+                if volume_number is None:
+                    volume_number = sugg["suggested_volume_number"]
+
+        base_title = vmeta["base_title"] or title
+        if target_book:
+            slug = str(target_book["id"])
+            existing_vols = target_book.get("volumes") or []
+            next_v = (max([int(v.get("volumeNumber") or 1) for v in existing_vols]) + 1) if existing_vols else 2
+            v_num = int(volume_number or vmeta["volume_number"] or fmeta["volume_number"] or next_v)
+        else:
+            slug = slugify(base_title)
+            v_num = int(volume_number or vmeta["volume_number"] or fmeta["volume_number"] or 1)
+
+        v_title = (volume_title or "").strip() or f"جلد {v_num}"
+        ch_rel_dir = f"books/{slug}/vol_{v_num:02d}/chapters" if (target_book or v_num > 1) else f"books/{slug}/chapters"
+        ch_base_url = f"https://{owner}.github.io/{book_repo}/{ch_rel_dir}"
 
         cover_url = ""
         cover_item = manifest.get(cover_id)
@@ -402,7 +752,8 @@ def parse_and_publish_epub(epub_bytes, cfg):
         if cover_item and cover_item["href"] in names:
             ext = os.path.splitext(cover_item["href"])[1].lower() or ".jpg"
             cover_bytes = zf.read(cover_item["href"])
-            cover_url = gh_put_bytes(media_repo, f"books/{slug}/cover{ext}", cover_bytes, f"Add cover for {slug}")
+            cov_path = f"books/{slug}/cover_v{v_num}{ext}" if target_book else f"books/{slug}/cover{ext}"
+            cover_url = gh_put_bytes(media_repo, cov_path, cover_bytes, f"Add cover for {slug} v{v_num}")
 
         image_url_map = {}
         uploaded_images = 0
@@ -411,10 +762,11 @@ def parse_and_publish_epub(epub_bytes, cfg):
                 if cover_item and item["href"] == cover_item["href"]:
                     continue
                 fname = os.path.basename(item["href"])
+                safe_fname = re.sub(r"[^a-zA-Z0-9._-]", "_", fname) or f"img_{uploaded_images + 1}.jpg"
                 img_bytes = zf.read(item["href"])
                 if len(img_bytes) > 25_000_000:
                     continue
-                img_url = gh_put_bytes(media_repo, f"books/{slug}/images/{fname}", img_bytes, f"Add image {fname} for {slug}")
+                img_url = gh_put_bytes(media_repo, f"books/{slug}/images/{safe_fname}", img_bytes, f"Add image {safe_fname} for {slug}")
                 image_url_map[fname] = img_url
                 uploaded_images += 1
 
@@ -440,36 +792,54 @@ def parse_and_publish_epub(epub_bytes, cfg):
                     resolved_imgs.append(image_url_map[bn])
             ch_obj = {
                 "num": ch_num,
+                "vol": v_title,
                 "title": ch_title or f"فصل {ch_num}",
                 "paragraphs": paragraphs,
                 "images": resolved_imgs,
             }
-            chapter_batch[f"books/{slug}/chapters/{ch_file}"] = json.dumps(ch_obj, ensure_ascii=False, indent=2)
-            chapter_meta.append({"num": ch_num, "title": ch_obj["title"], "file": ch_file})
+            chapter_batch[f"{ch_rel_dir}/{ch_file}"] = json.dumps(ch_obj, ensure_ascii=False, indent=2)
+            chapter_meta.append({"num": ch_num, "vol": v_title, "title": ch_obj["title"], "file": ch_file, "chaptersBaseUrl": ch_base_url})
         if chapter_batch:
-            gh_commit_many_texts(book_repo, chapter_batch, f"Publish {slug} ({ch_num} chapters)")
+            gh_commit_many_texts(book_repo, chapter_batch, f"Publish {slug} v{v_num} ({ch_num} chapters)")
 
-        catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
-        books = [b for b in catalog.get("books", []) if b.get("id") != slug]
-        books.insert(0, {
-            "id": slug,
-            "title": title,
-            "author": author,
-            "coverUrl": cover_url,
-            "chaptersBaseUrl": f"https://{owner}.github.io/{book_repo}/books/{slug}/chapters",
-            "mediaBaseUrl": f"https://{owner}.github.io/{media_repo}/books/{slug}/images",
-            "totalChapters": ch_num,
-            "hasEncyclopedia": uploaded_images > 0,
-            "hasIllustrations": uploaded_images > 0,
-            "chapters": chapter_meta,
-        })
+        if target_book:
+            if not target_book.get("coverUrl") and cover_url:
+                target_book["coverUrl"] = cover_url
+            if uploaded_images > 0:
+                target_book["hasEncyclopedia"] = True
+                target_book["hasIllustrations"] = True
+            merge_volume_into_book(target_book, v_num, v_title, ch_base_url, chapter_meta)
+            final_title = target_book.get("title") or base_title
+        else:
+            books = [b for b in catalog.get("books", []) if b.get("id") != slug]
+            new_book = {
+                "id": slug,
+                "title": base_title,
+                "author": author,
+                "coverUrl": cover_url,
+                "chaptersBaseUrl": ch_base_url,
+                "mediaBaseUrl": f"https://{owner}.github.io/{media_repo}/books/{slug}/images",
+                "totalChapters": ch_num,
+                "hasEncyclopedia": uploaded_images > 0,
+                "hasIllustrations": uploaded_images > 0,
+                "volumes": [{
+                    "volumeNumber": v_num,
+                    "title": v_title,
+                    "chaptersBaseUrl": ch_base_url,
+                    "chapters": chapter_meta,
+                }],
+                "chapters": chapter_meta,
+            }
+            books.insert(0, new_book)
+            catalog["books"] = books
+            final_title = base_title
+
         if not catalog.get("botApiUrl"):
             catalog["botApiUrl"] = "https://eryua-bot.fra.appwrite.run"
-        catalog["books"] = books
         if slug in catalog.get("hiddenIds", []):
             catalog["hiddenIds"] = [x for x in catalog["hiddenIds"] if x != slug]
-        gh_put_json(cat_repo, "catalog.json", catalog, f"Publish {title} ({ch_num} chapters)")
-        return title, slug, ch_num, uploaded_images, bool(cover_url), book_repo, media_repo
+        gh_put_json(cat_repo, "catalog.json", catalog, f"Publish {final_title} {v_title} ({ch_num} chapters)")
+        return f"{final_title} ({v_title})", slug, ch_num, uploaded_images, bool(cover_url), book_repo, media_repo
 
 
 def publish_encyclopedia_zip(zip_bytes, slug, cfg):
@@ -519,24 +889,45 @@ def handle_miniapp_api(context, payload):
             "ownerId": env("OWNER_ID") if role in ("owner", "admin") else "",
         })
 
-    # 2) Admin Save Catalog (Delete / Reorder / Tags / Categories)
+    # 2) Admin Save Catalog (Hard-Delete / Reorder / Tags / Categories)
     if action == "admin_save_catalog":
         if not uid or not is_admin(uid, cfg):
             return json_resp(context, {"ok": False, "error": "دسترسی مدیریت تایید نشد."}, 403)
         catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
+        prev_books = catalog.get("books", [])
+        slugs_to_purge = set()
         if isinstance(payload.get("order"), list):
             catalog["order"] = [str(x) for x in payload["order"]]
         if isinstance(payload.get("hiddenIds"), list):
             hidden_set = set(str(x) for x in payload["hiddenIds"])
+            prev_hidden = set(str(x) for x in catalog.get("hiddenIds", []))
+            newly_hidden = hidden_set - prev_hidden
             catalog["hiddenIds"] = sorted(hidden_set)
-            catalog["books"] = [b for b in catalog.get("books", []) if str(b.get("id")) not in hidden_set]
+            kept_books = []
+            for b in prev_books:
+                if str(b.get("id")) in hidden_set:
+                    slugs_to_purge.update(extract_book_slugs(b))
+                else:
+                    kept_books.append(b)
+            # Also include any newly hidden IDs in case their entry was already removed earlier
+            active_slugs = set()
+            for kb in kept_books:
+                active_slugs.update(extract_book_slugs(kb))
+            slugs_to_purge.update(newly_hidden)
+            slugs_to_purge -= active_slugs
+            catalog["books"] = kept_books
         if isinstance(payload.get("overrides"), dict):
             catalog["overrides"] = payload["overrides"]
         if isinstance(payload.get("botApiUrl"), str) and payload["botApiUrl"].strip():
             catalog["botApiUrl"] = payload["botApiUrl"].strip()
         catalog["version"] = 2
         gh_put_json(cat_repo, "catalog.json", catalog, f"Admin catalog update by {uid}")
-        return json_resp(context, {"ok": True, "message": "تغییرات کاتالوگ با موفقیت ذخیره و منتشر شد."})
+        purge_stats = hard_delete_book_assets(slugs_to_purge, cfg) if slugs_to_purge else {"bookFiles": 0, "mediaFiles": 0, "legacyComments": 0}
+        total_purged = purge_stats["bookFiles"] + purge_stats["mediaFiles"] + purge_stats["legacyComments"]
+        msg = "تغییرات کاتالوگ با موفقیت ذخیره و منتشر شد."
+        if total_purged > 0:
+            msg += f" ({total_purged} فایل کتاب/کاور/نظر از مخزن پاک شد.)"
+        return json_resp(context, {"ok": True, "message": msg, "purged": purge_stats})
 
 
     # 2B) Admin Upload / Change Cover directly from Mini App (zero re-encode)
@@ -592,7 +983,12 @@ def handle_miniapp_api(context, payload):
 
         epub_url = (payload.get("epubUrl") or "").strip()
         epub_b64 = (payload.get("epubBase64") or "").strip()
-        slug = slugify(payload.get("bookId") or title)
+        epub_filename = (payload.get("epubFilename") or "").strip()
+        merge_mode = (payload.get("mergeMode") or "").strip().lower()
+        merge_into_id = (payload.get("mergeIntoBookId") or "").strip()
+        vol_num_in = payload.get("volumeNumber")
+        vol_title_in = (payload.get("volumeTitle") or "").strip()
+        slug = merge_into_id or slugify(payload.get("bookId") or parse_volume_meta(title)["base_title"])
         media_repo = cfg.get("activeMediaRepo") or env("DEFAULT_MEDIA_REPO", "eryua-media-1")
 
         # Optional EPUB import first (from Drive URL or uploaded base64)
@@ -604,7 +1000,15 @@ def handle_miniapp_api(context, payload):
                 epub_bytes = base64.b64decode(epub_b64)
             else:
                 epub_bytes = download_url_bytes(epub_url)
-            _, slug, ch_count, _, _, _, _ = parse_and_publish_epub(epub_bytes, cfg)
+            _, slug, ch_count, _, _, _, _ = parse_and_publish_epub(
+                epub_bytes,
+                cfg,
+                epub_filename=epub_filename,
+                merge_into_book_id=merge_into_id if merge_mode == "merge" else "",
+                volume_number=int(vol_num_in) if vol_num_in else None,
+                volume_title=vol_title_in,
+                force_new=(merge_mode == "new"),
+            )
 
         # Optional custom cover upload (zero re-encode)
         cover_url = (payload.get("coverUrl") or "").strip()
@@ -673,15 +1077,20 @@ def handle_miniapp_api(context, payload):
         save_bot_config(cfg)
         return json_resp(context, {"ok": True, "admins": admins})
 
-    # 4) Get Comments for a Book
+    # 4) Get Comments for a Book (stored in activeBookRepo with legacy fallback to CATALOG_REPO)
     if action == "get_comments":
         book_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(payload.get("bookId") or ""))
         if not book_id:
             return json_resp(context, {"ok": False, "error": "شناسه کتاب نامعتبر است."}, 400)
-        comments, _ = gh_get_json(cat_repo, f"comments/{book_id}.json", [])
+        book_repo = cfg.get("activeBookRepo") or env("DEFAULT_BOOK_REPO", "eryua-books-1")
+        comments, sha = gh_get_json(book_repo, f"comments/{book_id}.json", [])
+        if not sha and book_repo != cat_repo:
+            legacy_c, _ = gh_get_json(cat_repo, f"comments/{book_id}.json", [])
+            if legacy_c:
+                comments = legacy_c
         return json_resp(context, {"ok": True, "comments": comments})
 
-    # 5) Post Comment
+    # 5) Post Comment (saved directly into activeBookRepo so all book data stays together)
     if action == "post_comment":
         book_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(payload.get("bookId") or ""))
         body_text = (payload.get("text") or "").strip()
@@ -693,7 +1102,12 @@ def handle_miniapp_api(context, payload):
             ln = (verified_user.get("last_name") or "").strip()
             author_name = author_name or (f"{fn} {ln}".strip() or "کاربر تلگرام")
         author_name = author_name[:60] or "خواننده"
-        comments, _ = gh_get_json(cat_repo, f"comments/{book_id}.json", [])
+        book_repo = cfg.get("activeBookRepo") or env("DEFAULT_BOOK_REPO", "eryua-books-1")
+        comments, sha = gh_get_json(book_repo, f"comments/{book_id}.json", [])
+        if not sha and book_repo != cat_repo:
+            legacy_c, _ = gh_get_json(cat_repo, f"comments/{book_id}.json", [])
+            if legacy_c:
+                comments = legacy_c
         new_c = {
             "id": f"c_{int(time.time() * 1000)}",
             "userId": uid or str(payload.get("userId") or ""),
@@ -705,7 +1119,7 @@ def handle_miniapp_api(context, payload):
         }
         comments.insert(0, new_c)
         comments = comments[:300]
-        gh_put_json(cat_repo, f"comments/{book_id}.json", comments, f"New comment on {book_id}")
+        gh_put_json(book_repo, f"comments/{book_id}.json", comments, f"New comment on {book_id}")
         return json_resp(context, {"ok": True, "comment": new_c, "comments": comments})
 
     # 6) Delete Comment (Admin or Comment Author)
@@ -714,7 +1128,12 @@ def handle_miniapp_api(context, payload):
         cid = str(payload.get("commentId") or "").strip()
         if not book_id or not cid:
             return json_resp(context, {"ok": False, "error": "اطلاعات ناقص است."}, 400)
-        comments, _ = gh_get_json(cat_repo, f"comments/{book_id}.json", [])
+        book_repo = cfg.get("activeBookRepo") or env("DEFAULT_BOOK_REPO", "eryua-books-1")
+        comments, sha = gh_get_json(book_repo, f"comments/{book_id}.json", [])
+        if not sha and book_repo != cat_repo:
+            legacy_c, _ = gh_get_json(cat_repo, f"comments/{book_id}.json", [])
+            if legacy_c:
+                comments = legacy_c
         target = next((c for c in comments if str(c.get("id")) == cid), None)
         if not target:
             return json_resp(context, {"ok": False, "error": "نظر پیدا نشد."}, 404)
@@ -722,7 +1141,7 @@ def handle_miniapp_api(context, payload):
         if not can_del:
             return json_resp(context, {"ok": False, "error": "اجازه حذف این نظر را ندارید."}, 403)
         comments = [c for c in comments if str(c.get("id")) != cid]
-        gh_put_json(cat_repo, f"comments/{book_id}.json", comments, f"Delete comment {cid} on {book_id}")
+        gh_put_json(book_repo, f"comments/{book_id}.json", comments, f"Delete comment {cid} on {book_id}")
         return json_resp(context, {"ok": True, "comments": comments})
 
     # 7) Submit Broken Book / File Issue Report + Instant Bot Notification
@@ -848,6 +1267,53 @@ def main(context):
     # Route 2: Telegram Bot Webhook (deduplicate Telegram timeout retries)
     if isinstance(update, dict) and is_duplicate_update(update.get("update_id")):
         return json_resp(context, {"ok": True, "dedup": True})
+    # Handle Telegram Inline Button callbacks (Smart Volume Merge confirmation)
+    cbq = update.get("callback_query") or {}
+    if cbq:
+        cb_id = cbq.get("id")
+        cb_uid = (cbq.get("from") or {}).get("id")
+        cb_chat = ((cbq.get("message") or {}).get("chat") or {}).get("id")
+        cb_data = (cbq.get("data") or "").strip()
+        cfg = load_bot_config()
+        tg_api("answerCallbackQuery", {"callback_query_id": cb_id})
+        if cb_uid and is_admin(cb_uid, cfg) and cb_data.startswith("epub_"):
+            parts = cb_data.split(":", 2)
+            mode = parts[0]
+            tok = parts[1] if len(parts) > 1 else ""
+            pending_map = cfg.get("pendingUploads") or {}
+            item = pending_map.pop(tok, None)
+            cfg["pendingUploads"] = pending_map
+            save_bot_config(cfg)
+            if not item:
+                tg_send(cb_chat, "⏳ این درخواست منقضی شده است؛ لطفاً فایل EPUB را دوباره بفرست.")
+                return json_resp(context, {"ok": True})
+            tg_send(cb_chat, "📚 در حال پردازش و انتشار EPUB روی گیت‌هاب...")
+            try:
+                raw = tg_download_file(item["file_id"])
+                if mode == "epub_merge":
+                    title, slug, ch_num, imgs, has_cov, brepo, mrepo = parse_and_publish_epub(
+                        raw, cfg,
+                        epub_filename=item.get("file_name", ""),
+                        merge_into_book_id=item.get("target_book_id", ""),
+                        volume_number=item.get("volume_number"),
+                        force_new=False,
+                    )
+                else:
+                    title, slug, ch_num, imgs, has_cov, brepo, mrepo = parse_and_publish_epub(
+                        raw, cfg,
+                        epub_filename=item.get("file_name", ""),
+                        force_new=True,
+                    )
+                tg_send(
+                    cb_chat,
+                    f"✅ «{title}» با موفقیت منتشر شد!\n"
+                    f"• تعداد فصل‌ها: {ch_num} (ریپو: {brepo})\n"
+                    f"• کاور: {'ثبت شد' if has_cov else 'پیدا نشد'} | تصاویر داخلی: {imgs} (ریپو: {mrepo})",
+                )
+            except Exception as e:
+                tg_send(cb_chat, f"❌ خطا در پردازش EPUB: {e}")
+        return json_resp(context, {"ok": True})
+
     msg = update.get("message") or {}
     if not msg:
         return json_resp(context, {"ok": True})
@@ -871,6 +1337,8 @@ def main(context):
                 "• برای فایل‌های بالای ۲۰ مگابایت: /import لینک_مستقیم_یا_گوگل‌درایو\n"
                 "• انتقال خودکار کارت‌های WebP از درایو: /sync_cards شناسه_کتاب جلد لینک_درایو\n"
                 "• مشاهده گزارش‌های خرابی کاربران: /reports\n"
+                "• پاکسازی پوشه‌های اضافی کتاب‌ها: /cleanup_books · حذف کامل کتاب: /delbook شناسه\n"
+                "• ادغام جلدهای تکراری در کاتالوگ: /merge_books\n"
                 "• مدیریت ریپوها: /repos · /setrepo اسم_ریپو · /setmediarepo اسم_ریپو\n"
                 "• مدیریت ادمین (مالک): /addadmin آیدی · /deladmin آیدی · /admins\n"
                 "• پنل مدیریت داخل خود مینی‌اپ (حذف، چینش، تگ‌گذاری و دسته‌بندی) هم برای شما فعال است."
@@ -880,6 +1348,73 @@ def main(context):
             context.log(f"START_SENT uid={user_id} is_admin={is_admin(user_id, cfg)} tg_ok={r.get('ok')} err={r.get('error','')}")
         except Exception:
             pass
+        return json_resp(context, {"ok": True})
+
+    if text == "/cleanup_books" and is_admin(user_id, cfg):
+        cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
+        book_repo = cfg.get("activeBookRepo") or env("DEFAULT_BOOK_REPO", "eryua-books-1")
+        catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
+        active_slugs = set()
+        for b in catalog.get("books", []):
+            active_slugs.update(extract_book_slugs(b))
+        repo_folders = gh_list_dir_names(book_repo, "books")
+        orphans = [f for f in repo_folders if f not in active_slugs]
+        if not orphans:
+            tg_send(chat_id, f"✅ هیچ پوشه اضافی و حذف‌شده‌ای در {book_repo}/books وجود ندارد.")
+        else:
+            stats = hard_delete_book_assets(orphans, cfg)
+            tg_send(
+                chat_id,
+                f"🧹 پاکسازی کامل انجام شد!\n"
+                f"• پوشه‌های حذف‌شده ({len(orphans)}): {', '.join(orphans)}\n"
+                f"• فایل‌های پاک‌شده در {book_repo}: {stats['bookFiles']}\n"
+                f"• فایل‌های پاک‌شده در مدیا: {stats['mediaFiles']}\n"
+                f"• نظرات قدیمی پاک‌شده در مینی‌اپ: {stats['legacyComments']}",
+            )
+        return json_resp(context, {"ok": True})
+
+    if text.startswith("/delbook ") and is_admin(user_id, cfg):
+        target_slug = re.sub(r"[^a-zA-Z0-9._-]", "", text.split(maxsplit=1)[1].strip())
+        if not target_slug:
+            tg_send(chat_id, "فرمت صحیح: /delbook شناسه_پوشه_کتاب")
+            return json_resp(context, {"ok": True})
+        cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
+        catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
+        slugs_to_purge = {target_slug}
+        new_books = []
+        removed_from_cat = False
+        for b in catalog.get("books", []):
+            b_slugs = extract_book_slugs(b)
+            if str(b.get("id")) == target_slug or target_slug in b_slugs:
+                slugs_to_purge.update(b_slugs)
+                removed_from_cat = True
+            else:
+                new_books.append(b)
+        if removed_from_cat:
+            catalog["books"] = new_books
+            hidden = set(str(x) for x in catalog.get("hiddenIds", []))
+            hidden.add(target_slug)
+            catalog["hiddenIds"] = sorted(hidden)
+            gh_put_json(cat_repo, "catalog.json", catalog, f"Hard-delete book {target_slug} by {user_id}")
+        stats = hard_delete_book_assets(slugs_to_purge, cfg)
+        total_f = stats["bookFiles"] + stats["mediaFiles"] + stats["legacyComments"]
+        tg_send(
+            chat_id,
+            f"🗑️ کتاب/پوشه `{target_slug}` به طور کامل حذف شد!\n"
+            f"• از کاتالوگ: {'حذف شد' if removed_from_cat else 'از قبل نبود'}\n"
+            f"• فایل‌های پاک‌شده: {total_f} (کتاب: {stats['bookFiles']} | مدیا: {stats['mediaFiles']} | نظرات قدیمی: {stats['legacyComments']})",
+        )
+        return json_resp(context, {"ok": True})
+
+    if text == "/merge_books" and is_admin(user_id, cfg):
+        cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
+        catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
+        catalog, merged_cnt = consolidate_existing_catalog(catalog)
+        if merged_cnt > 0:
+            gh_put_json(cat_repo, "catalog.json", catalog, f"Consolidate {merged_cnt} duplicate volume entries")
+            tg_send(chat_id, f"✅ {merged_cnt} جلد تکراری در catalog.json با موفقیت به صورت جلدهای یک کتاب واحد ادغام شدند!")
+        else:
+            tg_send(chat_id, "✅ هیچ کتاب تکراری برای ادغام در catalog.json پیدا نشد.")
         return json_resp(context, {"ok": True})
 
     if text == "/reports" and is_admin(user_id, cfg):
@@ -979,10 +1514,47 @@ def main(context):
     if doc and is_admin(user_id, cfg):
         fname = (doc.get("file_name") or "").lower()
         if fname.endswith(".epub"):
-            tg_send(chat_id, "📚 فایل EPUB دریافت شد. در حال استخراج کاور، فصل‌ها و تصاویر و آپلود روی گیت‌هاب...")
+            orig_fname = doc.get("file_name") or ""
             try:
+                cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
+                catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
                 raw = tg_download_file(doc["file_id"])
-                title, slug, ch_num, imgs, has_cov, brepo, mrepo = parse_and_publish_epub(raw, cfg)
+                epub_title = peek_epub_title(raw) or orig_fname
+                sugg = suggest_merge_target(catalog, epub_title, orig_fname)
+                if sugg:
+                    tok = hashlib.sha1(f"{doc['file_id']}_{time.time()}".encode("utf-8")).hexdigest()[:10]
+                    pending = cfg.get("pendingUploads") or {}
+                    pending[tok] = {
+                        "file_id": doc["file_id"],
+                        "file_name": orig_fname,
+                        "target_book_id": sugg["book_id"],
+                        "volume_number": sugg["suggested_volume_number"],
+                        "ts": int(time.time()),
+                    }
+                    if len(pending) > 15:
+                        for old_k in sorted(pending.keys(), key=lambda k: pending[k].get("ts", 0))[:-15]:
+                            pending.pop(old_k, None)
+                    cfg["pendingUploads"] = pending
+                    save_bot_config(cfg)
+                    kb = {
+                        "inline_keyboard": [
+                            [{"text": f"🔗 ادغام به عنوان جلد {sugg['suggested_volume_number']} در «{sugg['book_title'][:28]}»", "callback_data": f"epub_merge:{tok}"}],
+                            [{"text": "✨ ثبت به عنوان کتاب کاملاً جدید", "callback_data": f"epub_new:{tok}"}],
+                        ]
+                    }
+                    tg_send(
+                        chat_id,
+                        f"📚 کتاب مشابهی در کتابخانه پیدا شد!\n\n"
+                        f"• فایل ارسالی: {epub_title}\n"
+                        f"• کتاب موجود: «{sugg['book_title']}» ({sugg['existing_volumes']} جلد ثبت‌شده)\n"
+                        f"• جلد پیشنهادی: جلد {sugg['suggested_volume_number']}\n\n"
+                        f"می‌خواهی به عنوان جلد جدید با همین کتاب ادغام شود یا کتاب جدید بسازم؟",
+                        kb,
+                    )
+                    return json_resp(context, {"ok": True})
+
+                tg_send(chat_id, "📚 فایل EPUB دریافت شد. در حال استخراج کاور، فصل‌ها و تصاویر و آپلود روی گیت‌هاب...")
+                title, slug, ch_num, imgs, has_cov, brepo, mrepo = parse_and_publish_epub(raw, cfg, epub_filename=orig_fname, force_new=True)
                 tg_send(
                     chat_id,
                     f"✅ کتاب «{title}» روی مینی‌اپ منتشر شد!\n"
