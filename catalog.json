@@ -3,12 +3,11 @@
   "botApiUrl": "https://eryua-bot.fra.appwrite.run",
   "hiddenIds": [
     "sword-god-in-a-world-of-magic-volume-2-e",
+    "sword-god-in-a-world-of-magic-volume-4-e",
     "sword-god-in-a-world-of-magic-volume-5-e",
     "sword-god-in-world-of-magic-volume-1"
   ],
-  "order": [
-    "sword-god-in-a-world-of-magic-volume-4-e"
-  ],
+  "order": [],
   "overrides": {
     "sword-god-in-world-of-magic-volume-1": {
       "coverUrl": "https://norahciz.github.io/eryua-media-1/books/sword-god-in-world-of-magic-volume-1/cover.jpg",
@@ -28,150 +27,5 @@
       "synopsis": "منتشرشده در کتابخانه اریوآ."
     }
   },
-  "books": [
-    {
-      "id": "sword-god-in-a-world-of-magic-volume-4-e",
-      "title": "خدای شمشیر در دنیای جادو",
-      "author": "نویسنده",
-      "coverUrl": "https://norahciz.github.io/eryua-media-1/books/sword-god-in-a-world-of-magic-volume-4-e/cover.jpg",
-      "chaptersBaseUrl": "https://norahciz.github.io/eryua-books-1/books/sword-god-in-a-world-of-magic-volume-4-e/chapters",
-      "mediaBaseUrl": "https://norahciz.github.io/eryua-media-1/books/sword-god-in-a-world-of-magic-volume-4-e/images",
-      "totalChapters": 25,
-      "hasEncyclopedia": false,
-      "hasIllustrations": false,
-      "chapters": [
-        {
-          "num": 1,
-          "title": "فصل 1",
-          "file": "ch_0001.json"
-        },
-        {
-          "num": 2,
-          "title": "فصل ۸۵: اتاق",
-          "file": "ch_0002.json"
-        },
-        {
-          "num": 3,
-          "title": "فصل ۸۶: مقررات",
-          "file": "ch_0003.json"
-        },
-        {
-          "num": 4,
-          "title": "فصل ۸۷: برنامه و پایهٔ تحصیلی",
-          "file": "ch_0004.json"
-        },
-        {
-          "num": 5,
-          "title": "فصل ۸۸: از سر گرفتن تمرین",
-          "file": "ch_0005.json"
-        },
-        {
-          "num": 6,
-          "title": "فصل ۸۹: احساسات شمشیر",
-          "file": "ch_0006.json"
-        },
-        {
-          "num": 7,
-          "title": "فصل ۹۰: تمرین",
-          "file": "ch_0007.json"
-        },
-        {
-          "num": 8,
-          "title": "فصل ۹۱: اعداد",
-          "file": "ch_0008.json"
-        },
-        {
-          "num": 9,
-          "title": "فصل ۹۲: بیرون",
-          "file": "ch_0009.json"
-        },
-        {
-          "num": 10,
-          "title": "فصل ۹۳: استارز گربون",
-          "file": "ch_0010.json"
-        },
-        {
-          "num": 11,
-          "title": "فصل ۹۴: بازار",
-          "file": "ch_0011.json"
-        },
-        {
-          "num": 12,
-          "title": "فصل ۹۵: دانشجوی بزرگ‌تر",
-          "file": "ch_0012.json"
-        },
-        {
-          "num": 13,
-          "title": "فصل ۹۶: ارعاب",
-          "file": "ch_0013.json"
-        },
-        {
-          "num": 14,
-          "title": "فصل ۹۷: عذاب وجدان",
-          "file": "ch_0014.json"
-        },
-        {
-          "num": 15,
-          "title": "فصل ۹۸: آستور و الور",
-          "file": "ch_0015.json"
-        },
-        {
-          "num": 16,
-          "title": "فصل ۹۹: استاد لوران",
-          "file": "ch_0016.json"
-        },
-        {
-          "num": 17,
-          "title": "فصل ۱۰۰: از سرباز تا ژنرال",
-          "file": "ch_0017.json"
-        },
-        {
-          "num": 18,
-          "title": "فصل ۱۰۱: قدرت آستور",
-          "file": "ch_0018.json"
-        },
-        {
-          "num": 19,
-          "title": "فصل ۱۰۲: تجربه",
-          "file": "ch_0019.json"
-        },
-        {
-          "num": 20,
-          "title": "فصل ۱۰۳: ماتئو",
-          "file": "ch_0020.json"
-        },
-        {
-          "num": 21,
-          "title": "فصل ۱۰۴: ضدحمله",
-          "file": "ch_0021.json"
-        },
-        {
-          "num": 22,
-          "title": "فصل ۱۰۵: جانور",
-          "file": "ch_0022.json"
-        },
-        {
-          "num": 23,
-          "title": "فصل ۱۰۶: سلاح‌ها",
-          "file": "ch_0023.json"
-        },
-        {
-          "num": 24,
-          "title": "فصل ۱۰۷: نقشه",
-          "file": "ch_0024.json"
-        },
-        {
-          "num": 25,
-          "title": "فصل ۱۰۸: مأموریت‌های جانوران",
-          "file": "ch_0025.json"
-        }
-      ],
-      "category": "فانتزی تاریک",
-      "origin": "cn",
-      "status": "در حال انتشار",
-      "tags": [
-        "فانتزی تاریک"
-      ]
-    }
-  ]
+  "books": []
 }
