@@ -7156,7 +7156,7 @@ function getActiveAccount() {
     userId: "",
     telegramId: null,
     username: "",
-    displayName: "خواننده اریوآ",
+    displayName: (function(){ try { const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user; const n = u ? [u.first_name, u.last_name].filter(Boolean).join(" ").trim() : ""; if (n) return n; } catch (_) {} return "کاربر"; })(),
     bio: "",
     autoSync: true
   };
@@ -9735,20 +9735,28 @@ loadLiveEncyclopediaIndex();
     if (cachedRaw) applyServerCatalogData(JSON.parse(cachedRaw));
   } catch (_) {}
 
+  async function _v44FetchJsonTimeout(url, ms) {
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, ms) : null;
+    try {
+      const r = await fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch (_) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
   window.loadLiveCatalogFromGitHub = async function() {
     let data = null;
     const bust = "?t=" + Date.now();
-    // 1) Try raw.githubusercontent.com first (0-second fresh right after publish!)
-    try {
-      const r1 = await fetch(RAW_CATALOG_URL + bust, { cache: "no-store" });
-      if (r1.ok) data = await r1.json();
-    } catch (_) {}
-    // 2) Fallback to GitHub Pages (Iran-friendly CDN)
+    // 1) Try same-origin GitHub Pages FIRST (fast & Iran-friendly without VPN)
+    data = await _v44FetchJsonTimeout(PAGES_CATALOG_URL + bust, 6500);
+    // 2) Fallback to raw.githubusercontent.com with strict 4s timeout
     if (!data) {
-      try {
-        const r2 = await fetch(PAGES_CATALOG_URL + bust, { cache: "no-store" });
-        if (r2.ok) data = await r2.json();
-      } catch (_) {}
+      data = await _v44FetchJsonTimeout(RAW_CATALOG_URL + bust, 4000);
     }
     if (data) {
       applyServerCatalogData(data);
@@ -12069,6 +12077,16 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
 /* Profile & Arena V26 Polish */
 #eryua-portal .v26-prof-hero { position: relative; overflow: hidden; border-radius: 16px; padding: 13px 14px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.14); }
+#eryua-portal .v26-prof-banner { position: relative; overflow: hidden; border-radius: 15px; padding: 11px 13px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.12); }
+#eryua-portal .v26-prof-top { display: flex; align-items: center; gap: 11px; }
+#eryua-portal .v26-prof-avatar { width: 50px; height: 50px; min-width: 50px; max-width: 50px; border-radius: 50%; overflow: hidden; border: 2px solid rgba(245,185,66,0.52); background: rgba(245,185,66,0.16); color: #fde68a; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 900; flex-shrink: 0; }
+#eryua-portal .v26-prof-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+#eryua-portal .v26-prof-id { min-width: 0; flex: 1; }
+#eryua-portal .v26-prof-name { font-size: 15px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+#eryua-portal .v26-prof-sub { font-size: 11px; color: var(--v26-ink-soft); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#eryua-portal .v26-lvl-pill { flex-shrink: 0; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(245,185,66,0.16); border: 1px solid rgba(245,185,66,0.38); color: #fde68a; white-space: nowrap; }
+#eryua-portal .v26-xp-row { display: flex; align-items: center; gap: 8px; margin-top: 9px; font-size: 10.5px; color: var(--v26-ink-soft); }
+#eryua-portal .v26-xp-row .v26-xp-track { flex: 1; margin-top: 0; }
 #eryua-portal .v26-xp-track { height: 5px; border-radius: 999px; background: rgba(0,0,0,0.45); overflow: hidden; margin-top: 4px; }
 #eryua-portal .v26-xp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #8b5cf6, #f5b942); }
 #eryua-portal .v26-lib-cta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 13px; margin-bottom: 10px; border-radius: 14px; background: var(--v26-surface); border: 1px solid var(--v26-border); cursor: pointer; width: 100%; text-align: right; font-family: inherit; color: var(--v26-ink); }
@@ -12453,7 +12471,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
   window.renderHomeTab = function() {
     if (!NOVELS.length) {
-      return `<div class="v26-home"><div class="p-card" style="padding:22px;text-align:center;color:var(--v26-ink-soft);font-size:12.5px;">در حال بارگذاری کتابخانه اریوآ...</div></div>`;
+      return `<div class="v26-home"><div class="p-card" style="padding:22px;text-align:center;color:var(--v26-ink-soft);font-size:12.5px;">در حال بارگذاری کتابخانه اریوآ...<div style="margin-top:10px;"><button type="button" onclick="if(typeof loadLiveCatalogFromGitHub==='function')loadLiveCatalogFromGitHub();" style="padding:6px 14px;border-radius:10px;border:1px solid rgba(245,185,66,0.4);background:rgba(245,185,66,0.12);color:#fde68a;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;">🔄 تلاش مجدد</button></div></div></div>`;
     }
     NOVELS.forEach(isCollectorBook);
     const lastId = S.lastRead && S.lastRead.novelId;
@@ -13005,9 +13023,18 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     return Math.max(0, Math.round(pathsSum + duelScore));
   }
   function v27GetAccName(acc) {
-    if (!acc) return "کاربر اریوآ";
-    const raw = String(acc.displayName || acc.name || "").trim();
-    if (!raw || raw.startsWith("@")) return "کاربر اریوآ";
+    const generic = new Set(["", "خواننده اریوآ", "کاربر اریوآ", "کاربر تلگرام", "خواننده"]);
+    let raw = acc ? String(acc.displayName || acc.name || "").trim() : "";
+    if (!raw || raw.startsWith("@") || generic.has(raw)) {
+      try {
+        const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+        if (u) {
+          const tgReal = [u.first_name, u.last_name].filter(Boolean).join(" ").trim();
+          if (tgReal) return tgReal;
+        }
+      } catch (_) {}
+    }
+    if (!raw || raw.startsWith("@") || generic.has(raw)) return "کاربر";
     return raw;
   }
 
@@ -14174,7 +14201,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     const acc = typeof getActiveAccount === "function" ? getActiveAccount() : {};
     const name = v27GetAccName(acc);
     const uname = acc.username ? "@" + String(acc.username).replace(/^@/, "") : "عضو اریوآ";
-    let cos = { banner: "obsidian", title: "خواننده اریوآ", emblem: "" };
+    let cos = { banner: "obsidian", title: "", emblem: "" };
     try { const rawCos = localStorage.getItem("eryua_v23_profile_cosmetics"); if (rawCos) cos = Object.assign(cos, JSON.parse(rawCos)); } catch (_) {}
     const gradMap = {
       obsidian: "linear-gradient(135deg,#1d192b,#11121a)",
@@ -14201,7 +14228,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           <div class="v26-prof-avatar">${acc.photoUrl ? `<img src="${escAttr(acc.photoUrl)}" alt="${escAttr(name)}" />` : escHtml(name.slice(0, 1))}</div>
           <div class="v26-prof-id">
             <div class="v26-prof-name">${escHtml(name)} ${cos.emblem ? `<span>${escHtml(cos.emblem)}</span>` : ""}</div>
-            <div class="v26-prof-sub">${escHtml(uname)} · ${escHtml(cos.title || "خواننده اریوآ")}</div>
+            ${(() => { const _t = (cos.title && cos.title !== "خواننده اریوآ") ? cos.title : ((typeof window.v40GetDualSnapshot === "function" && window.v40GetDualSnapshot().readInfo && window.v40GetDualSnapshot().readInfo.rank) ? window.v40GetDualSnapshot().readInfo.rank.title : ""); return _t ? `<div class="v26-prof-sub">${escHtml(_t)}</div>` : ""; })()}
           </div>
           <span class="v26-lvl-pill">سطح ${toFa(lvl)}</span>
         </div>
@@ -14282,12 +14309,12 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           <button type="button" class="v31-admin-btn" onclick="openQuickAddBookModal()">➕ افزودن کتاب جدید</button>
           <button type="button" class="v31-admin-btn" onclick="v38OpenReaderStatsModal()">📊 آمار بازدید و خوانندگان</button>
           <button type="button" class="v31-admin-btn" onclick="openAdminSection('reports')">⚑ گزارش‌های خرابی</button>
+          <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(200,138,91,0.50);background:rgba(200,138,91,0.14);color:#e0b089;" onclick="window.v42OpenOwnerSupportersModal()">☕ مدیریت حامیان و ثبت حمایت جدید</button>
           ${(typeof window.v37IsOwnerOnly === "function" && window.v37IsOwnerOnly()) ? `
           <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(99,102,241,0.52);background:linear-gradient(135deg,rgba(99,102,241,0.22),rgba(139,92,246,0.12));color:#e0e7ff;" onclick="v38OpenOwnerServerMonitor()">👑 وضعیت سرورها، حجم ۳ سرور و لیمیت ماهانه</button>
           <button type="button" class="v31-admin-btn" onclick="openAdminSection('team')">👥 مدیریت ادمین‌ها</button>
           <button type="button" class="v31-admin-btn" style="border-color:rgba(245,158,11,0.42);background:rgba(245,158,11,0.12);color:#fde68a;" onclick="v37WipeMyOwnData()">🧹 پاکسازی آمار خودم</button>
           <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(56,189,248,0.52);background:linear-gradient(135deg,rgba(14,165,233,0.16),rgba(245,158,11,0.14));color:#bae6fd;" onclick="window.v43OpenDbSwitcherModal()">🔄 تعویض سرور دیتابیس (Appwrite ⇄ D1) و همگام‌سازی</button>
-          <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(200,138,91,0.50);background:rgba(200,138,91,0.14);color:#e0b089;" onclick="window.v42OpenOwnerSupportersModal()">☕ مدیریت حامیان و ثبت حمایت جدید</button>
           <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(245,185,66,0.48);background:rgba(245,185,66,0.14);color:#fef08a;" onclick="v39OpenOwnerScoresModal()">🏆 مدیریت امتیازات کاربران و ریست لیدربورد</button>
           <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(239,68,68,0.45);background:rgba(239,68,68,0.14);color:#fecaca;" onclick="v37OpenOwnerUserModModal()">🚫 مدیریت کاربران، بن و حذف از سرور</button>` : ""}
         </div>
@@ -16391,8 +16418,11 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   };
 
   /* Owner-Only (6636829652) Supporter Management Modal */
+  function _isAdminOrOwner() {
+    return _isOwner() || (typeof window.isAdminNow === "function" && window.isAdminNow());
+  }
   window.v42OpenOwnerSupportersModal = async function() {
-    if (!_isOwner()) return;
+    if (!_isAdminOrOwner()) return;
     const old = document.getElementById("v42-owner-sup-modal");
     if (old) old.remove();
     await window.v42LoadSupporters(true);
@@ -16474,7 +16504,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   };
 
   window.v42SaveSupporterFromForm = async function() {
-    if (!_isOwner()) return;
+    if (!_isAdminOrOwner()) return;
     const tgId = String((document.getElementById("v42-f-tgid") || {}).value || "").replace(/[^0-9]/g, "");
     const name = String((document.getElementById("v42-f-name") || {}).value || "").trim() || "حامی اریوآ";
     const inputAmt = Math.max(0, Math.round(Number((document.getElementById("v42-f-toman") || {}).value || 0)));
@@ -16524,7 +16554,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   };
 
   window.v42DeleteSupporter = function(rowId, name) {
-    if (!_isOwner()) return;
+    if (!_isAdminOrOwner()) return;
     const doDel = async () => {
       try {
         await appwriteFetch(`${v42RowsPath()}/${encodeURIComponent(rowId)}`, { method: "DELETE" });
