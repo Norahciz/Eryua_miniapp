@@ -2257,7 +2257,6 @@ html, body {
   <!-- Top Bar (5 Visual Styles) -->
   <header class="r-topbar">
     <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-      <button type="button" class="r-btn" id="r-exit-btn">⇄ پورتال</button>
       <div style="min-width:0;">
         <div id="r-novel-title" style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
         <div id="r-ch-subtitle" style="font-size:11px;color:var(--r-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
@@ -4528,8 +4527,16 @@ function openReader(novelId, chNum) {
   audioEngine.playSfx("page_turn");
 
   try {
-    const tg = window.Telegram?.WebApp;
-    if (tg?.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(closeReader); }
+    if (!window._v46ReaderPushedState) {
+      window._v46ReaderPushedState = true;
+      try { history.pushState({ eryuaReader: true }, ""); } catch (_) {}
+    }
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.BackButton) {
+      try { tg.BackButton.offClick(closeReader); } catch (_) {}
+      tg.BackButton.show();
+    }
+    if (typeof window.syncTelegramBackButton === "function") window.syncTelegramBackButton();
   } catch (_) {}
 }
 
@@ -4537,14 +4544,34 @@ function closeReader() {
   stopAutoScroll();
   try { if (typeof audioStudio !== "undefined" && audioStudio.stopAll) audioStudio.stopAll(); } catch (_) {}
   fxEngine.setConfig({ open: false });
-  document.getElementById("r-sheet-backdrop").hidden = true; syncTelegramBackButton();
-  document.getElementById("eryua-reader-world").hidden = true;
-  document.getElementById("eryua-portal").hidden = false;
+  const rSheet = document.getElementById("r-sheet-backdrop");
+  if (rSheet) rSheet.hidden = true;
+  const rw = document.getElementById("eryua-reader-world");
+  if (rw) rw.hidden = true;
+  const portal = document.getElementById("eryua-portal");
+  if (portal) portal.hidden = false;
+  window._v46ReaderPushedState = false;
+  if (typeof S !== "undefined" && S) S.tab = "home";
   renderPortal();
   try {
-    const tg = window.Telegram?.WebApp;
-    if (tg?.BackButton) { tg.BackButton.offClick(closeReader); tg.BackButton.hide(); }
+    if (typeof window.syncTelegramBackButton === "function") window.syncTelegramBackButton();
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.BackButton && typeof S !== "undefined" && S.tab === "home") {
+      tg.BackButton.hide();
+    }
   } catch (_) {}
+}
+
+if (!window._v46PopstateBound) {
+  window._v46PopstateBound = true;
+  window.addEventListener("popstate", function() {
+    const rw = document.getElementById("eryua-reader-world");
+    if (rw && !rw.hidden) {
+      window._v46ReaderPushedState = false;
+      if (typeof window.handleUnifiedBack === "function") window.handleUnifiedBack();
+      else closeReader();
+    }
+  });
 }
 
 function renderReaderChapter(n, ch) {
@@ -4925,7 +4952,7 @@ document.getElementById("p-search-btn").onclick = openSearchModal;
 document.getElementById("p-overlay").onclick = e => { if (e.target.id === "p-overlay") closePortalSheet(); };
 
 /* World 2 Reader Controls */
-document.getElementById("r-exit-btn").onclick = closeReader;
+const _rExitBtn = document.getElementById("r-exit-btn"); if (_rExitBtn) _rExitBtn.onclick = closeReader;
 document.getElementById("r-appear-btn").onclick = () => openV9AppearanceStudio(0, "palettes");
 document.getElementById("r-audio-btn").onclick = () => openV7MusicStudio(0);
 document.getElementById("r-sheet-backdrop").onclick = e => { if (e.target.id === "r-sheet-backdrop") closeReaderSheet(); };
@@ -7576,43 +7603,177 @@ async function loadLiveCatalogFromGitHub() {
   } catch (_) {}
 }
 
-async function ensureRemoteChapterLoaded(n, ch) {
-  if (!n || !ch || !n.chaptersBaseUrl) return;
-  if (Array.isArray(ch.paras) && ch.paras.length > 1 && ch.paras[0] && ch.paras[0].html !== "در حال بارگذاری فصل...") return;
-  const cacheKey = "eryua_ch_" + n.id + "_" + ch.num;
+function v46SafeEncodeUrl(rawUrl) {
   try {
-    const cached = localStorage.getItem(cacheKey);
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      if (parsed && Array.isArray(parsed.paragraphs) && parsed.paragraphs.length) {
-        ch.paras = parsed.paragraphs.map(t => ({ html: escHtml(t) }));
-        if (parsed.title) ch.title = parsed.title;
+    const u = new URL(rawUrl, window.location.href);
+    const encPath = u.pathname.split("/").map(seg => {
+      if (!seg) return "";
+      try { return encodeURIComponent(decodeURIComponent(seg)); } catch (_) { return encodeURIComponent(seg); }
+    }).join("/");
+    return u.origin + encPath + u.search;
+  } catch (_) {
+    return encodeURI(String(rawUrl || ""));
+  }
+}
+
+function v46ExtractChapterParas(data) {
+  if (!data) return [];
+  const toPara = item => {
+    if (item == null) return null;
+    if (typeof item === "string") {
+      const t = item.trim();
+      return t ? { html: escHtml(t) } : null;
+    }
+    if (typeof item === "object") {
+      if (typeof item.html === "string" && item.html.trim()) return { html: item.html.trim() };
+      const txt = item.text || item.content || item.body || item.p || "";
+      if (typeof txt === "string" && txt.trim()) return { html: escHtml(txt.trim()) };
+    }
+    return null;
+  };
+  const arr = Array.isArray(data) ? data
+    : (Array.isArray(data.paragraphs) ? data.paragraphs
+    : (Array.isArray(data.paras) ? data.paras
+    : (Array.isArray(data.blocks) ? data.blocks
+    : (Array.isArray(data.lines) ? data.lines : null))));
+  if (arr) return arr.map(toPara).filter(Boolean);
+  const strBody = typeof data.content === "string" ? data.content
+    : (typeof data.text === "string" ? data.text
+    : (typeof data.body === "string" ? data.body : ""));
+  if (strBody.trim()) {
+    return strBody.split(/\r?\n\s*\r?\n|\r?\n/).map(s => s.trim()).filter(Boolean).map(t => ({ html: escHtml(t) }));
+  }
+  if (typeof data.html === "string" && data.html.trim()) {
+    return [{ html: data.html.trim() }];
+  }
+  return [];
+}
+
+function v46BuildChapterCandidateUrls(baseUrl, file) {
+  const cleanBase = String(baseUrl || "").trim().replace(/\/+$/, "");
+  const cleanFile = String(file || "").trim().replace(/^\/+/, "");
+  const primary = /^https?:\/\//i.test(cleanFile) ? cleanFile : (cleanBase ? (cleanBase + "/" + cleanFile) : ("./" + cleanFile));
+  const out = [];
+  const add = u => { const enc = v46SafeEncodeUrl(u); if (enc && !out.includes(enc)) out.push(enc); };
+  add(primary);
+  const mRaw = primary.match(/^https?:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+)$/i);
+  if (mRaw) {
+    add(`https://${mRaw[1].toLowerCase()}.github.io/${mRaw[2]}/${mRaw[4]}`);
+    add(`https://cdn.jsdelivr.net/gh/${mRaw[1]}/${mRaw[2]}@${mRaw[3]}/${mRaw[4]}`);
+  }
+  const mPages = primary.match(/^https?:\/\/([^.]+)\.github\.io\/([^/]+)\/(.+)$/i);
+  if (mPages) {
+    add(`./${mPages[3]}`);
+    add(`https://cdn.jsdelivr.net/gh/${mPages[1]}/${mPages[2]}@main/${mPages[3]}`);
+    add(`https://raw.githubusercontent.com/${mPages[1]}/${mPages[2]}/main/${mPages[3]}`);
+  }
+  return out;
+}
+
+async function ensureRemoteChapterLoaded(n, ch, forceReload) {
+  if (!n || !ch) return;
+  const baseUrl = ch.chaptersBaseUrl || n.chaptersBaseUrl || "";
+  if (!baseUrl && !ch.url) {
+    if (Array.isArray(ch.paras) && ch.paras.length === 1 && ch.paras[0] && String(ch.paras[0].html || "").includes("در حال بارگذاری فصل")) {
+      ch.paras = [{ html: `<div style="padding:14px;border-radius:12px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#fecaca;font-size:13px;line-height:1.7;">⚠️ مسیر فایل فصل‌های این کتاب (chaptersBaseUrl) در کاتالوگ تعریف نشده است.</div>` }];
+      if (activeReader.novelId === n.id && activeReader.chNum === ch.num) renderReaderChapter(n, ch);
+    }
+    return;
+  }
+  const isPlaceholder = !Array.isArray(ch.paras) || !ch.paras.length || (ch.paras.length === 1 && ch.paras[0] && (String(ch.paras[0].html || "").includes("در حال بارگذاری فصل") || String(ch.paras[0].html || "").includes("v46-ch-err")));
+  if (!forceReload && !isPlaceholder) return;
+
+  const cacheKey = "eryua_ch_" + n.id + "_" + (ch.vol || "v1") + "_" + ch.num;
+  if (!forceReload) {
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        const paras = v46ExtractChapterParas(parsed);
+        if (paras.length) {
+          ch.paras = paras;
+          if (parsed.title) ch.title = parsed.title;
+          if (activeReader.novelId === n.id && activeReader.chNum === ch.num) {
+            renderReaderChapter(n, ch);
+            injectChapterImagesIfAny(parsed.images);
+          }
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+
+  const file = ch.url || ch.file || ("ch_" + String(ch.num).padStart(4, "0") + ".json");
+  const urls = v46BuildChapterCandidateUrls(baseUrl, file);
+  let lastErr = "پاسخی از سرور دریافت نشد";
+
+  for (const url of urls) {
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 8000) : null;
+    try {
+      const res = await fetch(url, { cache: forceReload ? "no-store" : "default", signal: ctrl ? ctrl.signal : undefined });
+      if (!res.ok) {
+        lastErr = `خطای HTTP ${res.status} در دریافت ${file}`;
+        continue;
+      }
+      const rawTxt = await res.text();
+      let data = null;
+      try { data = JSON.parse(rawTxt); } catch (je) {
+        if (rawTxt && rawTxt.trim().length > 20 && !rawTxt.trim().startsWith("<!DOCTYPE")) {
+          data = { content: rawTxt };
+        } else {
+          lastErr = `فرمت JSON نامعتبر برای ${file}`;
+          continue;
+        }
+      }
+      const paras = v46ExtractChapterParas(data);
+      if (paras.length) {
+        ch.paras = paras;
+        if (data && data.title) ch.title = data.title;
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({
+            title: ch.title,
+            paragraphs: paras.map(p => p.html),
+            paras: paras,
+            images: (data && data.images) || []
+          }));
+        } catch (_) {}
         if (activeReader.novelId === n.id && activeReader.chNum === ch.num) {
           renderReaderChapter(n, ch);
-          injectChapterImagesIfAny(parsed.images);
+          injectChapterImagesIfAny(data && data.images);
         }
         return;
+      } else {
+        lastErr = `متن فصل در فایل ${file} خالی است (کلید paragraphs/content یافت نشد)`;
       }
+    } catch (err) {
+      lastErr = (err && err.name === "AbortError") ? `اتمام زمان انتظار (Timeout) برای ${file}` : (`خطای شبکه: ${(err && err.message) || "اتصال برقرار نشد"}`);
+    } finally {
+      if (timer) clearTimeout(timer);
     }
-  } catch (_) {}
+  }
 
-  try {
-    const file = ch.file || ("ch_" + String(ch.num).padStart(4, "0") + ".json");
-    const url = n.chaptersBaseUrl.replace(/\/+$/, "") + "/" + file;
-    const res = await fetch(url);
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data && Array.isArray(data.paragraphs) && data.paragraphs.length) {
-      ch.paras = data.paragraphs.map(t => ({ html: escHtml(t) }));
-      if (data.title) ch.title = data.title;
-      try { localStorage.setItem(cacheKey, JSON.stringify({ title: ch.title, paragraphs: data.paragraphs, images: data.images || [] })); } catch (_) {}
-      if (activeReader.novelId === n.id && activeReader.chNum === ch.num) {
-        renderReaderChapter(n, ch);
-        injectChapterImagesIfAny(data.images);
-      }
-    }
-  } catch (_) {}
+  ch.paras = [{
+    html: `<div class="v46-ch-err" style="padding:16px;border-radius:14px;background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.32);color:#fecaca;text-align:center;line-height:1.8;font-size:13px;">
+      <div style="font-weight:900;margin-bottom:6px;">⚠️ خطا در بارگذاری متن فصل</div>
+      <div style="font-size:12px;color:#fca5a5;margin-bottom:10px;direction:ltr;word-break:break-word;">${escHtml(lastErr)}</div>
+      <button type="button" onclick="window.v46RetryCurrentChapter()" style="padding:8px 16px;border-radius:10px;border:1px solid rgba(245,185,66,0.45);background:rgba(245,185,66,0.16);color:#fde68a;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;">🔄 تلاش مجدد</button>
+    </div>`
+  }];
+  if (activeReader.novelId === n.id && activeReader.chNum === ch.num) {
+    renderReaderChapter(n, ch);
+  }
 }
+
+window.v46RetryCurrentChapter = function() {
+  const n = typeof getNovel === "function" ? getNovel(activeReader.novelId) : null;
+  if (!n) return;
+  const ch = (n.chapters || []).find(c => Number(c.num) === Number(activeReader.chNum)) || (n.chapters || [])[0];
+  if (!ch) return;
+  ch.paras = [{ html: "در حال بارگذاری فصل..." }];
+  renderReaderChapter(n, ch);
+  ensureRemoteChapterLoaded(n, ch, true);
+};
 
 function injectChapterImagesIfAny(images) {
   if (!Array.isArray(images) || !images.length) return;
@@ -8529,7 +8690,7 @@ loadLiveEncyclopediaIndex();
         <strong style="font-size:13.5px;color:#f2d79c;">➕ افزودن کتاب جدید مستقیم از مینی‌اپ</strong>
         <div>
           <label style="font-size:11.5px;color:#cfc7bc;display:block;margin-bottom:4px;">عنوان کتاب *</label>
-          <input id="newb-title" class="v16-input" placeholder="مثلا: ارباب اسرار" />
+          <input id="newb-title" class="v16-input" oninput="window.v46DetectVolumeMatch()" placeholder="مثلا: ارباب اسرار" />
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div>
@@ -8570,7 +8731,25 @@ loadLiveEncyclopediaIndex();
           <strong style="font-size:12px;color:#f2d79c;">📚 فصل‌های کتاب (اختیاری — فایل EPUB)</strong>
           <input id="newb-epuburl" class="v16-input" dir="ltr" placeholder="لینک گوگل‌درایو یا مستقیم فایل EPUB (برای فایل‌های سنگین)" />
           <div style="font-size:11px;color:#b8afa3;">یا آپلود مستقیم EPUB سبک (تا ۴ مگابایت):</div>
-          <input id="newb-epubfile" type="file" accept=".epub,application/epub+zip" class="v16-input" style="padding:6px;" />
+          <input id="newb-epubfile" type="file" accept=".epub,application/epub+zip" class="v16-input" style="padding:6px;" onchange="window.v46DetectVolumeMatch()" />
+        </div>
+        <div id="v46-merge-box" style="display:none;padding:10px;border-radius:12px;background:rgba(56,189,248,0.10);border:1px solid rgba(56,189,248,0.38);display:grid;gap:7px;">
+          <div id="v46-merge-hint" style="font-size:12px;font-weight:800;color:#bae6fd;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;padding:7px;border-radius:9px;background:rgba(255,255,255,0.05);cursor:pointer;">
+              <input type="radio" name="v46-merge-mode" value="merge" checked onchange="window.v46ToggleMergeFields()" /> 🔗 ادغام با کتاب موجود
+            </label>
+            <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;padding:7px;border-radius:9px;background:rgba(255,255,255,0.05);cursor:pointer;">
+              <input type="radio" name="v46-merge-mode" value="new" onchange="window.v46ToggleMergeFields()" /> ✨ کتاب جدید
+            </label>
+          </div>
+          <div id="v46-merge-fields" style="display:grid;gap:6px;">
+            <select id="v46-merge-target" class="v16-input"></select>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <input id="v46-merge-volnum" class="v16-input" type="number" min="1" placeholder="شماره جلد (مثلاً ۲)" dir="ltr" />
+              <input id="v46-merge-voltitle" class="v16-input" placeholder="عنوان جلد (مثلاً جلد ۲)" />
+            </div>
+          </div>
         </div>
         <button type="button" class="v16-btn v16-btn-gold" style="padding:11px;font-size:13px;" id="newb-submit-btn" onclick="adminSubmitNewBook()">✨ ثبت و انتشار کتاب جدید</button>
       </div>
@@ -8623,7 +8802,12 @@ loadLiveEncyclopediaIndex();
           coverExt: coverExt,
           coverUrl: covUrl,
           epubUrl: epubUrl,
-          epubBase64: epubBase64
+          epubBase64: epubBase64,
+          epubFilename: epubFile ? epubFile.name : "",
+          mergeMode: (document.querySelector('input[name="v46-merge-mode"]:checked') || {}).value || "new",
+          mergeIntoBookId: ((document.getElementById("v46-merge-box") && document.getElementById("v46-merge-box").style.display !== "none" && ((document.querySelector('input[name="v46-merge-mode"]:checked') || {}).value === "merge")) ? ((document.getElementById("v46-merge-target") || {}).value || "") : ""),
+          volumeNumber: Number((document.getElementById("v46-merge-volnum") || {}).value || 0) || undefined,
+          volumeTitle: ((document.getElementById("v46-merge-voltitle") || {}).value || "").trim() || undefined
         });
         if (res && res.ok && res.book) {
           const b = res.book;
@@ -9647,16 +9831,73 @@ loadLiveEncyclopediaIndex();
   /* -----------------------------------------------------------------------
      A. PERSISTENT LIVE CATALOG LOADER (0-second fresh + localStorage cache)
      ----------------------------------------------------------------------- */
+  function v46ParseVolumeMeta(rawTitle) {
+    const orig = String(rawTitle || "").trim();
+    const faDig = s => s.replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+    const s = faDig(orig).replace(/\.epub$/i, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim();
+    const ordMap = { "اول":1,"یکم":1,"یک":1,"دوم":2,"دو":2,"سوم":3,"سه":3,"چهارم":4,"چهار":4,"پنجم":5,"پنج":5,"ششم":6,"شش":6,"هفتم":7,"هفت":7,"هشتم":8,"هشت":8,"نهم":9,"نه":9,"دهم":10,"ده":10,"یازدهم":11,"دوازدهم":12,"سیزدهم":13,"چهاردهم":14,"پانزدهم":15 };
+    let volNum = null;
+    let base = s;
+    const patterns = [
+      /(?:[-–—:|()\[\]]*\s*)(?:جلد|کتاب|بخش|دفتر)\s*(?:شماره\s*)?(\d+)\s*[)\]]*$/i,
+      /(?:[-–—:|()\[\]]*\s*)(?:جلد|کتاب|بخش|دفتر)\s*(اول|یکم|یک|دوم|دو|سوم|سه|چهارم|چهار|پنجم|پنج|ششم|شش|هفتم|هفت|هشتم|هشت|نهم|نه|دهم|ده|یازدهم|دوازدهم|سیزدهم|چهاردهم|پانزدهم)\s*[)\]]*$/i,
+      /(?:[-–—:|()\[\]]*\s*)(?:vol\.?|volume|book|part|v)\s*(\d+)\s*[)\]]*$/i
+    ];
+    for (const rx of patterns) {
+      const m = base.match(rx);
+      if (m) {
+        volNum = /^\d+$/.test(m[1]) ? Number(m[1]) : (ordMap[m[1]] || null);
+        base = base.slice(0, m.index).replace(/[-–—:|(\[\s]+$/, "").trim();
+        break;
+      }
+    }
+    const normKey = base.replace(/[ي]/g, "ی").replace(/[ك]/g, "ک").replace(/[\u200c\s\-–—_:.,،!؟?()\[\]«»"']+/g, "").toLowerCase();
+    return { baseTitle: base || orig, volNum, normKey };
+  }
+  window.v46ParseVolumeMeta = v46ParseVolumeMeta;
+
   function normalizeServerBook(b) {
-    const chList = Array.isArray(b.chapters) && b.chapters.length
-      ? b.chapters.map((c, idx) => ({
-          num: Number(c.num || (idx + 1)),
-          vol: c.vol || "جلد اول",
-          title: c.title || ("فصل " + (idx + 1)),
-          file: c.file || ("ch_" + String(c.num || (idx + 1)).padStart(4, "0") + ".json"),
-          paras: Array.isArray(c.paras) && c.paras.length ? c.paras : [{ html: "در حال بارگذاری فصل..." }]
-        }))
-      : [{ num: 1, vol: "جلد اول", title: "فصل ۱", file: "ch_0001.json", paras: [{ html: "در حال بارگذاری فصل..." }] }];
+    let chList = [];
+    const volumes = [];
+    if (Array.isArray(b.volumes) && b.volumes.length) {
+      const sortedVols = b.volumes.slice().sort((a, z) => Number(a.volumeNumber || a.num || 1) - Number(z.volumeNumber || z.num || 1));
+      let runningNum = 0;
+      sortedVols.forEach((v, vIdx) => {
+        const vNum = Number(v.volumeNumber || v.num || (vIdx + 1));
+        const vTitle = v.title || ("جلد " + vNum);
+        const vBase = v.chaptersBaseUrl || b.chaptersBaseUrl || "";
+        const vChs = Array.isArray(v.chapters) ? v.chapters : [];
+        volumes.push({ volumeNumber: vNum, title: vTitle, chaptersBaseUrl: vBase, count: vChs.length });
+        vChs.forEach((c, idx) => {
+          runningNum += 1;
+          const cNum = Number(c.num || runningNum);
+          chList.push({
+            num: runningNum,
+            origNum: cNum,
+            vol: c.vol || vTitle,
+            volNum: vNum,
+            title: c.title || ("فصل " + cNum),
+            file: c.file || ("ch_" + String(cNum).padStart(4, "0") + ".json"),
+            url: c.url || "",
+            chaptersBaseUrl: c.chaptersBaseUrl || vBase,
+            paras: Array.isArray(c.paras) && c.paras.length ? c.paras : [{ html: "در حال بارگذاری فصل..." }]
+          });
+        });
+      });
+    }
+    if (!chList.length) {
+      chList = Array.isArray(b.chapters) && b.chapters.length
+        ? b.chapters.map((c, idx) => ({
+            num: Number(c.num || (idx + 1)),
+            vol: c.vol || "جلد اول",
+            title: c.title || ("فصل " + (idx + 1)),
+            file: c.file || ("ch_" + String(c.num || (idx + 1)).padStart(4, "0") + ".json"),
+            url: c.url || "",
+            chaptersBaseUrl: c.chaptersBaseUrl || b.chaptersBaseUrl || "",
+            paras: Array.isArray(c.paras) && c.paras.length ? c.paras : [{ html: "در حال بارگذاری فصل..." }]
+          }))
+        : [{ num: 1, vol: "جلد اول", title: "فصل ۱", file: "ch_0001.json", chaptersBaseUrl: b.chaptersBaseUrl || "", paras: [{ html: "در حال بارگذاری فصل..." }] }];
+    }
     const tags = Array.isArray(b.tags) && b.tags.length ? b.tags : ["فانتزی"];
     const genres = Array.isArray(b.genres) && b.genres.length ? b.genres : tags.slice();
     const r = (Number(b.ratingCount || 0) > 0 && Number(b.rating || 0) > 0) ? Number(b.rating) : 0;
@@ -9720,12 +9961,63 @@ loadLiveEncyclopediaIndex();
         if (ov.coverUrl) nb.coverUrl = ov.coverUrl;
         if (Array.isArray(ov.tags) && ov.tags.length) { nb.tags = ov.tags.slice(); nb.genres = ov.tags.slice(); }
       }
+      nb.volumes = Array.isArray(b.volumes) ? b.volumes : [];
       nextList.push(nb);
     });
+    // V46: Auto-consolidate separate volume entries of the same book into ONE unified book with volumes[]
+    const mergedMap = new Map();
+    const consolidated = [];
+    nextList.forEach(nb => {
+      const vm = v46ParseVolumeMeta(nb.title);
+      if (vm.volNum != null && vm.normKey && vm.normKey.length >= 3) {
+        if (!mergedMap.has(vm.normKey)) {
+          const master = Object.assign({}, nb, { title: vm.baseTitle, volumes: [], chapters: [] });
+          mergedMap.set(vm.normKey, { master, parts: [] });
+          consolidated.push(master);
+        }
+        mergedMap.get(vm.normKey).parts.push({ volNum: vm.volNum, book: nb });
+      } else {
+        if (vm.normKey && mergedMap.has(vm.normKey)) {
+          mergedMap.get(vm.normKey).parts.push({ volNum: 1, book: nb });
+        } else {
+          if (vm.normKey && vm.normKey.length >= 3) {
+            mergedMap.set(vm.normKey, { master: nb, parts: [{ volNum: 1, book: nb }] });
+          }
+          consolidated.push(nb);
+        }
+      }
+    });
+    mergedMap.forEach(({ master, parts }) => {
+      if (parts.length <= 1) return;
+      parts.sort((a, b) => a.volNum - b.volNum);
+      const allChs = [];
+      const vols = [];
+      let seq = 0;
+      parts.forEach(p => {
+        const vLbl = "جلد " + p.volNum;
+        if (!master.coverUrl && p.book.coverUrl) master.coverUrl = p.book.coverUrl;
+        if (!master.chaptersBaseUrl && p.book.chaptersBaseUrl) master.chaptersBaseUrl = p.book.chaptersBaseUrl;
+        vols.push({ volumeNumber: p.volNum, title: vLbl, chaptersBaseUrl: p.book.chaptersBaseUrl || "", count: (p.book.chapters || []).length });
+        (p.book.chapters || []).forEach(c => {
+          seq += 1;
+          allChs.push(Object.assign({}, c, {
+            num: seq,
+            vol: c.vol && c.vol !== "جلد اول" ? c.vol : vLbl,
+            volNum: p.volNum,
+            chaptersBaseUrl: c.chaptersBaseUrl || p.book.chaptersBaseUrl || ""
+          }));
+        });
+      });
+      master.volumes = vols;
+      master.chapters = allChs;
+      master.totalChapters = allChs.length;
+      master.estHours = Math.max(1, Math.round(allChs.length * 0.15));
+    });
+    const finalBooks = consolidated;
     if (order.length) {
-      nextList.sort((a, b) => ((a.id in rank) ? rank[a.id] : 9999) - ((b.id in rank) ? rank[b.id] : 9999));
+      finalBooks.sort((a, b) => ((a.id in rank) ? rank[a.id] : 9999) - ((b.id in rank) ? rank[b.id] : 9999));
     }
-    NOVELS.splice(0, NOVELS.length, ...nextList);
+    NOVELS.splice(0, NOVELS.length, ...finalBooks);
     try { localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(data)); } catch (_) {}
     return true;
   }
@@ -17003,6 +17295,77 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     if (typeof renderPortal === "function") renderPortal();
     if (typeof v33ScheduleScoreSync === "function") v33ScheduleScoreSync(true);
     if (typeof showToast === "function") showToast("تنظیمات پروفایل ذخیره شد ✨");
+  };
+})();
+</script>
+
+
+<script id="eryua-v46-volume-detector">
+(function(){
+  window.v46ToggleMergeFields = function() {
+    const mode = (document.querySelector('input[name="v46-merge-mode"]:checked') || {}).value || "new";
+    const f = document.getElementById("v46-merge-fields");
+    const btn = document.getElementById("newb-submit-btn");
+    if (f) f.style.display = mode === "merge" ? "grid" : "none";
+    if (btn) btn.textContent = mode === "merge" ? "🔗 افزودن به عنوان جلد جدید کتاب موجود" : "✨ ثبت و انتشار کتاب جدید";
+  };
+
+  window.v46DetectVolumeMatch = function() {
+    const box = document.getElementById("v46-merge-box");
+    const hint = document.getElementById("v46-merge-hint");
+    const sel = document.getElementById("v46-merge-target");
+    const vNumEl = document.getElementById("v46-merge-volnum");
+    const vTitEl = document.getElementById("v46-merge-voltitle");
+    if (!box || !sel || typeof window.v46ParseVolumeMeta !== "function") return;
+
+    const titleVal = ((document.getElementById("newb-title") || {}).value || "").trim();
+    const epubFile = (document.getElementById("newb-epubfile") || {}).files?.[0];
+    const fileName = epubFile ? epubFile.name : "";
+    const metaTitle = window.v46ParseVolumeMeta(titleVal || fileName);
+    const metaFile = fileName ? window.v46ParseVolumeMeta(fileName) : { baseTitle: "", volNum: null, normKey: "" };
+    const key = metaTitle.normKey || metaFile.normKey;
+    const detectedVol = metaTitle.volNum || metaFile.volNum;
+
+    if (!titleVal && fileName && document.getElementById("newb-title")) {
+      document.getElementById("newb-title").value = metaFile.baseTitle;
+    }
+
+    const list = Array.isArray(window.NOVELS) ? window.NOVELS : [];
+    if (!list.length || !key || key.length < 3) {
+      box.style.display = "none";
+      return;
+    }
+
+    let best = null;
+    for (const n of list) {
+      const nm = window.v46ParseVolumeMeta(n.title || "");
+      if (!nm.normKey) continue;
+      if (nm.normKey === key || nm.normKey.includes(key) || key.includes(nm.normKey)) {
+        best = n;
+        break;
+      }
+    }
+
+    if (!best && !detectedVol) {
+      box.style.display = "none";
+      return;
+    }
+
+    const esc = s => String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    sel.innerHTML = list.map(n => `<option value="${esc(n.id)}" ${best && best.id === n.id ? "selected" : ""}>${esc(n.title)} (${(n.volumes && n.volumes.length) ? n.volumes.length + " جلد" : (n.totalChapters || (n.chapters || []).length) + " فصل"})</option>`).join("");
+    const nextVol = detectedVol || (best ? ((Array.isArray(best.volumes) && best.volumes.length ? best.volumes.length : 1) + 1) : 2);
+    if (vNumEl && !vNumEl.value) vNumEl.value = String(nextVol);
+    if (vTitEl && !vTitEl.value) vTitEl.value = "جلد " + nextVol;
+
+    if (hint) {
+      hint.textContent = best
+        ? `📚 کتاب مشابه پیدا شد: «${best.title}» — پیشنهاد ادغام به‌عنوان جلد ${nextVol}`
+        : `📚 شماره جلد (${nextVol}) تشخیص داده شد — در صورت تمایل با کتاب موجود ادغام کن:`;
+    }
+    box.style.display = "grid";
+    const mergeRadio = document.querySelector('input[name="v46-merge-mode"][value="' + (best ? "merge" : "new") + '"]');
+    if (mergeRadio) mergeRadio.checked = true;
+    window.v46ToggleMergeFields();
   };
 })();
 </script>
