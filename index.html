@@ -8485,10 +8485,45 @@ loadLiveEncyclopediaIndex();
     showToast("تگ‌ها و دسته‌بندی به‌روزرسانی شد (برای ثبت نهایی، دکمه انتشار را بزنید).");
   };
 
-  window.adminDeleteBook = function(bookId) {
+  window.v49ConfirmDeleteBook = function(bookTitle) {
+    return new Promise((resolve) => {
+      try {
+        const prev = document.getElementById("v49-del-confirm-overlay");
+        if (prev) prev.remove();
+        const ov = document.createElement("div");
+        ov.id = "v49-del-confirm-overlay";
+        ov.style.cssText = "position:fixed;inset:0;z-index:999999;background:rgba(5,7,14,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;";
+        const safeTitle = typeof escHtml === "function" ? escHtml(String(bookTitle || "این کتاب")) : String(bookTitle || "این کتاب");
+        ov.innerHTML = `
+          <div style="width:100%;max-width:340px;background:linear-gradient(160deg,#1b1726,#12101a);border:1px solid rgba(239,68,68,0.45);border-radius:18px;padding:18px 16px;box-shadow:0 20px 50px rgba(0,0,0,0.65);color:#f3efe6;">
+            <div style="font-size:15px;font-weight:900;color:#fca5a5;margin-bottom:8px;">⚠️ تایید حذف کامل کتاب</div>
+            <div style="font-size:12.5px;line-height:1.7;color:#d6d0c4;margin-bottom:14px;">
+              آیا مطمئن هستی کتاب <b style="color:#fff;">«${safeTitle}»</b> به همراه تمام فصل‌ها، جلدها، کاور و نظراتش از سرور و مخزن پاک شود؟
+              <div style="margin-top:6px;font-size:11px;color:#fca5a5;">این عملیات قابل برگشت نیست.</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" id="v49-del-cancel" style="flex:1;padding:10px 12px;border-radius:11px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#e5e0d5;font-size:12.5px;font-weight:700;cursor:pointer;">انصراف</button>
+              <button type="button" id="v49-del-ok" style="flex:1.25;padding:10px 12px;border-radius:11px;border:1px solid rgba(239,68,68,0.6);background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">🗑️ بله، کامل حذف شود</button>
+            </div>
+          </div>`;
+        const done = (val) => { try { ov.remove(); } catch(_) {} resolve(!!val); };
+        ov.addEventListener("click", (e) => { if (e.target === ov) done(false); });
+        document.body.appendChild(ov);
+        const btnCancel = ov.querySelector("#v49-del-cancel");
+        const btnOk = ov.querySelector("#v49-del-ok");
+        if (btnCancel) btnCancel.onclick = () => done(false);
+        if (btnOk) btnOk.onclick = () => done(true);
+      } catch (_) {
+        resolve(false);
+      }
+    });
+  };
+
+  window.adminDeleteBook = async function(bookId) {
     const n = NOVELS.find(x => x.id === bookId);
     if (!n) return;
-    if (!confirm("کتاب «" + n.title + "» از مینی‌اپ حذف شود؟")) return;
+    const ok = await window.v49ConfirmDeleteBook(n.title);
+    if (!ok) return;
     const idx = NOVELS.findIndex(x => x.id === bookId);
     if (idx >= 0) NOVELS.splice(idx, 1);
     if (!V16.hiddenIds.includes(bookId)) V16.hiddenIds.push(bookId);
@@ -9499,7 +9534,8 @@ loadLiveEncyclopediaIndex();
     window.closeAllBookMenus();
     const n = getNovel(bookId);
     if (!n) return;
-    if (!confirm("کتاب «" + n.title + "» از کتابخانه و سرور حذف شود؟")) return;
+    const ok = typeof window.v49ConfirmDeleteBook === "function" ? await window.v49ConfirmDeleteBook(n.title) : false;
+    if (!ok) return;
     const idx = NOVELS.findIndex(x => x.id === bookId);
     if (idx >= 0) NOVELS.splice(idx, 1);
     if (window.ERYUA_V16) {

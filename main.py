@@ -418,19 +418,52 @@ def hard_delete_book_assets(slugs, cfg):
 # ---------------------------------------------------------------------------
 # Admin & Config State stored in CATALOG_REPO
 # ---------------------------------------------------------------------------
-def load_bot_config():
+_CFG_CACHE = {"ts": 0.0, "data": None}
+_CFG_CACHE_FILE = "/tmp/eryua_bot_config_cache.json"
+_CFG_TTL_SEC = 300.0
+
+
+def load_bot_config(force_refresh=False):
+    now = time.time()
+    if not force_refresh:
+        if _CFG_CACHE["data"] is not None and (now - _CFG_CACHE["ts"]) < _CFG_TTL_SEC:
+            return dict(_CFG_CACHE["data"])
+        try:
+            if os.path.exists(_CFG_CACHE_FILE) and (now - os.path.getmtime(_CFG_CACHE_FILE)) < _CFG_TTL_SEC:
+                with open(_CFG_CACHE_FILE, "r", encoding="utf-8") as cf:
+                    cached = json.load(cf)
+                if isinstance(cached, dict):
+                    _CFG_CACHE["ts"] = now
+                    _CFG_CACHE["data"] = cached
+                    return dict(cached)
+        except Exception:
+            pass
     cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
     cfg, _ = gh_get_json(cat_repo, "bot_config.json", {
         "admins": [],
         "activeBookRepo": env("DEFAULT_BOOK_REPO", "eryua-books-1"),
         "activeMediaRepo": env("DEFAULT_MEDIA_REPO", "eryua-media-1"),
     })
-    return cfg
+    _CFG_CACHE["ts"] = now
+    _CFG_CACHE["data"] = cfg
+    try:
+        with open(_CFG_CACHE_FILE, "w", encoding="utf-8") as cf:
+            json.dump(cfg, cf, ensure_ascii=False)
+    except Exception:
+        pass
+    return dict(cfg)
 
 
 def save_bot_config(cfg):
     cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
     gh_put_json(cat_repo, "bot_config.json", cfg, "Update Eryua bot config")
+    _CFG_CACHE["ts"] = time.time()
+    _CFG_CACHE["data"] = dict(cfg)
+    try:
+        with open(_CFG_CACHE_FILE, "w", encoding="utf-8") as cf:
+            json.dump(cfg, cf, ensure_ascii=False)
+    except Exception:
+        pass
 
 
 def is_owner(user_id):
@@ -1312,6 +1345,58 @@ def main(context):
                 )
             except Exception as e:
                 tg_send(cb_chat, f"❌ خطا در پردازش EPUB: {e}")
+        elif cb_uid and is_owner(cb_uid) and cb_data.startswith(("confirm_cleanup:", "confirm_delbook:", "cancel_action:")):
+            action_kind, tok = cb_data.split(":", 1)
+            pending_act = cfg.get("pendingActions") or {}
+            act_item = pending_act.pop(tok, None)
+            cfg["pendingActions"] = pending_act
+            save_bot_config(cfg)
+            if action_kind == "cancel_action":
+                tg_send(cb_chat, "❎ عملیات لغو شد و هیچ فایلی حذف نشد.")
+                return json_resp(context, {"ok": True})
+            if not act_item:
+                tg_send(cb_chat, "⏳ این درخواست منقضی شده است؛ در صورت نیاز دستور را دوباره بفرست.")
+                return json_resp(context, {"ok": True})
+            if action_kind == "confirm_cleanup":
+                orphans = act_item.get("orphans") or []
+                book_repo = act_item.get("book_repo") or (cfg.get("activeBookRepo") or env("DEFAULT_BOOK_REPO", "eryua-books-1"))
+                stats = hard_delete_book_assets(orphans, cfg)
+                tg_send(
+                    cb_chat,
+                    f"🧹 پاکسازی کامل انجام شد!\n"
+                    f"• پوشه‌های حذف‌شده ({len(orphans)}): {', '.join(orphans)}\n"
+                    f"• فایل‌های پاک‌شده در {book_repo}: {stats['bookFiles']}\n"
+                    f"• فایل‌های پاک‌شده در مدیا: {stats['mediaFiles']}\n"
+                    f"• نظرات قدیمی پاک‌شده در مینی‌اپ: {stats['legacyComments']}",
+                )
+            elif action_kind == "confirm_delbook":
+                target_slug = act_item.get("target_slug") or ""
+                cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
+                catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
+                slugs_to_purge = {target_slug}
+                new_books = []
+                removed_from_cat = False
+                for b in catalog.get("books", []):
+                    b_slugs = extract_book_slugs(b)
+                    if str(b.get("id")) == target_slug or target_slug in b_slugs:
+                        slugs_to_purge.update(b_slugs)
+                        removed_from_cat = True
+                    else:
+                        new_books.append(b)
+                if removed_from_cat:
+                    catalog["books"] = new_books
+                    hidden = set(str(x) for x in catalog.get("hiddenIds", []))
+                    hidden.add(target_slug)
+                    catalog["hiddenIds"] = sorted(hidden)
+                    gh_put_json(cat_repo, "catalog.json", catalog, f"Hard-delete book {target_slug} by {cb_uid}")
+                stats = hard_delete_book_assets(slugs_to_purge, cfg)
+                total_f = stats["bookFiles"] + stats["mediaFiles"] + stats["legacyComments"]
+                tg_send(
+                    cb_chat,
+                    f"🗑️ کتاب/پوشه `{target_slug}` به طور کامل حذف شد!\n"
+                    f"• از کاتالوگ: {'حذف شد' if removed_from_cat else 'از قبل نبود'}\n"
+                    f"• فایل‌های پاک‌شده: {total_f} (کتاب: {stats['bookFiles']} | مدیا: {stats['mediaFiles']} | نظرات قدیمی: {stats['legacyComments']})",
+                )
         return json_resp(context, {"ok": True})
 
     msg = update.get("message") or {}
@@ -1324,33 +1409,41 @@ def main(context):
     caption = (msg.get("caption") or "").strip()
     doc = msg.get("document")
 
-    cfg = load_bot_config()
     miniapp_url = env("MINIAPP_URL", "https://norahciz.github.io/Eryua_miniapp/")
 
     if text.startswith("/start"):
         kb = {"inline_keyboard": [[{"text": "📖 باز کردن کتابخانه اریوآ", "web_app": {"url": miniapp_url}}]]}
+        owner_flag = is_owner(user_id)
+        admin_flag = owner_flag or is_admin(user_id, load_bot_config())
         help_extra = ""
-        if is_admin(user_id, cfg):
+        if admin_flag:
             help_extra = (
                 "\n\n🔧 دسترسی ادمین فعال است:\n"
                 "• فایل .epub بفرست تا کاور، فصل‌ها و عکس‌های دانشنامه خودکار روی مینی‌اپ منتشر شود.\n"
                 "• برای فایل‌های بالای ۲۰ مگابایت: /import لینک_مستقیم_یا_گوگل‌درایو\n"
                 "• انتقال خودکار کارت‌های WebP از درایو: /sync_cards شناسه_کتاب جلد لینک_درایو\n"
                 "• مشاهده گزارش‌های خرابی کاربران: /reports\n"
-                "• پاکسازی پوشه‌های اضافی کتاب‌ها: /cleanup_books · حذف کامل کتاب: /delbook شناسه\n"
                 "• ادغام جلدهای تکراری در کاتالوگ: /merge_books\n"
+                "• پنل مدیریت داخل خود مینی‌اپ هم برای شما فعال است."
+            )
+        if owner_flag:
+            help_extra += (
+                "\n\n👑 دستورات اختصاصی مالک:\n"
+                "• پاکسازی پوشه‌های اضافی کتاب‌ها: /cleanup_books\n"
+                "• حذف کامل کتاب از مخزن: /delbook شناسه\n"
                 "• مدیریت ریپوها: /repos · /setrepo اسم_ریپو · /setmediarepo اسم_ریپو\n"
-                "• مدیریت ادمین (مالک): /addadmin آیدی · /deladmin آیدی · /admins\n"
-                "• پنل مدیریت داخل خود مینی‌اپ (حذف، چینش، تگ‌گذاری و دسته‌بندی) هم برای شما فعال است."
+                "• مدیریت ادمین‌ها: /addadmin آیدی · /deladmin آیدی · /admins"
             )
         r = tg_send(chat_id, "به کتابخانه اریوآ خوش آمدی!" + help_extra, kb)
         try:
-            context.log(f"START_SENT uid={user_id} is_admin={is_admin(user_id, cfg)} tg_ok={r.get('ok')} err={r.get('error','')}")
+            context.log(f"START_SENT uid={user_id} is_owner={owner_flag} is_admin={admin_flag} tg_ok={r.get('ok')} err={r.get('error','')}")
         except Exception:
             pass
         return json_resp(context, {"ok": True})
 
-    if text == "/cleanup_books" and is_admin(user_id, cfg):
+    cfg = load_bot_config()
+
+    if text == "/cleanup_books" and is_owner(user_id):
         cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
         book_repo = cfg.get("activeBookRepo") or env("DEFAULT_BOOK_REPO", "eryua-books-1")
         catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
@@ -1362,47 +1455,44 @@ def main(context):
         if not orphans:
             tg_send(chat_id, f"✅ هیچ پوشه اضافی و حذف‌شده‌ای در {book_repo}/books وجود ندارد.")
         else:
-            stats = hard_delete_book_assets(orphans, cfg)
+            tok = hashlib.sha1(f"cleanup_{time.time()}".encode("utf-8")).hexdigest()[:10]
+            pending_act = cfg.get("pendingActions") or {}
+            pending_act[tok] = {"orphans": orphans, "book_repo": book_repo, "ts": int(time.time())}
+            cfg["pendingActions"] = {k: v for k, v in pending_act.items() if time.time() - v.get("ts", 0) < 1800}
+            save_bot_config(cfg)
+            kb = {"inline_keyboard": [[
+                {"text": f"🗑️ بله، پاکسازی {len(orphans)} پوشه", "callback_data": f"confirm_cleanup:{tok}"},
+                {"text": "❌ انصراف", "callback_data": f"cancel_action:{tok}"},
+            ]]}
             tg_send(
                 chat_id,
-                f"🧹 پاکسازی کامل انجام شد!\n"
-                f"• پوشه‌های حذف‌شده ({len(orphans)}): {', '.join(orphans)}\n"
-                f"• فایل‌های پاک‌شده در {book_repo}: {stats['bookFiles']}\n"
-                f"• فایل‌های پاک‌شده در مدیا: {stats['mediaFiles']}\n"
-                f"• نظرات قدیمی پاک‌شده در مینی‌اپ: {stats['legacyComments']}",
+                f"⚠️ تایید پاکسازی پوشه‌های اضافی در `{book_repo}/books`:\n\n"
+                f"پوشه‌های زیر در catalog.json نیستند و با تایید شما کامل حذف می‌شوند:\n"
+                + "\n".join(f"• `{o}`" for o in orphans)
+                + "\n\nاین عملیات قابل برگشت نیست. ادامه بدهیم؟",
+                kb,
             )
         return json_resp(context, {"ok": True})
 
-    if text.startswith("/delbook ") and is_admin(user_id, cfg):
+    if text.startswith("/delbook ") and is_owner(user_id):
         target_slug = re.sub(r"[^a-zA-Z0-9._-]", "", text.split(maxsplit=1)[1].strip())
         if not target_slug:
             tg_send(chat_id, "فرمت صحیح: /delbook شناسه_پوشه_کتاب")
             return json_resp(context, {"ok": True})
-        cat_repo = env("CATALOG_REPO", "Eryua_miniapp")
-        catalog, _ = gh_get_json(cat_repo, "catalog.json", {"version": 2, "hiddenIds": [], "order": [], "overrides": {}, "books": []})
-        slugs_to_purge = {target_slug}
-        new_books = []
-        removed_from_cat = False
-        for b in catalog.get("books", []):
-            b_slugs = extract_book_slugs(b)
-            if str(b.get("id")) == target_slug or target_slug in b_slugs:
-                slugs_to_purge.update(b_slugs)
-                removed_from_cat = True
-            else:
-                new_books.append(b)
-        if removed_from_cat:
-            catalog["books"] = new_books
-            hidden = set(str(x) for x in catalog.get("hiddenIds", []))
-            hidden.add(target_slug)
-            catalog["hiddenIds"] = sorted(hidden)
-            gh_put_json(cat_repo, "catalog.json", catalog, f"Hard-delete book {target_slug} by {user_id}")
-        stats = hard_delete_book_assets(slugs_to_purge, cfg)
-        total_f = stats["bookFiles"] + stats["mediaFiles"] + stats["legacyComments"]
+        tok = hashlib.sha1(f"delbook_{target_slug}_{time.time()}".encode("utf-8")).hexdigest()[:10]
+        pending_act = cfg.get("pendingActions") or {}
+        pending_act[tok] = {"target_slug": target_slug, "ts": int(time.time())}
+        cfg["pendingActions"] = {k: v for k, v in pending_act.items() if time.time() - v.get("ts", 0) < 1800}
+        save_bot_config(cfg)
+        kb = {"inline_keyboard": [[
+            {"text": "🗑️ بله، کامل حذف شود", "callback_data": f"confirm_delbook:{tok}"},
+            {"text": "❌ انصراف", "callback_data": f"cancel_action:{tok}"},
+        ]]}
         tg_send(
             chat_id,
-            f"🗑️ کتاب/پوشه `{target_slug}` به طور کامل حذف شد!\n"
-            f"• از کاتالوگ: {'حذف شد' if removed_from_cat else 'از قبل نبود'}\n"
-            f"• فایل‌های پاک‌شده: {total_f} (کتاب: {stats['bookFiles']} | مدیا: {stats['mediaFiles']} | نظرات قدیمی: {stats['legacyComments']})",
+            f"⚠️ تایید حذف کامل کتاب/پوشه `{target_slug}`:\n"
+            f"تمام فصل‌ها، کاور، تصاویر و نظرات این کتاب به صورت دائمی پاک می‌شوند.\n\nمطمئن هستی؟",
+            kb,
         )
         return json_resp(context, {"ok": True})
 
@@ -1455,13 +1545,13 @@ def main(context):
         tg_send(chat_id, f"ریپوی فعال کتاب‌ها: {cfg.get('activeBookRepo')}\nریپوی فعال عکس‌های دانشنامه: {cfg.get('activeMediaRepo')}")
         return json_resp(context, {"ok": True})
 
-    if text.startswith("/setrepo ") and is_admin(user_id, cfg):
+    if text.startswith("/setrepo ") and is_owner(user_id):
         cfg["activeBookRepo"] = text.split(maxsplit=1)[1].strip()
         save_bot_config(cfg)
         tg_send(chat_id, f"ریپوی فعال کتاب‌ها تغییر کرد به: {cfg['activeBookRepo']}")
         return json_resp(context, {"ok": True})
 
-    if text.startswith("/setmediarepo ") and is_admin(user_id, cfg):
+    if text.startswith("/setmediarepo ") and is_owner(user_id):
         cfg["activeMediaRepo"] = text.split(maxsplit=1)[1].strip()
         save_bot_config(cfg)
         tg_send(chat_id, f"ریپوی فعال عکس‌های دانشنامه تغییر کرد به: {cfg['activeMediaRepo']}")
