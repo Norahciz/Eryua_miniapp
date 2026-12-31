@@ -4,7 +4,6 @@
   "hiddenIds": [
     "sword-god-in-a-world-of-magic-volume-2-e",
     "sword-god-in-a-world-of-magic-volume-4-e",
-    "sword-god-in-a-world-of-magic-volume-5-e",
     "sword-god-in-world-of-magic-volume-1"
   ],
   "order": [],
@@ -27,5 +26,219 @@
       "synopsis": "منتشرشده در کتابخانه اریوآ."
     }
   },
-  "books": []
+  "books": [
+    {
+      "id": "sword-god-in-a-world-of-magic-volume-5-e",
+      "title": "Sword God in a World of Magic Volume 5 [EryuaNovel]",
+      "author": "EryuaNovel",
+      "coverUrl": "https://norahciz.github.io/eryua-media-1/books/sword-god-in-a-world-of-magic-volume-5-e/cover.jpg",
+      "chaptersBaseUrl": "https://norahciz.github.io/eryua-books-1/books/sword-god-in-a-world-of-magic-volume-5-e/chapters",
+      "mediaBaseUrl": "https://norahciz.github.io/eryua-media-1/books/sword-god-in-a-world-of-magic-volume-5-e/images",
+      "totalChapters": 40,
+      "hasEncyclopedia": true,
+      "hasIllustrations": true,
+      "chapters": [
+        {
+          "num": 1,
+          "title": "فصل 1",
+          "file": "ch_0001.json"
+        },
+        {
+          "num": 2,
+          "title": "فصل ۱۰۹: مار ناپدیدشونده",
+          "file": "ch_0002.json"
+        },
+        {
+          "num": 3,
+          "title": "فصل ۱۱۰: قدرت جادو",
+          "file": "ch_0003.json"
+        },
+        {
+          "num": 4,
+          "title": "فصل ۱۱۱: هزارپای مردابی",
+          "file": "ch_0004.json"
+        },
+        {
+          "num": 5,
+          "title": "فصل ۱۱۲: شکار",
+          "file": "ch_0005.json"
+        },
+        {
+          "num": 6,
+          "title": "فصل ۱۱۳: چرخیدن در آسمان",
+          "file": "ch_0006.json"
+        },
+        {
+          "num": 7,
+          "title": "فصل ۱۱۴: پرنده سبز",
+          "file": "ch_0007.json"
+        },
+        {
+          "num": 8,
+          "title": "فصل ۱۱۵: تیغه",
+          "file": "ch_0008.json"
+        },
+        {
+          "num": 9,
+          "title": "فصل ۱۱۶: مانای فلز",
+          "file": "ch_0009.json"
+        },
+        {
+          "num": 10,
+          "title": "فصل ۱۱۷: آخرین لحظه",
+          "file": "ch_0010.json"
+        },
+        {
+          "num": 11,
+          "title": "فصل ۱۱۸: ظرفیت بیشتر",
+          "file": "ch_0011.json"
+        },
+        {
+          "num": 12,
+          "title": "فصل ۱۱۹: احمق",
+          "file": "ch_0012.json"
+        },
+        {
+          "num": 13,
+          "title": "فصل ۱۲۰: استاد",
+          "file": "ch_0013.json"
+        },
+        {
+          "num": 14,
+          "title": "فصل ۱۲۱: امضای یک چهرهٔ مشهور",
+          "file": "ch_0014.json"
+        },
+        {
+          "num": 15,
+          "title": "فصل ۱۲۲: استاد نیریا",
+          "file": "ch_0015.json"
+        },
+        {
+          "num": 16,
+          "title": "فصل ۱۲۳: روان‌پریش",
+          "file": "ch_0016.json"
+        },
+        {
+          "num": 17,
+          "title": "فصل ۱۲۴: دوراهی",
+          "file": "ch_0017.json"
+        },
+        {
+          "num": 18,
+          "title": "فصل ۱۲۵: جادوگر آب",
+          "file": "ch_0018.json"
+        },
+        {
+          "num": 19,
+          "title": "فصل ۱۲۶: حفظ کنترل",
+          "file": "ch_0019.json"
+        },
+        {
+          "num": 20,
+          "title": "فصل ۱۲۷: مشکل گربه آفت",
+          "file": "ch_0020.json"
+        },
+        {
+          "num": 21,
+          "title": "فصل ۱۲۸: کمک",
+          "file": "ch_0021.json"
+        },
+        {
+          "num": 22,
+          "title": "فصل ۱۲۹: هم‌خوانی تاریکی",
+          "file": "ch_0022.json"
+        },
+        {
+          "num": 23,
+          "title": "فصل ۱۳۰: این هم‌خوانی نیست",
+          "file": "ch_0023.json"
+        },
+        {
+          "num": 24,
+          "title": "فصل ۱۳۱: درس خصوصی",
+          "file": "ch_0024.json"
+        },
+        {
+          "num": 25,
+          "title": "فصل ۱۳۲: کاربردهای پیشرفته‌تر",
+          "file": "ch_0025.json"
+        },
+        {
+          "num": 26,
+          "title": "فصل ۱۳۳: این دنیا",
+          "file": "ch_0026.json"
+        },
+        {
+          "num": 27,
+          "title": "فصل ۱۳۴: سنگ معدن یخ",
+          "file": "ch_0027.json"
+        },
+        {
+          "num": 28,
+          "title": "فصل ۱۳۵: معاون دیگر آکادمی",
+          "file": "ch_0028.json"
+        },
+        {
+          "num": 29,
+          "title": "فصل ۱۳۶: روز آشوب",
+          "file": "ch_0029.json"
+        },
+        {
+          "num": 30,
+          "title": "فصل ۱۳۷: بازرگان",
+          "file": "ch_0030.json"
+        },
+        {
+          "num": 31,
+          "title": "فصل ۱۳۸: انجمن شکارچیان",
+          "file": "ch_0031.json"
+        },
+        {
+          "num": 32,
+          "title": "فصل ۱۳۹: نیزهٔ پرتابی",
+          "file": "ch_0032.json"
+        },
+        {
+          "num": 33,
+          "title": "فصل ۱۴۰: مدیریت محیط‌زیست",
+          "file": "ch_0033.json"
+        },
+        {
+          "num": 34,
+          "title": "فصل ۱۴۱: سوسک سرگین‌غلتان حیات",
+          "file": "ch_0034.json"
+        },
+        {
+          "num": 35,
+          "title": "فصل ۱۴۲: باتلاق برج‌مانند",
+          "file": "ch_0035.json"
+        },
+        {
+          "num": 36,
+          "title": "فصل ۱۴۳: کلاه‌برداری",
+          "file": "ch_0036.json"
+        },
+        {
+          "num": 37,
+          "title": "فصل ۱۴۴: شب",
+          "file": "ch_0037.json"
+        },
+        {
+          "num": 38,
+          "title": "فصل ۱۴۵: روزی تازه",
+          "file": "ch_0038.json"
+        },
+        {
+          "num": 39,
+          "title": "فصل ۱۴۶: ارتقای شمشیر",
+          "file": "ch_0039.json"
+        },
+        {
+          "num": 40,
+          "title": "فصل 40",
+          "file": "ch_0040.json"
+        }
+      ]
+    }
+  ]
 }
