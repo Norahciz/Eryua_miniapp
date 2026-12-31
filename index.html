@@ -3333,6 +3333,7 @@ const DEFAULT_STATE = {
 };
 
 let S = Object.assign({}, DEFAULT_STATE, safeGet("eryua_v6_state", {}));
+window.S = S;
 S.reader = Object.assign({}, DEFAULT_STATE.reader, S.reader || {});
 S.maxRead = Object.assign({}, DEFAULT_STATE.maxRead, S.maxRead || {});
 S.shelves = Object.assign({}, DEFAULT_STATE.shelves, S.shelves || {});
@@ -14928,7 +14929,8 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       S.bookViews = {};
       S.bookViewTs = {};
       S.bookUserRatings = {};
-      S.ranked = { elo: 1000, wins: 0, losses: 0, winStreak: 0, powerBest: 0, wisdomBest: 0, tacticalMastery: 0, paths: {} };
+      S.readRank = { pts: 0, dailyDate: new Date().toISOString().slice(0, 10), dailyPts: 0, verifiedChs: {}, activeMins: 0, streakMilestones: {}, completedBooks: {}, reviewsCount: 0 };
+            S.ranked = { elo: 1000, peakElo: 1000, wins: 0, losses: 0, draws: 0, winStreak: 0, bestWinStreak: 0, powerBest: 0, wisdomBest: 0, wisdomTrials: 0, tacticalMastery: 0, favFighterId: "", favFighterTitle: "", fighterPicks: {}, paths: {}, v40Daily: null, updatedAt: 0 };
       if (typeof saveState === "function") saveState();
     }
     try {
@@ -15448,7 +15450,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
             });
             await delOrPatch("eryua_users", id, {
               display_name: acc.displayName || "Ahmad",
-              portal_state: JSON.stringify({ readSet: {}, maxRead: {}, lastRead: { novelId: "", ch: 1 }, bookmarks: [], shelves: {}, notes: [], badges: [], wisdom: 0, streak: 0, ranked: { elo: 1000, wins: 0, losses: 0, winStreak: 0, powerBest: 0, wisdomBest: 0, tacticalMastery: 0, paths: {} } })
+              portal_state: JSON.stringify({ readSet: {}, maxRead: {}, lastRead: { novelId: "", ch: 1 }, bookmarks: [], shelves: {}, notes: [], badges: [], wisdom: 0, streak: 0, readRank: { pts: 0, dailyDate: "", dailyPts: 0, verifiedChs: {}, activeMins: 0, streakMilestones: {}, completedBooks: {}, reviewsCount: 0 }, ranked: { elo: 1000, peakElo: 1000, wins: 0, losses: 0, draws: 0, winStreak: 0, bestWinStreak: 0, powerBest: 0, wisdomBest: 0, tacticalMastery: 0, paths: {} } })
             });
           }
 
@@ -15472,7 +15474,8 @@ input[type="range"].v25-range::-webkit-slider-thumb {
             S.bookViews = {};
             S.bookViewTs = {};
             S.bookUserRatings = {};
-            S.ranked = { elo: 1000, wins: 0, losses: 0, winStreak: 0, powerBest: 0, wisdomBest: 0, tacticalMastery: 0, paths: {} };
+            S.readRank = { pts: 0, dailyDate: new Date().toISOString().slice(0, 10), dailyPts: 0, verifiedChs: {}, activeMins: 0, streakMilestones: {}, completedBooks: {}, reviewsCount: 0 };
+            S.ranked = { elo: 1000, peakElo: 1000, wins: 0, losses: 0, draws: 0, winStreak: 0, bestWinStreak: 0, powerBest: 0, wisdomBest: 0, wisdomTrials: 0, tacticalMastery: 0, favFighterId: "", favFighterTitle: "", fighterPicks: {}, paths: {}, v40Daily: null, updatedAt: 0 };
             if (typeof saveState === "function") saveState();
           }
 
@@ -15480,7 +15483,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           const pMenu = document.getElementById("p-mastery-menu");
           if (pMenu) pMenu.hidden = true;
           if (typeof renderPortal === "function") renderPortal();
-          if (typeof showToast === "function") showToast("تمام امتیازات و اطلاعات خواندن خودت کاملاً صفر شد (۰ 🏆).");
+          if (typeof showToast === "function") showToast("تمام امتیازات مطالعه و گیم خودت کاملاً صفر شد (📖 ۰ | 🎮 ۰).");
         } catch(_) {
           if (typeof showToast === "function") showToast("پاکسازی محلی انجام شد.");
         }
