@@ -7226,8 +7226,10 @@ function makeAppwriteRowId(rawId) {
 const V32_QUOTA = {
   SYNC_DEBOUNCE_MS: 45000,      // Coalesce rapid state saves into 1 write per 45s
   PULL_COOLDOWN_MS: 300000,     // Skip redundant startup GET if pulled within 5 min
-  LB_CACHE_TTL_MS: 600000,      // Persist leaderboard in localStorage for 10 min
-  LB_FORCE_MIN_MS: 30000,       // Throttle manual leaderboard refresh taps to 30s
+  LB_CACHE_TTL_MS: 900000,      // Persist leaderboard in localStorage for 15 min
+  LB_FORCE_MIN_MS: 45000,       // Throttle manual leaderboard refresh taps to 45s
+  SCORE_WRITE_COOLDOWN_MS: 120000, // Batch rapid game-score writes into max 1 write per 2 min (+ pagehide flush)
+  STATIC_LB_URL: "https://norahciz.github.io/eryua-games-1/leaderboard.json",
   BACKOFF_MS: 900000,           // Pause background cloud calls 15 min on 429/402/503
   KEY_SYNC_HASH: "eryua_v32_sync_hash",
   KEY_SCORE_HASH: "eryua_v32_score_hash",
@@ -7491,7 +7493,8 @@ document.addEventListener("click", (ev) => {
 
     (async () => {
       const existed = await pullAccountSilently();
-      if (!existed) {
+      const hasRealData = Boolean((S.readSet && Object.keys(S.readSet).length) || (S.minigameScore || 0) > 0 || (S.openQa && S.openQa.length));
+      if (!existed && hasRealData) {
         await syncAccountSilently();
       }
     })();
@@ -12890,7 +12893,32 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     return `/tablesdb/${encodeURIComponent(db)}/tables/${encodeURIComponent(tableId)}/rows`;
   }
 
-  async function v27SyncScoreRow() {
+  let _v33ScoreTimer = null;
+  let _v33ScoreDirty = false;
+  function v33ScheduleScoreSync(immediate) {
+    _v33ScoreDirty = true;
+    clearTimeout(_v33ScoreTimer);
+    const delay = immediate ? 100 : (typeof V32_QUOTA !== "undefined" ? V32_QUOTA.SCORE_WRITE_COOLDOWN_MS : 120000);
+    _v33ScoreTimer = setTimeout(() => { _v33ScoreDirty = false; v27SyncScoreRowNow(); }, delay);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && _v33ScoreDirty) {
+      clearTimeout(_v33ScoreTimer);
+      _v33ScoreDirty = false;
+      v27SyncScoreRowNow();
+    }
+  });
+  window.addEventListener("pagehide", () => {
+    if (_v33ScoreDirty) {
+      clearTimeout(_v33ScoreTimer);
+      _v33ScoreDirty = false;
+      v27SyncScoreRowNow();
+    }
+  });
+  function v27SyncScoreRow() { v33ScheduleScoreSync(false); }
+  window.v33FlushScoreSyncNow = () => v27SyncScoreRowNow();
+
+  async function v27SyncScoreRowNow() {
     if (!_v27TablesOk.scores || typeof appwriteFetch !== "function" || typeof getActiveAccount !== "function") return;
     try {
       const acc = getActiveAccount();
@@ -13161,36 +13189,51 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     const selfRow = v27BuildSelfRow();
     let rows = [];
     let source = "local";
-    if (typeof appwriteFetch === "function") {
+    // V33 ZERO-READ STATIC LEADERBOARD: Try GitHub Pages leaderboard.json FIRST (0 Appwrite Reads!)
+    const mapScoreRow = d => {
+      const pObj = v29ParsePathsJson(d.paths_json || d.paths, d.wisdom_best, d.power_best);
+      return {
+        user_id: String(d.user_id || d.$id || ""),
+        display_name: String(d.display_name || "خواننده اریوآ"),
+        elo: Number(d.elo || 1000),
+        wins: Number(d.wins || 0),
+        losses: Number(d.losses || 0),
+        win_streak: Number(d.win_streak || 0),
+        power_best: Number(d.power_best || 0),
+        wisdom_best: Number(d.wisdom_best || 0),
+        tactical_mastery: Number(d.tactical_mastery || 0),
+        paths: pObj,
+        paths_sum: v29SumPathsMastery(pObj),
+        dom_path: v29GetDominantPath(pObj),
+        read_chs: Number(d.read_chs || 0),
+        reading_xp: Number(d.read_chs || 0) * 20,
+        streak: Number(d.streak || 0),
+        total_score: Number(d.total_score || d.elo || 1000),
+        fav_fighter: String(d.fav_fighter || ""),
+        isMe: false
+      };
+    };
+    try {
+      const staticUrl = (typeof V32_QUOTA !== "undefined" && V32_QUOTA.STATIC_LB_URL) || "https://norahciz.github.io/eryua-games-1/leaderboard.json";
+      const sRes = await fetch(staticUrl + "?t=" + Math.floor(Date.now() / 300000));
+      if (sRes.ok) {
+        const sData = await sRes.json();
+        const sList = Array.isArray(sData) ? sData : (Array.isArray(sData && sData.rows) ? sData.rows : []);
+        if (sList.length) {
+          source = "static_cdn";
+          rows = sList.map(mapScoreRow);
+        }
+      }
+    } catch (_) {}
+
+    if (!rows.length && typeof appwriteFetch === "function") {
       if (_v27TablesOk.scores) {
         try {
-          const res = await appwriteFetch(`${v27RowsPath("eryua_game_scores")}?queries[]=${encodeURIComponent(JSON.stringify({ method: "limit", values: [50] }))}`, { method: "GET" });
+          const res = await appwriteFetch(`${v27RowsPath("eryua_game_scores")}?queries[]=${encodeURIComponent(JSON.stringify({ method: "limit", values: [20] }))}`, { method: "GET" });
           const rawRows = (res && (res.rows || res.documents)) || [];
           if (rawRows.length) {
             source = "appwrite";
-            rows = rawRows.map(d => {
-              const pObj = v29ParsePathsJson(d.paths_json, d.wisdom_best, d.power_best);
-              return {
-                user_id: String(d.user_id || d.$id || ""),
-                display_name: String(d.display_name || "خواننده اریوآ"),
-                elo: Number(d.elo || 1000),
-                wins: Number(d.wins || 0),
-                losses: Number(d.losses || 0),
-                win_streak: Number(d.win_streak || 0),
-                power_best: Number(d.power_best || 0),
-                wisdom_best: Number(d.wisdom_best || 0),
-                tactical_mastery: Number(d.tactical_mastery || 0),
-                paths: pObj,
-                paths_sum: v29SumPathsMastery(pObj),
-                dom_path: v29GetDominantPath(pObj),
-                read_chs: Number(d.read_chs || 0),
-                reading_xp: Number(d.read_chs || 0) * 20,
-                streak: Number(d.streak || 0),
-                total_score: Number(d.total_score || d.elo || 1000),
-                fav_fighter: String(d.fav_fighter || ""),
-                isMe: false
-              };
-            });
+            rows = rawRows.map(mapScoreRow);
           }
         } catch (err) {
           if (err && (err.status === 404 || err.status === 400)) _v27TablesOk.scores = false;
@@ -13198,7 +13241,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       }
       if (!rows.length) {
         try {
-          const resU = await appwriteFetch(`${v27RowsPath("eryua_users")}?queries[]=${encodeURIComponent(JSON.stringify({ method: "limit", values: [40] }))}`, { method: "GET" });
+          const resU = await appwriteFetch(`${v27RowsPath("eryua_users")}?queries[]=${encodeURIComponent(JSON.stringify({ method: "limit", values: [15] }))}`, { method: "GET" });
           const uRows = (resU && (resU.rows || resU.documents)) || [];
           if (uRows.length) {
             source = "users";
