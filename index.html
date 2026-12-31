@@ -7034,7 +7034,7 @@ async function loadLiveCatalogFromGitHub() {
         NOVELS.unshift({
           id: b.id,
           origin: b.origin || "cn",
-          isCollector: Boolean(b.isCollector !== false),
+          isCollector: Boolean(b.hasEncyclopedia),
           hasEncyclopedia: Boolean(b.hasEncyclopedia),
           hasIllustrations: Boolean(b.hasIllustrations),
           title: b.title,
@@ -8118,7 +8118,7 @@ loadLiveEncyclopediaIndex();
           NOVELS.unshift({
             id: b.id,
             origin: b.origin || "cn",
-            isCollector: true,
+            isCollector: Boolean(b.hasEncyclopedia),
             title: b.title,
             titleEn: b.id,
             author: b.author || author,
@@ -8155,7 +8155,7 @@ loadLiveEncyclopediaIndex();
       NOVELS.unshift({
         id: localId,
         origin: "cn",
-        isCollector: true,
+        isCollector: false,
         title: title,
         titleEn: localId,
         author: author,
@@ -8729,6 +8729,13 @@ loadLiveEncyclopediaIndex();
           </select>
         </div>
         <div>
+          <label style="font-size:11.5px;color:var(--p-ink-soft);display:block;margin-bottom:4px;">وضعیت انتشار</label>
+          <select id="er-qe-status" class="v16-select">
+            <option value="در حال انتشار" ${!(n.status || "").includes("پایان") && !(n.status || "").includes("کامل") ? "selected" : ""}>در حال انتشار</option>
+            <option value="به پایان رسیده" ${(n.status || "").includes("پایان") || (n.status || "").includes("کامل") ? "selected" : ""}>به پایان رسیده</option>
+          </select>
+        </div>
+        <div>
           <label style="font-size:11.5px;color:var(--p-ink-soft);display:block;margin-bottom:4px;">برچسب‌ها (با ویرگول جدا کن)</label>
           <input id="er-qe-tags" class="v16-input" value="${escHtml(tagsStr)}" />
         </div>
@@ -8753,13 +8760,15 @@ loadLiveEncyclopediaIndex();
     const tags = tagsRaw.split(/[،,]/).map(s => s.trim()).filter(Boolean);
     n.title = title;
     n.author = author || n.author;
+    const stVal = document.getElementById("er-qe-status")?.value || n.status || "در حال انتشار";
     n.origin = origin;
+    n.status = stVal;
     n.tags = tags.length ? tags : ["فانتزی"];
     n.genres = n.tags.slice();
     n.synopsis = syn;
     if (window.ERYUA_V16) {
       window.ERYUA_V16.overrides[bookId] = Object.assign({}, window.ERYUA_V16.overrides[bookId] || {}, {
-        title: n.title, author: n.author, origin: n.origin, tags: n.tags, synopsis: n.synopsis
+        title: n.title, author: n.author, origin: n.origin, status: n.status, tags: n.tags, synopsis: n.synopsis
       });
     }
     closePortalSheet();
@@ -9139,7 +9148,7 @@ loadLiveEncyclopediaIndex();
     return {
       id: b.id,
       origin: b.origin || "cn",
-      isCollector: Boolean(b.isCollector !== false),
+      isCollector: Boolean(b.hasEncyclopedia),
       hasEncyclopedia: Boolean(b.hasEncyclopedia),
       hasIllustrations: Boolean(b.hasIllustrations),
       title: b.title || b.id,
@@ -9190,6 +9199,7 @@ loadLiveEncyclopediaIndex();
         if (ov.author) nb.author = ov.author;
         if (ov.origin) nb.origin = ov.origin;
         if (ov.synopsis) nb.synopsis = ov.synopsis;
+        if (ov.status) nb.status = ov.status;
         if (ov.coverUrl) nb.coverUrl = ov.coverUrl;
         if (Array.isArray(ov.tags) && ov.tags.length) { nb.tags = ov.tags.slice(); nb.genres = ov.tags.slice(); }
       }
@@ -9327,7 +9337,7 @@ loadLiveEncyclopediaIndex();
 
   function buildAutoQuestionsFromNovels() {
     const pool = [];
-    // 1) User-submitted questions (always included first!)
+    // Only real owner/user-submitted questions (auto-generated book questions removed)
     (Array.isArray(S.userMcqs) ? S.userMcqs : []).forEach((q, i) => {
       if (q && q.q && Array.isArray(q.opts) && q.opts.length >= 2) {
         pool.push({
@@ -9341,62 +9351,6 @@ loadLiveEncyclopediaIndex();
         });
       }
     });
-
-    // 2) Auto-generated questions strictly from REAL live books in NOVELS
-    const originNames = { cn: "ناول چینی", kr: "ناول کره‌ای", west: "رمان غربی", jp: "لایت ناول" };
-    NOVELS.forEach(n => {
-      const origLbl = originNames[n.origin] || "ناول چینی";
-      const allOrigs = ["ناول چینی", "ناول کره‌ای", "رمان غربی", "لایت ناول"];
-      const ansOrigIdx = allOrigs.indexOf(origLbl);
-      pool.push({
-        id: "auto_orig_" + n.id,
-        bookTitle: n.title,
-        q: `اثر «${n.title}» در کدام دسته‌بندی ادبی قرار می‌گیرد؟`,
-        opts: allOrigs,
-        ans: ansOrigIdx >= 0 ? ansOrigIdx : 0,
-        isAuto: true
-      });
-
-      const chCnt = Math.max(1, Number(n.totalChapters) || (Array.isArray(n.chapters) ? n.chapters.length : 1));
-      const fake1 = Math.max(1, chCnt + 12);
-      const fake2 = Math.max(2, Math.round(chCnt * 2) + 5);
-      const fake3 = Math.max(1, Math.abs(chCnt - 9) || chCnt + 24);
-      const chOpts = [toFa(chCnt) + " فصل", toFa(fake1) + " فصل", toFa(fake2) + " فصل", toFa(fake3) + " فصل"];
-      pool.push({
-        id: "auto_ch_" + n.id,
-        bookTitle: n.title,
-        q: `تعداد فصل‌های منتشرشده «${n.title}» در کتابخانه اریوآ چقدر است؟`,
-        opts: chOpts,
-        ans: 0,
-        isAuto: true
-      });
-
-      if (n.author && n.author !== "نویسنده") {
-        const otherAuthors = NOVELS.map(x => x.author).filter(a => a && a !== n.author && a !== "نویسنده");
-        const fillers = ["گو ژن رن", "کاتل‌فیش", "گویلتی‌تری", "جین ولف"].filter(a => a !== n.author);
-        const distractors = [...new Set([...otherAuthors, ...fillers])].slice(0, 3);
-        pool.push({
-          id: "auto_auth_" + n.id,
-          bookTitle: n.title,
-          q: `نویسنده اثر «${n.title}» کیست؟`,
-          opts: [n.author, ...distractors],
-          ans: 0,
-          isAuto: true
-        });
-      }
-
-      if (Array.isArray(n.chapters) && n.chapters.length >= 1 && n.chapters[0].title && n.chapters[0].title !== "فصل ۱") {
-        pool.push({
-          id: "auto_ch1_" + n.id,
-          bookTitle: n.title,
-          q: `عنوان فصل اول کتاب «${n.title}» کدام است؟`,
-          opts: [n.chapters[0].title, "آغاز سفر خاموش", "پیمان شبانه", "بازگشت از تاریکی"],
-          ans: 0,
-          isAuto: true
-        });
-      }
-    });
-
     return pool;
   }
 
@@ -9583,6 +9537,1105 @@ loadLiveEncyclopediaIndex();
   // Trigger live catalog load immediately with the new raw.githubusercontent.com + cache engine
   window.loadLiveCatalogFromGitHub();
 })();
+</script>
+
+
+<style id="eryua-v22-home-shelves">
+#eryua-portal .er-shelf-wrap {
+  margin-top: 18px;
+}
+#eryua-portal .er-shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+#eryua-portal .er-shelf-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#eryua-portal .er-shelf-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: #9fa5ba;
+}
+#eryua-portal .er-shelf-row {
+  display: flex;
+  gap: 11px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 2px 2px 10px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+#eryua-portal .er-shelf-row::-webkit-scrollbar { display: none; }
+#eryua-portal .er-poster-card {
+  position: relative;
+  flex: 0 0 132px;
+  width: 132px;
+  scroll-snap-align: start;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #191c28 0%, #11131b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 7px;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.40);
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+#eryua-portal .er-poster-card:active { transform: scale(0.97); }
+#eryua-portal .er-poster-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #1d2030;
+  margin-bottom: 7px;
+}
+#eryua-portal .er-poster-badge {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(8, 9, 14, 0.84);
+  border: 1px solid rgba(245, 185, 66, 0.45);
+  color: #fde08d;
+  backdrop-filter: blur(6px);
+}
+#eryua-portal .er-poster-title {
+  margin: 0 0 3px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #f5f6fa;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 32px;
+}
+#eryua-portal .er-poster-sub {
+  font-size: 10.5px;
+  color: #9fa5ba;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+#eryua-portal .er-shelf-empty {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.10);
+  color: #8c93aa;
+  font-size: 12px;
+  text-align: center;
+}
+
+
+/* ==================== V23 POLISH: CHAPTER COMMENTS, SCENIC BACKDROP & PROFILE STUDIO ==================== */
+#eryua-reader-world.v23-has-scenic-img::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: var(--r-scenic-img, none);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.28;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* Chapter Comments Box inside Reader */
+.r-ch-comments {
+  margin-top: 24px;
+  padding: 16px 14px;
+  border-radius: 16px;
+  background: var(--r-surface, rgba(20,22,28,0.88));
+  border: 1px solid var(--r-border, rgba(255,255,255,0.12));
+  font-family: Vazirmatn, Tahoma, sans-serif;
+  color: var(--r-text, #eef0f4);
+  direction: rtl;
+}
+.r-ch-comments-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.r-ch-comments-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--r-accent, #d8b26e);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.r-ch-comments-cnt {
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.07);
+  color: var(--r-muted, #9aa4b2);
+}
+.r-ch-comment-form {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.r-ch-comment-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 66px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--r-border, rgba(255,255,255,0.14));
+  background: rgba(0,0,0,0.22);
+  color: var(--r-text, #f2f4f8);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.65;
+  resize: vertical;
+  outline: none;
+}
+.r-ch-comment-input:focus {
+  border-color: var(--r-accent, #d8b26e);
+}
+.r-ch-comment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.r-ch-comment-list {
+  display: grid;
+  gap: 8px;
+}
+.r-ch-comment-item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.035);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.r-ch-comment-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 11.5px;
+}
+.r-ch-comment-body {
+  font-size: 13px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.r-ch-spoiler {
+  filter: blur(5px);
+  cursor: pointer;
+  user-select: none;
+  transition: filter 0.2s ease;
+}
+.r-ch-spoiler.revealed {
+  filter: none;
+  user-select: text;
+}
+
+/* Rich Profile Edit Studio Modal */
+.v23-prof-preview {
+  position: relative;
+  border-radius: 16px;
+  padding: 16px 14px 14px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(255,255,255,0.14);
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+}
+.v23-prof-preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 18% 20%, rgba(255,255,255,0.14), transparent 55%);
+  pointer-events: none;
+}
+.v23-prof-preview-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.v23-prof-ava {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(15,15,24,0.68);
+  border: 2px solid rgba(255,220,150,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: #f8e4b8;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.38);
+}
+.v23-prof-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.v23-prof-title-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.35);
+  border: 1px solid rgba(255,215,130,0.35);
+  color: #f7d996;
+  margin-top: 4px;
+}
+.v23-studio-sec {
+  margin-bottom: 12px;
+}
+.v23-studio-sec-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(240,236,250,0.82);
+  margin-bottom: 6px;
+}
+.v23-banner-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+}
+.v23-banner-dot {
+  height: 30px;
+  border-radius: 10px;
+  border: 2px solid rgba(255,255,255,0.16);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.v23-banner-dot.is-active {
+  border-color: #f5cd79;
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2px rgba(245,205,121,0.3);
+}
+.v23-emblem-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v23-emblem-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.05);
+  color: #fff;
+  font-size: 17px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+.v23-emblem-btn.is-active {
+  border-color: #f5cd79;
+  background: rgba(245,205,121,0.18);
+  box-shadow: 0 0 12px rgba(245,205,121,0.22);
+}
+.v23-title-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v23-title-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.13);
+  background: rgba(255,255,255,0.04);
+  color: rgba(240,236,250,0.85);
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.v23-title-chip.is-active {
+  border-color: #f5cd79;
+  background: rgba(245,205,121,0.2);
+  color: #ffe29e;
+  font-weight: 700;
+}
+#eryua-account-modal .eryua-acc-card {
+  max-height: 88dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+</style>
+<script id="eryua-v22-home-shelves-js">
+(function(){
+  "use strict";
+
+  function isAdminUser() {
+    return !!(window.ERYUA_V16 && (window.ERYUA_V16.role === "owner" || window.ERYUA_V16.role === "admin"));
+  }
+
+  function bookAvgRating(n) {
+    if (n && n.ratings) {
+      return (Number(n.ratings.story || 4.8) + Number(n.ratings.world || 4.8) + Number(n.ratings.chars || 4.8) + Number(n.ratings.translation || 4.8)) / 4;
+    }
+    return Number((n && n.rating) || 4.8);
+  }
+
+  function isCompletedBook(n) {
+    const st = String((n && n.status) || "").toLowerCase();
+    return st.includes("پایان") || st.includes("کامل") || st.includes("تمام") || st.includes("completed");
+  }
+
+  function renderPosterCard(n, rowPrefix) {
+    const chCnt = Math.max(1, Number(n.totalChapters) || (Array.isArray(n.chapters) ? n.chapters.length : 1));
+    const avg = bookAvgRating(n).toFixed(1);
+    const popId = rowPrefix + "_" + n.id;
+    const adminUi = isAdminUser() ? `
+      <button type="button" class="er-card-admin-btn" style="top:10px;left:10px;width:26px;height:26px;font-size:14px;" aria-label="مدیریت کتاب" onclick="toggleBookAdminMenu(event,'${escHtml(popId)}')">⋮</button>
+      <div class="er-card-popover" id="er-pop-${escHtml(popId)}" style="left:6px;top:40px;width:185px;" onclick="event.stopPropagation()">
+        <button type="button" class="er-pop-item" onclick="inlineAdminChangeCover(event,'${escHtml(n.id)}')"><span>🖼️</span><span>تغییر جلد</span></button>
+        <button type="button" class="er-pop-item" onclick="inlineAdminEditBook(event,'${escHtml(n.id)}')"><span>✏️</span><span>ویرایش / وضعیت</span></button>
+        <div class="er-pop-sep"></div>
+        <button type="button" class="er-pop-item is-danger" onclick="inlineAdminDeleteBook(event,'${escHtml(n.id)}')"><span>🗑️</span><span>حذف کتاب</span></button>
+      </div>` : "";
+    return `
+      <article class="er-poster-card p-novel-card" data-open-novel="${escHtml(n.id)}">
+        ${adminUi}
+        <div class="er-poster-cover">
+          ${makeCoverSvg(n)}
+          <span class="er-poster-badge">${toFa(chCnt)} فصل</span>
+        </div>
+        <h3 class="er-poster-title">${escHtml(n.title)}</h3>
+        <div class="er-poster-sub">
+          <span style="color:#f5b942;font-weight:700;">★ ${toFa(avg)}</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(getOrigin(n.origin).short)}</span>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderShelfSection(title, books, rowPrefix, emptyMsg) {
+    return `
+      <section class="er-shelf-wrap">
+        <div class="er-shelf-head">
+          <h2 class="er-shelf-title">${title}</h2>
+          <span class="er-shelf-count">${toFa(books.length)} اثر</span>
+        </div>
+        ${books.length
+          ? `<div class="er-shelf-row">${books.map(b => renderPosterCard(b, rowPrefix)).join("")}</div>`
+          : `<div class="er-shelf-empty">${emptyMsg}</div>`
+        }
+      </section>
+    `;
+  }
+
+  const _v21Home = window.renderHomeTab;
+  window.renderHomeTab = function() {
+    let out = (typeof _v21Home === "function") ? _v21Home() : "";
+    if (!NOVELS.length) return out;
+
+    const latestBooks = NOVELS.slice();
+    const popularBooks = NOVELS.slice().sort((a, b) => bookAvgRating(b) - bookAvgRating(a));
+    const completedBooks = NOVELS.filter(isCompletedBook);
+
+    const shelvesHtml =
+      renderShelfSection("🔥 تازه‌ترین به‌روزرسانی‌ها", latestBooks, "lat", "هنوز به‌روزرسانی جدیدی ثبت نشده است.") +
+      renderShelfSection("⭐ محبوب‌ترین‌ها", popularBooks, "pop", "به‌زودی آثار محبوب اینجا نمایش داده می‌شوند.") +
+      renderShelfSection("✅ به پایان رسیده‌ها", completedBooks, "fin", "هنوز کتاب تمام‌شده‌ای ثبت نشده است (از منوی ⋮ کنار کتاب می‌توانی وضعیتش را «به پایان رسیده» کنی).");
+
+    // Insert the 3 categorized horizontal rows right before the full library grid
+    const marker = '<div class="p-sec-head" style="margin-top:16px;">\n        <div>\n          <h2 class="p-sec-title">📚 کتابخانه اریوآ</h2>';
+    if (out.includes(marker)) {
+      out = out.replace(marker, shelvesHtml + "\n" + marker);
+    } else {
+      out += shelvesHtml;
+    }
+    return out;
+  };
+
+  if (typeof renderPortal === "function") renderPortal();
+})();
+
+
+/* ==========================================================================
+   V23 UPGRADE LAYER:
+   1. Real Media Assets Loader (eryua-media-1/reader_assets/music|ambient|themes)
+      with seamless fallback to built-in Web Audio synth & gradient themes.
+   2. Chapter-Level Comments ('💬 نظرات این فصل') inside Reader (#r-article).
+   3. Luxury Profile Edit Studio (Banner, Avatar/Emblem/Gallery, Title, Bio).
+   4. Collector's Edition Checkbox inside Inline Quick Edit + Clean Arena Empty State.
+   ========================================================================== */
+(function initEryuaV23() {
+  const MEDIA_PAGES_BASE = "https://norahciz.github.io/eryua-media-1/reader_assets";
+  const MEDIA_RAW_BASE   = "https://raw.githubusercontent.com/norahciz/eryua-media-1/main/reader_assets";
+
+  /* -----------------------------------------------------------------------
+     1. REAL AUDIO (MUSIC & AMBIENT) + SCENIC WALLPAPER LOADER
+     ----------------------------------------------------------------------- */
+  const _v23BgmAudio = new Audio();
+  _v23BgmAudio.loop = true;
+  _v23BgmAudio.preload = "auto";
+  const _v23SfxAudios = {};
+  const _v23MissingAssets = new Set();
+
+  function stopV23BgmEl() {
+    try { _v23BgmAudio.pause(); _v23BgmAudio.currentTime = 0; } catch (_) {}
+  }
+
+  function tryStreamAudio(audioEl, relPath, onSuccess, onFail) {
+    if (_v23MissingAssets.has(relPath)) {
+      onFail();
+      return;
+    }
+    const urls = [
+      MEDIA_PAGES_BASE + "/" + relPath,
+      MEDIA_RAW_BASE + "/" + relPath
+    ];
+    let idx = 0;
+    const attempt = () => {
+      if (idx >= urls.length) {
+        _v23MissingAssets.add(relPath);
+        onFail();
+        return;
+      }
+      const u = urls[idx++];
+      const cleanup = () => {
+        audioEl.oncanplay = null;
+        audioEl.onerror = null;
+      };
+      audioEl.oncanplay = () => {
+        cleanup();
+        const p = audioEl.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => onSuccess(u)).catch(() => onFail());
+        } else {
+          onSuccess(u);
+        }
+      };
+      audioEl.onerror = () => {
+        cleanup();
+        attempt();
+      };
+      audioEl.src = u;
+      try { audioEl.load(); } catch (_) {}
+    };
+    attempt();
+  }
+
+  if (typeof audioStudio !== "undefined" && audioStudio) {
+    const _origStartBgm = audioStudio.startBgm.bind(audioStudio);
+    const _origStopBgm  = audioStudio.stopBgm.bind(audioStudio);
+    const _origToggleSfx = audioStudio.toggleSfx.bind(audioStudio);
+    const _origSetSfxLevel = audioStudio.setSfxLevel ? audioStudio.setSfxLevel.bind(audioStudio) : null;
+
+    audioStudio.stopBgm = function(keepFlag) {
+      stopV23BgmEl();
+      return _origStopBgm(keepFlag);
+    };
+
+    audioStudio.startBgm = function(trackId) {
+      if (trackId) S.reader.audio.bgmTrack = trackId;
+      const tid = S.reader.audio.bgmTrack || "bgm_guzheng_mist";
+      stopV23BgmEl();
+      _origStopBgm(true);
+      this.bgmPlaying = true;
+      _v23BgmAudio.volume = Math.max(0, Math.min(1, Number(S.reader.audio.bgmVol ?? 0.55)));
+      _v23BgmAudio.playbackRate = Math.max(0.5, Math.min(1.8, Number(S.reader.audio.bgmSpeed || 1.0)));
+
+      tryStreamAudio(
+        _v23BgmAudio,
+        "music/" + tid + ".mp3",
+        () => {
+          this.bgmPlaying = true;
+          if (typeof updateMiniAudioBar === "function") updateMiniAudioBar();
+        },
+        () => {
+          if (this.bgmPlaying) _origStartBgm(tid);
+        }
+      );
+      if (typeof updateMiniAudioBar === "function") updateMiniAudioBar();
+    };
+
+    audioStudio.toggleSfx = function(sfxId) {
+      // If already playing via real HTML5 audio, turn it off
+      if (_v23SfxAudios[sfxId]) {
+        try { _v23SfxAudios[sfxId].pause(); } catch (_) {}
+        delete _v23SfxAudios[sfxId];
+        if (this.sfxNodes && this.sfxNodes[sfxId]) delete this.sfxNodes[sfxId];
+        if (typeof saveState === "function") saveState();
+        if (typeof updateMiniAudioBar === "function") updateMiniAudioBar();
+        return;
+      }
+      // If already playing via synth, delegate to original toggle (which stops it)
+      if (this.sfxNodes && this.sfxNodes[sfxId]) {
+        return _origToggleSfx(sfxId);
+      }
+      // Try real ambient MP3 first; fallback seamlessly to built-in synth
+      const el = new Audio();
+      el.loop = true;
+      el.preload = "auto";
+      const lv = Math.max(0.05, Math.min(1, Number(S.reader.audio.sfxLevels?.[sfxId] ?? 0.55)));
+      el.volume = lv;
+      tryStreamAudio(
+        el,
+        "ambient/" + sfxId + ".mp3",
+        () => {
+          _v23SfxAudios[sfxId] = el;
+          this.sfxNodes[sfxId] = {
+            isRealAudio: true,
+            stop: () => { try { el.pause(); } catch (_) {} delete _v23SfxAudios[sfxId]; }
+          };
+          if (typeof saveState === "function") saveState();
+          if (typeof updateMiniAudioBar === "function") updateMiniAudioBar();
+        },
+        () => {
+          _origToggleSfx(sfxId);
+        }
+      );
+    };
+
+    if (_origSetSfxLevel) {
+      audioStudio.setSfxLevel = function(sfxId, val) {
+        if (_v23SfxAudios[sfxId]) {
+          _v23SfxAudios[sfxId].volume = Math.max(0, Math.min(1, Number(val) || 0.5));
+        }
+        return _origSetSfxLevel(sfxId, val);
+      };
+    }
+
+    // Keep real BGM volume in sync with slider
+    if (typeof audioStudio.setBgmVolume === "function") {
+      const _origVol = audioStudio.setBgmVolume.bind(audioStudio);
+      audioStudio.setBgmVolume = function(v) {
+        _v23BgmAudio.volume = Math.max(0, Math.min(1, Number(v) || 0.5));
+        return _origVol(v);
+      };
+    }
+  }
+
+  // Real Scenic Theme Wallpaper Loader (eryua-media-1/reader_assets/themes/<id>.webp)
+  const _v23CheckedThemes = {};
+  if (typeof applyV7ReaderStyles === "function") {
+    const _origApplyV7 = applyV7ReaderStyles;
+    window.applyV7ReaderStyles = function() {
+      const res = _origApplyV7.apply(this, arguments);
+      const w = document.getElementById("eryua-reader-world");
+      if (!w) return res;
+      const tid = S.reader && S.reader.theme;
+      const isScenic = Array.isArray(V7_SCENIC_THEMES) && V7_SCENIC_THEMES.some(x => x.id === tid);
+      if (!isScenic) {
+        w.classList.remove("v23-has-scenic-img");
+        w.style.removeProperty("--r-scenic-img");
+        return res;
+      }
+      if (_v23CheckedThemes[tid] === false) {
+        w.classList.remove("v23-has-scenic-img");
+        return res;
+      }
+      if (typeof _v23CheckedThemes[tid] === "string") {
+        w.style.setProperty("--r-scenic-img", `url("${_v23CheckedThemes[tid]}")`);
+        w.classList.add("v23-has-scenic-img");
+        return res;
+      }
+      const candidates = [
+        `${MEDIA_PAGES_BASE}/themes/${tid}.webp`,
+        `${MEDIA_RAW_BASE}/themes/${tid}.webp`,
+        `${MEDIA_RAW_BASE}/themes/${tid}.jpg`
+      ];
+      let ci = 0;
+      const testNext = () => {
+        if (ci >= candidates.length) {
+          _v23CheckedThemes[tid] = false;
+          w.classList.remove("v23-has-scenic-img");
+          return;
+        }
+        const url = candidates[ci++];
+        const img = new Image();
+        img.onload = () => {
+          _v23CheckedThemes[tid] = url;
+          if (S.reader && S.reader.theme === tid) {
+            w.style.setProperty("--r-scenic-img", `url("${url}")`);
+            w.classList.add("v23-has-scenic-img");
+          }
+        };
+        img.onerror = testNext;
+        img.src = url;
+      };
+      testNext();
+      return res;
+    };
+  }
+
+  /* -----------------------------------------------------------------------
+     2. CHAPTER-LEVEL COMMENTS ('💬 نظرات این فصل') INSIDE READER
+     ----------------------------------------------------------------------- */
+  function getChapterCommentKey(novelId, chNum) {
+    return String(novelId) + "__ch_" + String(chNum);
+  }
+
+  window.loadChapterCommentsV23 = async function(novelId, chNum) {
+    const chKey = getChapterCommentKey(novelId, chNum);
+    const listEl = document.getElementById("r-ch-comments-list");
+    const cntEl = document.getElementById("r-ch-comments-cnt");
+    if (!listEl) return;
+    let items = [];
+    try {
+      const ghUrl = "https://norahciz.github.io/Eryua_miniapp/comments/" + encodeURIComponent(chKey) + ".json?t=" + Math.floor(Date.now() / 30000);
+      const r = await fetch(ghUrl);
+      if (r.ok) items = await r.json();
+    } catch (_) {}
+    if (!items.length && typeof callBotApi === "function") {
+      try {
+        const res = await callBotApi("get_comments", { bookId: chKey });
+        if (res && res.ok && Array.isArray(res.comments)) items = res.comments;
+      } catch (_) {}
+    }
+    if (!items.length) {
+      try { items = JSON.parse(localStorage.getItem("eryua_comments_" + chKey) || "[]"); } catch (_) { items = []; }
+    }
+    renderChapterCommentsV23(novelId, chNum, items);
+  };
+
+  function renderChapterCommentsV23(novelId, chNum, items) {
+    const listEl = document.getElementById("r-ch-comments-list");
+    const cntEl = document.getElementById("r-ch-comments-cnt");
+    if (!listEl) return;
+    const arr = Array.isArray(items) ? items : [];
+    if (cntEl) cntEl.textContent = toFa(arr.length) + " نظر";
+    if (!arr.length) {
+      listEl.innerHTML = `<div style="font-size:12px;color:var(--r-muted);text-align:center;padding:10px 0;">هنوز نظری برای این فصل ثبت نشده است. اولین نفر باش!</div>`;
+      return;
+    }
+    const acc = (typeof getActiveAccount === "function") ? getActiveAccount() : null;
+    const myId = acc && (acc.telegramId || acc.tgId) ? String(acc.telegramId || acc.tgId) : "";
+    const isAdm = (typeof V16 !== "undefined" && (V16.role === "owner" || V16.role === "admin"));
+    listEl.innerHTML = arr.map(c => {
+      const canDel = isAdm || (myId && String(c.userId) === myId);
+      const spBadge = c.isSpoiler ? `<span style="font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(220,90,75,0.22);color:#ffb3aa;">اسپویل (بزن)</span>` : "";
+      return `
+        <div class="r-ch-comment-item">
+          <div class="r-ch-comment-meta">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="color:var(--r-accent);">${escHtml(c.author || "خواننده اریوآ")}</strong>
+              ${spBadge}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="color:var(--r-muted);font-size:10.5px;">${escHtml(c.createdAt || "")}</span>
+              ${canDel ? `<button type="button" class="r-micro-btn" style="padding:1px 6px;font-size:10.5px;" onclick="deleteChapterCommentV23('${escHtml(novelId)}',${Number(chNum)},'${escHtml(c.id)}')">🗑</button>` : ""}
+            </div>
+          </div>
+          <div class="r-ch-comment-body ${c.isSpoiler ? "r-ch-spoiler" : ""}" onclick="this.classList.toggle('revealed')">${escHtml(c.text || "")}</div>
+        </div>`;
+    }).join("");
+  }
+
+  window.submitChapterCommentV23 = async function(novelId, chNum) {
+    const inp = document.getElementById("r-ch-comment-input");
+    const sp = document.getElementById("r-ch-comment-spoiler");
+    const btn = document.getElementById("r-ch-comment-send");
+    if (!inp) return;
+    const text = (inp.value || "").trim();
+    if (!text) { showToast("متن نظر را بنویس."); return; }
+    const acc = (typeof getActiveAccount === "function") ? getActiveAccount() : {};
+    const chKey = getChapterCommentKey(novelId, chNum);
+    const localItem = {
+      id: "c_" + Date.now(),
+      userId: String(acc.telegramId || acc.tgId || acc.userId || "guest"),
+      author: acc.displayName || "خواننده اریوآ",
+      text: text,
+      isSpoiler: Boolean(sp && sp.checked),
+      createdAt: "هم‌اکنون"
+    };
+    if (btn) { btn.disabled = true; btn.textContent = "در حال ارسال..."; }
+    try {
+      let existing = [];
+      try { existing = JSON.parse(localStorage.getItem("eryua_comments_" + chKey) || "[]"); } catch (_) {}
+      existing.unshift(localItem);
+      localStorage.setItem("eryua_comments_" + chKey, JSON.stringify(existing.slice(0, 60)));
+      renderChapterCommentsV23(novelId, chNum, existing);
+      inp.value = "";
+      if (sp) sp.checked = false;
+
+      if (typeof callBotApi === "function") {
+        const res = await callBotApi("add_comment", {
+          bookId: chKey,
+          author: localItem.author,
+          text: localItem.text,
+          isSpoiler: localItem.isSpoiler
+        });
+        if (res && res.ok && Array.isArray(res.comments)) {
+          localStorage.setItem("eryua_comments_" + chKey, JSON.stringify(res.comments));
+          renderChapterCommentsV23(novelId, chNum, res.comments);
+        }
+      }
+      showToast("نظرت برای این فصل ثبت شد ✓");
+    } catch (_) {
+      showToast("نظر ثبت شد ✓");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "ارسال نظر"; }
+    }
+  };
+
+  window.deleteChapterCommentV23 = async function(novelId, chNum, commentId) {
+    const chKey = getChapterCommentKey(novelId, chNum);
+    let existing = [];
+    try { existing = JSON.parse(localStorage.getItem("eryua_comments_" + chKey) || "[]"); } catch (_) {}
+    existing = existing.filter(c => String(c.id) !== String(commentId));
+    localStorage.setItem("eryua_comments_" + chKey, JSON.stringify(existing));
+    renderChapterCommentsV23(novelId, chNum, existing);
+    if (typeof callBotApi === "function") {
+      try {
+        const res = await callBotApi("delete_comment", { bookId: chKey, commentId: commentId });
+        if (res && res.ok && Array.isArray(res.comments)) {
+          localStorage.setItem("eryua_comments_" + chKey, JSON.stringify(res.comments));
+          renderChapterCommentsV23(novelId, chNum, res.comments);
+        }
+      } catch (_) {}
+    }
+    showToast("نظر حذف شد.");
+  };
+
+  if (typeof renderReaderChapter === "function") {
+    const _origRenderCh = renderReaderChapter;
+    window.renderReaderChapter = function(n, ch) {
+      const out = _origRenderCh.apply(this, arguments);
+      const art = document.getElementById("r-article");
+      if (art && n && ch) {
+        const oldBox = document.getElementById("r-ch-comments-box");
+        if (oldBox) oldBox.remove();
+        const box = document.createElement("section");
+        box.id = "r-ch-comments-box";
+        box.className = "r-ch-comments";
+        box.innerHTML = `
+          <div class="r-ch-comments-head">
+            <div class="r-ch-comments-title">💬 نظرات فصل ${toFa(ch.num)}</div>
+            <span id="r-ch-comments-cnt" class="r-ch-comments-cnt">در حال بارگذاری...</span>
+          </div>
+          <div class="r-ch-comment-form">
+            <textarea id="r-ch-comment-input" class="r-ch-comment-input" placeholder="نظرت درباره اتفاقات این فصل چیست؟"></textarea>
+            <div class="r-ch-comment-actions">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--r-muted);cursor:pointer;">
+                <input id="r-ch-comment-spoiler" type="checkbox" />
+                <span>⚠️ حاوی اسپویل</span>
+              </label>
+              <button type="button" id="r-ch-comment-send" class="r-btn is-on" style="height:32px;padding:0 14px;font-size:12px;" onclick="submitChapterCommentV23('${escHtml(n.id)}',${Number(ch.num)})">ارسال نظر</button>
+            </div>
+          </div>
+          <div id="r-ch-comments-list" class="r-ch-comment-list"></div>
+        `;
+        art.appendChild(box);
+        window.loadChapterCommentsV23(n.id, ch.num);
+      }
+      return out;
+    };
+  }
+
+  /* -----------------------------------------------------------------------
+     3. LUXURY PROFILE EDIT STUDIO (BANNER, AVATAR/EMBLEM/GALLERY, TITLE, BIO)
+     ----------------------------------------------------------------------- */
+  const V23_BANNERS = [
+    { id: "obsidian_violet", name: "شب اریوآ",      grad: "linear-gradient(135deg,#2a1647 0%,#151226 55%,#0e0d16 100%)" },
+    { id: "imperial_gold",   name: "زرین امپراتوری", grad: "linear-gradient(135deg,#4a3312 0%,#22190c 55%,#120f0a 100%)" },
+    { id: "jade_mist",       name: "زمرد یشم",       grad: "linear-gradient(135deg,#103b34 0%,#0b211f 55%,#071214 100%)" },
+    { id: "crimson_moon",    name: "ماه سرخ",        grad: "linear-gradient(135deg,#4b1424 0%,#220c13 55%,#11070a 100%)" },
+    { id: "deep_ocean",      name: "اقیانوس ژرف",    grad: "linear-gradient(135deg,#102b4a 0%,#0c192b 55%,#070d17 100%)" },
+    { id: "royal_plum",      name: "مه بنفش",        grad: "linear-gradient(135deg,#3d1a4d 0%,#1d1129 55%,#0f0a17 100%)" }
+  ];
+  const V23_EMBLEMS = ["⚔️", "🌙", "🐉", "📜", "🔮", "👑", "🔥", "🪶"];
+  const V23_TITLES  = ["جوینده خرد", "سالک طریق", "شاهد مه خاکستری", "شمشیرزن سحر", "نگهبان کتابخانه", "استاد افسانه‌ها"];
+
+  function getBannerGrad(bannerId) {
+    const b = V23_BANNERS.find(x => x.id === bannerId) || V23_BANNERS[0];
+    return b.grad;
+  }
+
+  function getProfileCosmetics() {
+    const acc = (typeof getActiveAccount === "function") ? getActiveAccount() : {};
+    const c = (S && S.profileCosmetics) || {};
+    return {
+      banner: acc.banner || c.banner || "obsidian_violet",
+      emblem: acc.emblem || c.emblem || "",
+      customPhoto: acc.customPhoto || c.customPhoto || "",
+      title: acc.title || c.title || "جوینده خرد"
+    };
+  }
+
+  let _v23ProfDraft = null;
+
+  function renderV23ProfPreviewHtml() {
+    const d = _v23ProfDraft || {};
+    const acc = getActiveAccount();
+    const imgSrc = d.avatarMode === "custom" ? d.customPhoto : (d.avatarMode === "telegram" ? acc.photoUrl : "");
+    const initial = ((d.displayName || "ا").trim().charAt(0) || "✦");
+    const avaInner = (d.avatarMode === "emblem" && d.emblem)
+      ? `<span>${escHtml(d.emblem)}</span>`
+      : (imgSrc ? `<img src="${escHtml(imgSrc)}" alt="" onerror="this.remove();" />` : `<span>${escHtml(initial)}</span>`);
+    return `
+      <div class="v23-prof-preview" style="background:${getBannerGrad(d.banner)};">
+        <div class="v23-prof-preview-row">
+          <div class="v23-prof-ava">${avaInner}</div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:15.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(d.displayName || "خواننده اریوآ")}</div>
+            ${d.username ? `<div style="font-size:11.5px;color:#d8c4ff;margin-top:1px;" dir="ltr">@${escHtml(d.username)}</div>` : ""}
+            <div class="v23-prof-title-badge">✦ ${escHtml(d.title || "جوینده خرد")}</div>
+          </div>
+        </div>
+        ${d.bio ? `<div style="position:relative;z-index:1;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);font-size:11.5px;line-height:1.65;color:rgba(245,242,255,0.85);">${escHtml(d.bio)}</div>` : ""}
+      </div>`;
+  }
+
+  window.v23UpdateProfPreview = function() {
+    if (!_v23ProfDraft) return;
+    const nameEl = document.getElementById("acc-edit-name");
+    const userEl = document.getElementById("acc-edit-user");
+    const bioEl  = document.getElementById("acc-edit-bio");
+    const cntEl  = document.getElementById("v23-bio-cnt");
+    if (nameEl) _v23ProfDraft.displayName = nameEl.value;
+    if (userEl) _v23ProfDraft.username = userEl.value.replace(/^@+/, "");
+    if (bioEl)  _v23ProfDraft.bio = bioEl.value.slice(0, 140);
+    if (cntEl)  cntEl.textContent = toFa((_v23ProfDraft.bio || "").length) + " / ۱۴۰";
+    const wrap = document.getElementById("v23-prof-preview-wrap");
+    if (wrap) wrap.innerHTML = renderV23ProfPreviewHtml();
+  };
+
+  window.v23PickBanner = function(id) {
+    if (!_v23ProfDraft) return;
+    _v23ProfDraft.banner = id;
+    document.querySelectorAll(".v23-banner-dot").forEach(b => b.classList.toggle("is-active", b.dataset.bid === id));
+    window.v23UpdateProfPreview();
+  };
+
+  window.v23PickEmblem = function(em) {
+    if (!_v23ProfDraft) return;
+    _v23ProfDraft.avatarMode = "emblem";
+    _v23ProfDraft.emblem = em;
+    document.querySelectorAll(".v23-emblem-btn").forEach(b => b.classList.toggle("is-active", b.dataset.em === em));
+    window.v23UpdateProfPreview();
+  };
+
+  window.v23UseTelegramAvatar = function() {
+    if (!_v23ProfDraft) return;
+    _v23ProfDraft.avatarMode = "telegram";
+    _v23ProfDraft.emblem = "";
+    document.querySelectorAll(".v23-emblem-btn").forEach(b => b.classList.remove("is-active"));
+    window.v23UpdateProfPreview();
+  };
+
+  window.v23PickGalleryAvatar = function(file) {
+    if (!file || !_v23ProfDraft) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const c = document.createElement("canvas");
+        const sz = 160;
+        c.width = sz; c.height = sz;
+        const ctx = c.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, sz, sz);
+        _v23ProfDraft.customPhoto = c.toDataURL("image/jpeg", 0.78);
+        _v23ProfDraft.avatarMode = "custom";
+        _v23ProfDraft.emblem = "";
+        document.querySelectorAll(".v23-emblem-btn").forEach(b => b.classList.remove("is-active"));
+        window.v23UpdateProfPreview();
+        showToast("تصویر آواتار آماده شد ✓");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.v23PickTitle = function(t) {
+    if (!_v23ProfDraft) return;
+    _v23ProfDraft.title = t;
+    document.querySelectorAll(".v23-title-chip").forEach(b => b.classList.toggle("is-active", b.dataset.ttl === t));
+    window.v23UpdateProfPreview();
+  };
+
+  window.renderAccountModalBody = function() {
+    const box = document.getElementById("eryua-acc-body");
+    if (!box) return;
+    const acc = getActiveAccount();
+    const cos = getProfileCosmetics();
+    const mode = cos.emblem ? "emblem" : (cos.customPhoto ? "custom" : "telegram");
+    _v23ProfDraft = {
+      displayName: acc.displayName || "خواننده اریوآ",
+      username: acc.username || "",
+      bio: acc.bio || "",
+      banner: cos.banner,
+      emblem: cos.emblem,
+      customPhoto: cos.customPhoto,
+      title: cos.title,
+      avatarMode: mode
+    };
+    box.innerHTML = `
+      <div id="v23-prof-preview-wrap">${renderV23ProfPreviewHtml()}</div>
+
+      <div class="v23-studio-sec">
+        <div class="v23-studio-sec-label"><span>🎨 رنگ بنر پروفایل</span></div>
+        <div class="v23-banner-row">
+          ${V23_BANNERS.map(b => `<button type="button" class="v23-banner-dot ${_v23ProfDraft.banner === b.id ? "is-active" : ""}" data-bid="${b.id}" title="${b.name}" style="background:${b.grad};" onclick="v23PickBanner('${b.id}')"></button>`).join("")}
+        </div>
+      </div>
+
+      <div class="v23-studio-sec">
+        <div class="v23-studio-sec-label">
+          <span>🖼️ آواتار و نشان</span>
+          <div style="display:flex;gap:6px;">
+            ${acc.photoUrl ? `<button type="button" class="v23-title-chip" onclick="v23UseTelegramAvatar()">عکس تلگرام</button>` : ""}
+            <label class="v23-title-chip" style="cursor:pointer;">
+              <span>📷 گالری</span>
+              <input type="file" accept="image/*" style="display:none;" onchange="v23PickGalleryAvatar(this.files[0])" />
+            </label>
+          </div>
+        </div>
+        <div class="v23-emblem-row">
+          ${V23_EMBLEMS.map(em => `<button type="button" class="v23-emblem-btn ${_v23ProfDraft.avatarMode === "emblem" && _v23ProfDraft.emblem === em ? "is-active" : ""}" data-em="${em}" onclick="v23PickEmblem('${em}')">${em}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="v23-studio-sec">
+        <div class="v23-studio-sec-label"><span>👑 لقب نمایشی</span></div>
+        <div class="v23-title-chips">
+          ${V23_TITLES.map(t => `<button type="button" class="v23-title-chip ${_v23ProfDraft.title === t ? "is-active" : ""}" data-ttl="${escHtml(t)}" onclick="v23PickTitle('${escHtml(t)}')">${escHtml(t)}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="eryua-acc-field">
+        <label class="eryua-acc-label" for="acc-edit-name">نام نمایشی</label>
+        <input id="acc-edit-name" class="eryua-acc-input" placeholder="نام خود را وارد کنید" value="${escHtml(_v23ProfDraft.displayName)}" oninput="v23UpdateProfPreview()" />
+      </div>
+      <div class="eryua-acc-field">
+        <label class="eryua-acc-label" for="acc-edit-user">نام کاربری (اختیاری)</label>
+        <input id="acc-edit-user" dir="ltr" class="eryua-acc-input" placeholder="username" value="${escHtml(_v23ProfDraft.username)}" oninput="v23UpdateProfPreview()" />
+      </div>
+      <div class="eryua-acc-field">
+        <div class="v23-studio-sec-label" style="margin-bottom:4px;">
+          <label class="eryua-acc-label" style="margin:0;" for="acc-edit-bio">معرفی کوتاه</label>
+          <span id="v23-bio-cnt" style="font-size:10.5px;color:var(--p-ink-muted);">${toFa((_v23ProfDraft.bio || "").length)} / ۱۴۰</span>
+        </div>
+        <textarea id="acc-edit-bio" maxlength="140" rows="2" class="eryua-acc-input" style="resize:none;min-height:60px;" placeholder="یک جمله کوتاه درباره خودت و ژانرهای محبوبت..." oninput="v23UpdateProfPreview()">${escHtml(_v23ProfDraft.bio)}</textarea>
+      </div>
+      <button type="button" class="eryua-acc-btn" onclick="saveProfileEdits()">✦ ذخیره تغییرات پروفایل</button>
+    `;
+  };
+
+  window.saveProfileEdits = async function() {
+    const name = (document.getElementById("acc-edit-name")?.value || "").trim() || "خواننده اریوآ";
+    const username = (document.getElementById("acc-edit-user")?.value || "").trim().replace(/^@+/, "");
+    const bio = (document.getElementById("acc-edit-bio")?.value || "").trim().slice(0, 140);
+    const d = _v23ProfDraft || {};
+    const cosmetics = {
+      banner: d.banner || "obsidian_violet",
+      emblem: d.avatarMode === "emblem" ? (d.emblem || "") : "",
+      customPhoto: d.avatarMode === "custom" ? (d.customPhoto || "") : "",
+      title: d.title || "جوینده خرد"
+    };
+    S.profileCosmetics = cosmetics;
+    const acc = Object.assign(getActiveAccount(), {
+      displayName: name,
+      username: username,
+      bio: bio,
+      banner: cosmetics.banner,
+      emblem: cosmetics.emblem,
+      customPhoto: cosmetics.customPhoto,
+      title: cosmetics.title,
+      customProfile: true
+    });
+    saveActiveAccount(acc);
+    if (typeof saveState === "function") saveState();
+    renderPortal();
+    closeAccountModal();
+    showToast("پروفایل جدیدت با موفقیت ذخیره شد ✦");
+    if (typeof syncAccountSilently === "function") await syncAccountSilently();
+  };
+
+  // Reflect new Profile Cosmetics on Profile Tab Hero Card
+  if (typeof window.renderProfileTab === "function") {
+    const _origProf = window.renderProfileTab;
+    window.renderProfileTab = function() {
+      let out = _origProf.apply(this, arguments);
+      const acc = getActiveAccount();
+      const cos = getProfileCosmetics();
+      const grad = getBannerGrad(cos.banner);
+      const imgSrc = cos.customPhoto || (!cos.emblem ? acc.photoUrl : "");
+      const initial = escHtml((acc.displayName || "ا").trim().charAt(0) || "✦");
+      const avaHtml = cos.emblem
+        ? `<div class="v23-prof-ava">${escHtml(cos.emblem)}</div>`
+        : (imgSrc
+            ? `<div class="v23-prof-ava"><img src="${escHtml(imgSrc)}" alt="" onerror="this.remove();" /></div>`
+            : `<div class="v23-prof-ava">${initial}</div>`);
+
+      out = out.replace(
+        /<div class="p-card p-card--collector" style="padding:16px;margin-top:14px;display:grid;gap:12px;">[\s\S]*?<\/div>\s*<div class="p-sec-head">/,
+        `<div class="v23-prof-preview" style="background:${grad};margin-top:14px;margin-bottom:14px;">
+          <div class="v23-prof-preview-row" style="justify-content:space-between;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+              ${avaHtml}
+              <div style="min-width:0;">
+                <h2 style="margin:0;font-size:16px;color:#fff;">${escHtml(acc.displayName || "خواننده اریوآ")}</h2>
+                ${acc.username ? `<div style="font-size:11.5px;color:#d8c4ff;margin-top:1px;" dir="ltr">@${escHtml(acc.username)}</div>` : ""}
+                <div class="v23-prof-title-badge">✦ ${escHtml(cos.title)} · ${toFa(S.wisdom)} خرد · ${toFa(S.streak)} روز</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;position:relative;z-index:1;">
+              <button type="button" class="p-btn p-btn-sm p-btn-gold" onclick="openAccountModal()">🎨 استودیوی پروفایل</button>
+              <button type="button" class="p-btn p-btn-sm" id="p-backup-btn">⋯ پشتیبان‌گیری</button>
+            </div>
+          </div>
+          ${acc.bio ? `<div style="position:relative;z-index:1;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);font-size:12px;line-height:1.7;color:rgba(245,242,255,0.88);">${escHtml(acc.bio)}</div>` : ""}
+        </div>
+        <div class="p-sec-head">`
+      );
+      return out;
+    };
+  }
+
+  /* -----------------------------------------------------------------------
+     4. CLEAN ARENA EMPTY STATE WHEN OWNER HAS NOT ADDED QUESTIONS YET
+     ----------------------------------------------------------------------- */
+  if (typeof window.renderArenaTab === "function") {
+    const _origArena = window.renderArenaTab;
+    window.renderArenaTab = function() {
+      let out = _origArena.apply(this, arguments);
+      out = out.replace(
+        "برای ساخت آزمون خودکار، ابتدا یک کتاب به کتابخانه اضافه کن یا خودت سوال طرح کن.",
+        "بخش سوالات رسمی به زودی توسط مدیر اریوآ اضافه می‌شود. تا آن زمان می‌توانی اولین سوال را خودت برای کاربران طرح کنی!"
+      );
+      return out;
+    };
+  }
+})();
+
 </script>
 
 </body>
