@@ -30,8 +30,8 @@
   "books": [
     {
       "id": "sword-god-in-a-world-of-magic-volume-4-e",
-      "title": "Sword God in a World of Magic Volume 4 [EN]",
-      "author": "EryuaNovel",
+      "title": "خدای شمشیر در دنیای جادو",
+      "author": "نویسنده",
       "coverUrl": "https://norahciz.github.io/eryua-media-1/books/sword-god-in-a-world-of-magic-volume-4-e/cover.jpg",
       "chaptersBaseUrl": "https://norahciz.github.io/eryua-books-1/books/sword-god-in-a-world-of-magic-volume-4-e/chapters",
       "mediaBaseUrl": "https://norahciz.github.io/eryua-media-1/books/sword-god-in-a-world-of-magic-volume-4-e/images",
@@ -164,6 +164,12 @@
           "title": "فصل ۱۰۸: مأموریت‌های جانوران",
           "file": "ch_0025.json"
         }
+      ],
+      "category": "فانتزی تاریک",
+      "origin": "cn",
+      "status": "در حال انتشار",
+      "tags": [
+        "فانتزی تاریک"
       ]
     },
     {
