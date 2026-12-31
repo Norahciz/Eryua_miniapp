@@ -12374,6 +12374,8 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   window.openNovelModal = window.openNovelDetail;
 
   // --- 5) ERYUA V27 GAMING ARENA, CROSS-NOVEL DUEL & UNIFIED RANKING ---
+  const escAttr = (s) => escHtml(String(s == null ? "" : s)).replace(/'/g, "&#39;");
+  window.escAttr = escAttr;
   const V27_DEFAULT_RANKED = {
     elo: 1000, peakElo: 1000, wins: 0, losses: 0, draws: 0,
     winStreak: 0, bestWinStreak: 0, powerBest: 0, wisdomBest: 0,
