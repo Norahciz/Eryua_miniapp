@@ -7466,19 +7466,21 @@ document.addEventListener("click", (ev) => {
     const tgUser = parseTelegramUserFromAnywhere();
     if (tgUser && tgUser.id) {
       const tgUid = "tg_" + String(tgUser.id);
-      const tgName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim() || (tgUser.username ? "@" + tgUser.username : "کاربر تلگرام");
-      const tgUsername = (tgUser.username || "").trim().replace(/^@+/, "");
+      const tgName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim() || "کاربر تلگرام";
       const tgPhoto = (tgUser.photo_url || "").trim();
-      const keepCustom = Boolean(acc.customProfile && acc.userId === tgUid && acc.displayName && acc.displayName !== "خواننده اریوآ");
+      const profileChanged = (acc.userId === tgUid) && (acc.displayName !== tgName || (tgPhoto && acc.photoUrl !== tgPhoto));
       saveActiveAccount(Object.assign(acc, {
         isLoggedIn: true,
         provider: "telegram",
         userId: tgUid,
         telegramId: Number(tgUser.id),
-        username: (keepCustom && acc.username) ? acc.username : (tgUsername || acc.username || ""),
-        displayName: keepCustom ? acc.displayName : tgName,
+        username: "",
+        displayName: tgName,
         photoUrl: tgPhoto || acc.photoUrl || ""
       }));
+      if (profileChanged) {
+        window.__V37_PROFILE_CHANGED = true;
+      }
     } else if (!acc.userId) {
       const randId = "u_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       saveActiveAccount(Object.assign(acc, {
@@ -7555,8 +7557,10 @@ async function loadLiveCatalogFromGitHub() {
           totalChapters: Number(b.totalChapters || chapterList.length),
           unit: b.unit || "فصل",
           estHours: Math.max(1, Math.round((Number(b.totalChapters || chapterList.length)) * 0.15)),
-          rating: Number(b.rating || 4.8),
-          ratings: b.ratings || { story: Number(b.rating || 4.8), world: Number(b.rating || 4.8), chars: Number(b.rating || 4.8), translation: Number(b.rating || 4.8) },
+          views: Math.max(0, Number(b.views || 0)),
+          ratingCount: Math.max(0, Number(b.ratingCount || 0)),
+          rating: (Number(b.ratingCount || 0) > 0 && Number(b.rating || 0) > 0) ? Number(b.rating) : 0,
+          ratings: (Number(b.ratingCount || 0) > 0 && b.ratings) ? b.ratings : null,
           tags: Array.isArray(b.tags) && b.tags.length ? b.tags : ["فانتزی"],
           genres: Array.isArray(b.genres) && b.genres.length ? b.genres : (Array.isArray(b.tags) && b.tags.length ? b.tags : ["فانتزی"]),
           synopsis: b.synopsis || "منتشرشده در کتابخانه اریوآ.",
@@ -8638,7 +8642,7 @@ loadLiveEncyclopediaIndex();
             totalChapters: Number(b.totalChapters || 0),
             unit: "فصل",
             estHours: Math.max(1, Math.round(Number(b.totalChapters || 1) * 0.15)),
-            rating: 4.9,
+            rating: 0, ratingCount: 0, views: 0,
             tags: b.tags || tags,
             synopsis: b.synopsis || synopsis,
             chapters: Array.isArray(b.chapters) && b.chapters.length ? b.chapters.map((c, i) => ({
@@ -8675,7 +8679,7 @@ loadLiveEncyclopediaIndex();
         totalChapters: 1,
         unit: "فصل",
         estHours: 1,
-        rating: 4.9,
+        rating: 0, ratingCount: 0, views: 0,
         tags: tags,
         synopsis: synopsis || "اضافه‌شده از پنل مدیریت.",
         chapters: [{ num: 1, vol: "جلد اول", title: "معرفی", paras: [{ html: synopsis || "فصل‌ها به‌زودی اضافه می‌شوند." }] }]
@@ -9652,7 +9656,7 @@ loadLiveEncyclopediaIndex();
       : [{ num: 1, vol: "جلد اول", title: "فصل ۱", file: "ch_0001.json", paras: [{ html: "در حال بارگذاری فصل..." }] }];
     const tags = Array.isArray(b.tags) && b.tags.length ? b.tags : ["فانتزی"];
     const genres = Array.isArray(b.genres) && b.genres.length ? b.genres : tags.slice();
-    const r = Number(b.rating || 4.8);
+    const r = (Number(b.ratingCount || 0) > 0 && Number(b.rating || 0) > 0) ? Number(b.rating) : 0;
     return {
       id: b.id,
       origin: b.origin || "cn",
@@ -9672,8 +9676,10 @@ loadLiveEncyclopediaIndex();
       totalChapters: Number(b.totalChapters || chList.length),
       unit: b.unit || "فصل",
       estHours: Math.max(1, Math.round(Number(b.totalChapters || chList.length) * 0.15)),
+      views: Math.max(0, Number(b.views || 0)),
+      ratingCount: Math.max(0, Number(b.ratingCount || 0)),
       rating: r,
-      ratings: b.ratings || { story: r, world: r, chars: r, translation: r },
+      ratings: (Number(b.ratingCount || 0) > 0 && b.ratings) ? b.ratings : null,
       tags: tags,
       genres: genres,
       synopsis: b.synopsis || "منتشرشده در کتابخانه اریوآ.",
@@ -10652,10 +10658,8 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   }
 
   function bookAvgRating(n) {
-    if (n && n.ratings) {
-      return (Number(n.ratings.story || 4.8) + Number(n.ratings.world || 4.8) + Number(n.ratings.chars || 4.8) + Number(n.ratings.translation || 4.8)) / 4;
-    }
-    return Number((n && n.rating) || 4.8);
+    if (typeof window.v36GetBookRating === "function") return window.v36GetBookRating(n).avg;
+    return Number((n && n.ratingCount > 0 && n.rating) || 0);
   }
 
   function isCompletedBook(n) {
@@ -12108,6 +12112,22 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 #eryua-reader-world .r-article .r-para-wrap p {
   font-family: var(--r-font) !important;
 }
+
+/* === V37: Leaderboard Telegram Avatar + Owner Moderation Styles === */
+.v37-av {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  overflow: hidden; display: grid; place-items: center;
+  background: linear-gradient(135deg, rgba(212,175,55,0.28), rgba(139,92,246,0.28));
+  border: 1.5px solid rgba(245,185,66,0.38);
+  font-size: 13px; font-weight: 900; color: #fef3c7;
+}
+.v37-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.v37-ban-screen {
+  position: fixed; inset: 0; z-index: 99999;
+  background: radial-gradient(circle at top, #1f1218, #0b0a0e);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; text-align: center; color: #f8fafc; direction: rtl;
+}
 </style>
 
 
@@ -12129,11 +12149,14 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     return flag;
   };
   const avgRate = (n) => {
-    if (n && n.ratings) {
-      return ((+n.ratings.story || 4.8) + (+n.ratings.world || 4.8) + (+n.ratings.chars || 4.8) + (+n.ratings.translation || 4.8)) / 4;
-    }
-    return Number((n && n.rating) || 4.8);
+    if (typeof window.v36GetBookRating === "function") return window.v36GetBookRating(n).avg;
+    return Number((n && n.ratingCount > 0 && n.rating) || 0);
   };
+  const fmtRate = (n, emptyLbl) => {
+    const r = avgRate(n);
+    return r > 0 ? toFa(r.toFixed(1)) : (emptyLbl || "جدید");
+  };
+  const getViews = (n) => (typeof window.v36GetBookViews === "function" ? window.v36GetBookViews(n) : Math.max(0, Number((n && n.views) || 0)));
   const chCount = (n) => Math.max(1, Number(n && n.totalChapters) || (Array.isArray(n && n.chapters) ? n.chapters.length : 1));
   const isDone  = (n) => /پایان|کامل|تمام|completed/i.test(String((n && n.status) || ""));
   const originWorkLabel = (oid) => oid === "west" ? "رمان غربی" : (oid === "cn" ? "چینی" : (oid === "kr" ? "کره‌ای" : (oid === "jp" ? "ژاپنی" : "اثر")));
@@ -12317,7 +12340,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   };
 
   window.v26QuickNav = function(action) {
-    if (action === "rank")  { CSTATE.sort = "rating"; saveCState(); S.tab = "catalog"; renderPortal(); }
+    if (action === "rank")  { CSTATE.sort = "views"; saveCState(); S.tab = "catalog"; renderPortal(); }
     if (action === "fresh") { document.getElementById("v26-row-latest")?.scrollIntoView({ behavior: "smooth" }); }
     if (action === "game")  { S.tab = "games"; saveState(); renderPortal(); }
     if (action === "gem")   { openCodexFor("", "home", ""); }
@@ -12326,8 +12349,9 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
   function renderPortraitCard(n, opts = {}) {
     const id = escHtml(n.id);
-    const rate = toFa(avgRate(n).toFixed(1));
+    const rate = fmtRate(n, "جدید");
     const ch = toFa(chCount(n));
+    const vCnt = getViews(n);
     const rankHtml = opts.rank ? `<span class="v26-rank-badge ${opts.rank <= 3 ? `r-${opts.rank}` : ""}">#${toFa(opts.rank)}</span>` : "";
     const doneHtml = opts.doneBadge ? `<span class="v26-mini-badge is-done">پایان‌یافته</span>` : "";
     const colDot = isCollectorBook(n) && !opts.rank && !opts.doneBadge ? `<span class="v26-rank-badge r-1" title="کلکسیونی">✦</span>` : "";
@@ -12337,7 +12361,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           ${makeCoverSvg(n)}
           ${rankHtml}${doneHtml}${colDot}
           <div class="v26-pcover-badges">
-            <span class="v26-mini-badge is-rate">★ ${rate}</span>
+            <span class="v26-mini-badge is-rate">${avgRate(n) > 0 ? "★ " + rate : rate}</span><span class="v26-mini-badge">👁 ${toFa(vCnt)}</span>
             <span class="v26-mini-badge">${ch} فصل</span>
           </div>
         </div>
@@ -12359,7 +12383,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
             <span>${escHtml(n.author || "نویسنده")} · ${toFa(chCount(n))} فصل</span>
             <div style="display:flex;align-items:center;gap:5px;">
               ${isCollectorBook(n) ? `<span class="v26-col-chip">✦ دانشنامه</span>` : ""}
-              <span style="color:var(--v26-gold-bright);font-weight:800;">★ ${toFa(avgRate(n).toFixed(1))}</span>
+              <span style="color:var(--v26-gold-bright);font-weight:800;">${avgRate(n) > 0 ? "★ " + fmtRate(n) : "جدید"}</span> <span style="color:var(--v26-ink-muted);font-size:11px;margin-right:6px;">👁 ${toFa(getViews(n))}</span>
             </div>
           </div>
         </div>
@@ -12380,7 +12404,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
     const prefMode = getV26Pref();
     const latest = NOVELS.slice(0, 6);
-    const popular = NOVELS.slice().sort((a, b) => avgRate(b) - avgRate(a)).slice(0, 8);
+    const popular = NOVELS.slice().sort((a, b) => (getViews(b) - getViews(a)) || (avgRate(b) - avgRate(a))).slice(0, 8);
     const completed = NOVELS.filter(isDone);
     const recs = NOVELS.slice().sort((a, b) => (scoreByPref(b, prefMode) - scoreByPref(a, prefMode)) || (avgRate(b) - avgRate(a))).slice(0, 6);
 
@@ -12392,7 +12416,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           <div class="v26-hero-cover" onclick="openNovelDetail('${escHtml(hero.id)}')">${makeCoverSvg(hero)}</div>
           <div class="v26-hero-body">
             <div class="v26-hero-meta">
-              <span class="v26-rating-pill">★ ${toFa(avgRate(hero).toFixed(1))}</span>
+              <span class="v26-rating-pill">${avgRate(hero) > 0 ? "★ " + fmtRate(hero) : "جدید"} · 👁 ${toFa(getViews(hero))}</span>
               <span class="v26-hero-kicker">${isReading ? `فصل ${toFa(heroCh)} از ${toFa(chCount(hero))}` : "پیشنهاد ویژه"}</span>
             </div>
             <h1 class="v26-hero-title">${escHtml(hero.title)}</h1>
@@ -12432,7 +12456,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
         <section>
           <div class="v26-sec-head">
-            <h2 class="v26-sec-title">🔥 محبوب‌ترین‌ها</h2>
+            <h2 class="v26-sec-title">🔥 پربازدیدترین‌ها</h2>
             <button type="button" class="v26-sec-more" onclick="v26QuickNav('rank')">رتبه‌بندی ←</button>
           </div>
           <div class="v26-hscroll">${popular.map((n, i) => renderPortraitCard(n, { rank: i + 1 })).join("")}</div>
@@ -12494,10 +12518,11 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       return true;
     });
     return list.slice().sort((a, b) => {
-      if (st.sort === "rating")   return avgRate(b) - avgRate(a);
+      if (st.sort === "views")    return (getViews(b) - getViews(a)) || (avgRate(b) - avgRate(a));
+      if (st.sort === "rating")   return (avgRate(b) - avgRate(a)) || (getViews(b) - getViews(a));
       if (st.sort === "chapters") return chCount(b) - chCount(a);
       if (st.sort === "newest")   return NOVELS.indexOf(a) - NOVELS.indexOf(b);
-      return avgRate(b) - avgRate(a);
+      return ((getViews(b) * 2 + avgRate(b) * 10) - (getViews(a) * 2 + avgRate(a) * 10));
     });
   }
 
@@ -12583,7 +12608,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         <div>
           <div class="v26-flabel">مرتب‌سازی</div>
           <div class="v26-fopts">
-            ${[["popular","محبوب‌ترین"],["newest","جدیدترین"],["chapters","بیشترین فصل"],["rating","بالاترین امتیاز"]].map(([v,l]) =>
+            ${[["views","پربازدیدترین"],["rating","بالاترین امتیاز"],["popular","محبوب‌ترین"],["newest","جدیدترین"],["chapters","بیشترین فصل"]].map(([v,l]) =>
               `<button type="button" class="v26-fopt ${CDRAFT.sort===v?"is-active":""}" onclick="window._v26DraftSet('sort','${v}')">${l}</button>`
             ).join("")}
           </div>
@@ -12744,11 +12769,13 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
         ${adminBar}
 
-        <div class="v26-stats3">
-          <div><div style="font-size:15px;font-weight:800;color:var(--v26-gold-bright);">★ ${toFa(avgRate(n).toFixed(1))}</div><div style="font-size:10px;color:var(--v26-ink-muted);">امتیاز</div></div>
-          <div><div style="font-size:15px;font-weight:800;">${toFa(tot)}</div><div style="font-size:10px;color:var(--v26-ink-muted);">تعداد فصل</div></div>
-          <div><div style="font-size:15px;font-weight:800;color:#6ee7b7;">${toFa(pct)}٪</div><div style="font-size:10px;color:var(--v26-ink-muted);">پیشرفت مطالعه</div></div>
+        <div class="v26-stats3" style="grid-template-columns:repeat(4,1fr);">
+          <div><div style="font-size:14px;font-weight:800;color:var(--v26-gold-bright);">${avgRate(n) > 0 ? "★ " + fmtRate(n) : "★ —"}</div><div style="font-size:10px;color:var(--v26-ink-muted);">${(window.v36GetBookRating && window.v36GetBookRating(n).count > 0) ? toFa(window.v36GetBookRating(n).count) + " رای" : "بدون رای"}</div></div>
+          <div><div style="font-size:14px;font-weight:800;color:#93c5fd;">👁 ${toFa(getViews(n))}</div><div style="font-size:10px;color:var(--v26-ink-muted);">بازدید</div></div>
+          <div><div style="font-size:14px;font-weight:800;">${toFa(tot)}</div><div style="font-size:10px;color:var(--v26-ink-muted);">تعداد فصل</div></div>
+          <div><div style="font-size:14px;font-weight:800;color:#6ee7b7;">${toFa(pct)}٪</div><div style="font-size:10px;color:var(--v26-ink-muted);">پیشرفت</div></div>
         </div>
+        ${typeof window.v36RenderStarRatingBar === "function" ? window.v36RenderStarRatingBar(n.id) : ""}
 
         <div style="padding:0 14px;margin-bottom:12px;">
           <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">${tagsHtml}</div>
@@ -12915,8 +12942,10 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     return Math.max(0, Math.round(pathsSum + duelScore + readScore));
   }
   function v27GetAccName(acc) {
-    if (!acc) return "خواننده اریوآ";
-    return String(acc.displayName || acc.name || (acc.username ? "@" + acc.username : "") || "خواننده اریوآ").trim();
+    if (!acc) return "کاربر اریوآ";
+    const raw = String(acc.displayName || acc.name || "").trim();
+    if (!raw || raw.startsWith("@")) return "کاربر اریوآ";
+    return raw;
   }
 
   let _v27TablesOk = { scores: true, rooms: true, pathsCol: true };
@@ -12953,6 +12982,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   window.v33FlushScoreSyncNow = () => v27SyncScoreRowNow();
 
   async function v27SyncScoreRowNow() {
+    if (typeof window.v36IsCurrentUserExcludedAdmin === "function" && window.v36IsCurrentUserExcludedAdmin()) return;
     if (!_v27TablesOk.scores || typeof appwriteFetch !== "function" || typeof getActiveAccount !== "function") return;
     try {
       const acc = getActiveAccount();
@@ -12976,7 +13006,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         updated_at: new Date().toISOString()
       };
       const sendPayload = _v27TablesOk.pathsCol
-        ? Object.assign({}, basePayload, { paths_json: JSON.stringify(v29CompactPaths(r.paths)).slice(0, 1020) })
+        ? Object.assign({}, basePayload, { paths_json: JSON.stringify(Object.assign(v29CompactPaths(r.paths), (acc && acc.photoUrl) ? { _av: String(acc.photoUrl).slice(0, 320) } : {})).slice(0, 1020) })
         : basePayload;
       const rowId = makeAppwriteRowId("u_" + uid);
 
@@ -13101,6 +13131,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     return {
       user_id: uid,
       display_name: v27GetAccName(acc),
+      avatar_url: String((acc && acc.photoUrl) || ""),
       elo: r.elo,
       wins: r.wins,
       losses: r.losses,
@@ -13226,9 +13257,18 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     // V33 ZERO-READ STATIC LEADERBOARD: Try GitHub Pages leaderboard.json FIRST (0 Appwrite Reads!)
     const mapScoreRow = d => {
       const pObj = v29ParsePathsJson(d.paths_json || d.paths, d.wisdom_best, d.power_best);
+      let _av = String(d.avatar_url || d.photo_url || "");
+      try {
+        const rawP = typeof d.paths_json === "string" ? JSON.parse(d.paths_json) : d.paths_json;
+        if (!_av && rawP && rawP._av) _av = String(rawP._av);
+      } catch(_) {}
+      const _dnRaw = String(d.display_name || "کاربر اریوآ").trim();
+      const _dnClean = (_dnRaw === "__BANNED__" || _dnRaw.startsWith("@")) ? (_dnRaw === "__BANNED__" ? "__BANNED__" : "کاربر اریوآ") : _dnRaw;
       return {
         user_id: String(d.user_id || d.$id || ""),
-        display_name: String(d.display_name || "خواننده اریوآ"),
+        display_name: _dnClean,
+        avatar_url: _av,
+        banned: _dnRaw === "__BANNED__", 
         elo: Number(d.elo || 1000),
         wins: Number(d.wins || 0),
         losses: Number(d.losses || 0),
@@ -13312,9 +13352,12 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         } catch (_) {}
       }
     }
-    const idxMe = rows.findIndex(x => x.user_id === selfRow.user_id);
-    if (idxMe >= 0) rows[idxMe] = selfRow;
-    else rows.push(selfRow);
+    rows = rows.filter(x => x && !x.banned && x.display_name !== "__BANNED__" && !(typeof window.v36IsExcludedAdminRow === "function" && window.v36IsExcludedAdminRow(x)));
+    if (!(typeof window.v36IsCurrentUserExcludedAdmin === "function" && window.v36IsCurrentUserExcludedAdmin())) {
+      const idxMe = rows.findIndex(x => x.user_id === selfRow.user_id);
+      if (idxMe >= 0) rows[idxMe] = selfRow;
+      else rows.push(selfRow);
+    }
     _v27LbCache = { ts: Date.now(), rows, source };
     if (typeof V32_QUOTA !== "undefined" && rows.length) {
       try { localStorage.setItem(V32_QUOTA.KEY_LB_CACHE, JSON.stringify(_v27LbCache)); } catch (_) {}
@@ -13494,8 +13537,9 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     const notice = rows.length <= 1 ? `<div style="font-size:11px;color:var(--v26-ink-muted);text-align:center;margin-top:8px;">${_v27LbCache.source === "local" ? "نمایش امتیاز محلی شما" : "هنوز رقیب دیگری در این بخش ثبت نشده است — اولین نفر باش!"}</div>` : "";
     return `
       ${pathBanner}
-      <div class="v27-lb-row is-me" style="margin-bottom:10px;" onclick="S.tab='profile';renderPortal();">
+      ${(typeof window.v36IsCurrentUserExcludedAdmin === "function" && window.v36IsCurrentUserExcludedAdmin()) ? `<div style="margin-bottom:10px;padding:8px 11px;border-radius:11px;background:rgba(245,185,66,0.08);border:1px dashed rgba(245,185,66,0.32);font-size:11px;color:#fde68a;text-align:center;">🛡️ حساب مدیریت فعلاً از جدول رده‌بندی عمومی مخفی است</div>` : `<div class="v27-lb-row is-me" style="margin-bottom:10px;" onclick="S.tab='profile';renderPortal();">
         <div class="v27-rank-num r${myIdx < 3 ? myIdx + 1 : 0}">#${toFa(myIdx >= 0 ? myIdx + 1 : 1)}</div>
+        ${typeof window.v37RenderAvatar === "function" ? window.v37RenderAvatar(me.avatar_url, me.display_name) : ""}
         <div style="flex:1;min-width:0;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <b style="font-size:12.5px;">رتبه فعلی شما · ${escHtml(me.display_name)}</b>
@@ -13504,13 +13548,14 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           <div style="font-size:10.5px;color:var(--v26-ink-soft);margin-top:2px;">${myM.sub}</div>
         </div>
         <div style="text-align:left;font-size:12.5px;font-weight:900;color:var(--v26-gold-bright);">${myM.main}</div>
-      </div>
+      </div>`}
       <div class="v27-lb-list">
         ${rows.slice(0, 25).map((u, idx) => {
           const m = metricOf(u);
           const showPathChamp = activePath && idx === 0 && ((u.paths && u.paths[activePath.id] && u.paths[activePath.id].mastery) || 0) > 0;
           return `<div class="v27-lb-row ${u.isMe ? "is-me" : ""}">
             <div class="v27-rank-num r${idx < 3 ? idx + 1 : 0}">${idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + toFa(idx + 1)}</div>
+            ${typeof window.v37RenderAvatar === "function" ? window.v37RenderAvatar(u.avatar_url, u.display_name) : ""}
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                 <b style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:155px;">${escHtml(u.display_name)}</b>
@@ -14079,14 +14124,19 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       ${(typeof window.isAdminNow === "function" && window.isAdminNow()) ? `
       <section class="er-profile-admin v31-admin-card">
         <div class="v31-admin-hd">
-          <b>🛡️ مدیریت سرور اریوآ</b>
-          <span class="v28-tag">دسترسی مدیر</span>
+          <b>${(typeof window.v37IsOwnerOnly === "function" && window.v37IsOwnerOnly()) ? "👑 پنل مالک سرور" : "🛡️ پنل مدیریت کتابخانه"}</b>
+          <span class="v28-tag">${(typeof window.v37IsOwnerOnly === "function" && window.v37IsOwnerOnly()) ? "مالک" : "ادمین"}</span>
         </div>
         <div class="v31-admin-grid">
           <button type="button" class="v31-admin-btn primary" onclick="openAdminModal()">🛠️ پنل مدیریت کتابخانه</button>
           <button type="button" class="v31-admin-btn" onclick="openQuickAddBookModal()">➕ افزودن کتاب جدید</button>
-          <button type="button" class="v31-admin-btn" onclick="openAdminSection('team')">👥 مدیریت ادمین‌ها</button>
+          <button type="button" class="v31-admin-btn" onclick="v38OpenReaderStatsModal()">📊 آمار بازدید و خوانندگان</button>
           <button type="button" class="v31-admin-btn" onclick="openAdminSection('reports')">⚑ گزارش‌های خرابی</button>
+          ${(typeof window.v37IsOwnerOnly === "function" && window.v37IsOwnerOnly()) ? `
+          <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(99,102,241,0.52);background:linear-gradient(135deg,rgba(99,102,241,0.22),rgba(139,92,246,0.12));color:#e0e7ff;" onclick="v38OpenOwnerServerMonitor()">👑 وضعیت سرورها، حجم ۳ سرور و لیمیت ماهانه</button>
+          <button type="button" class="v31-admin-btn" onclick="openAdminSection('team')">👥 مدیریت ادمین‌ها</button>
+          <button type="button" class="v31-admin-btn" style="border-color:rgba(245,158,11,0.42);background:rgba(245,158,11,0.12);color:#fde68a;" onclick="v37WipeMyOwnData()">🧹 پاکسازی آمار خودم</button>
+          <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(239,68,68,0.45);background:rgba(239,68,68,0.14);color:#fecaca;" onclick="v37OpenOwnerUserModModal()">🚫 مدیریت کاربران، بن و حذف از سرور</button>` : ""}
         </div>
       </section>` : ""}
     </div>`;
@@ -14476,6 +14526,735 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
   // Sync back button state on startup
   setTimeout(v35SyncBack, 250);
+})();
+</script>
+<script>
+/* ==========================================================================
+   V36: REAL BOOK VIEWS, STAR RATINGS & OWNER/ADMIN PUBLIC STATS EXCLUSION
+   ========================================================================== */
+(function(){
+  if (window.__V36_READY) return;
+  window.__V36_READY = true;
+
+  const FIXED_EXCLUDED_IDS = new Set([
+    "6636829652", "tg_6636829652", "u_6636829652",
+    "7528457953", "tg_7528457953", "u_7528457953"
+  ]);
+
+  function normalizeUid(v) {
+    return String(v || "").trim().toLowerCase();
+  }
+
+  function getDynamicAdminIdSet() {
+    const out = new Set(FIXED_EXCLUDED_IDS);
+    try {
+      if (window.ERYUA_V16 && Array.isArray(window.ERYUA_V16.admins)) {
+        for (const a of window.ERYUA_V16.admins) {
+          const s = String(a || "").trim();
+          if (s) { out.add(s); out.add("tg_" + s); out.add("u_" + s); }
+        }
+      }
+      if (window.ERYUA_V16 && window.ERYUA_V16.ownerId) {
+        const s = String(window.ERYUA_V16.ownerId).trim();
+        if (s) { out.add(s); out.add("tg_" + s); out.add("u_" + s); }
+      }
+    } catch(_) {}
+    return out;
+  }
+
+  window.v36IsCurrentUserExcludedAdmin = function() {
+    try {
+      if (typeof window.isAdminNow === "function" && window.isAdminNow()) return true;
+      const acc = typeof window.getActiveAccount === "function" ? window.getActiveAccount() : null;
+      const uid = normalizeUid(acc && (acc.tgId || acc.userId));
+      if (uid && getDynamicAdminIdSet().has(uid)) return true;
+    } catch(_) {}
+    return false;
+  };
+
+  window.v36IsExcludedAdminRow = function(row) {
+    if (!row) return false;
+    const set = getDynamicAdminIdSet();
+    const uid = normalizeUid(row.user_id || row.$id || "");
+    const rawNum = uid.replace(/[^0-9]/g, "");
+    if (set.has(uid) || (rawNum && set.has(rawNum))) return true;
+    return false;
+  };
+
+  /* One-time cache bust so previously cached Owner/Admin rows vanish from leaderboard */
+  try {
+    if (!localStorage.getItem("eryua_v36_lb_cleaned")) {
+      localStorage.removeItem("eryua_v32_lb_cache");
+      localStorage.setItem("eryua_v36_lb_cleaned", "1");
+    }
+  } catch(_) {}
+
+  /* Real Book Views (6-hour per-user debounce; Owner & Admins excluded) */
+  function ensureBookStatsState() {
+    if (!window.S) return;
+    if (!S.bookViews || typeof S.bookViews !== "object") S.bookViews = {};
+    if (!S.bookViewTs || typeof S.bookViewTs !== "object") S.bookViewTs = {};
+    if (!S.bookUserRatings || typeof S.bookUserRatings !== "object") S.bookUserRatings = {};
+    // Purge Owner/Admin local test views & ratings so counts stay clean
+    if (window.v36IsCurrentUserExcludedAdmin()) {
+      S.bookViews = {};
+      S.bookViewTs = {};
+      S.bookUserRatings = {};
+    }
+  }
+
+  window.v36GetBookViews = function(n) {
+    ensureBookStatsState();
+    const base = Math.max(0, Number((n && n.views) || 0));
+    const local = (window.S && S.bookViews && n && n.id) ? Math.max(0, Number(S.bookViews[n.id] || 0)) : 0;
+    return base + local;
+  };
+
+  window.v36TrackBookView = function(novelId) {
+    if (!novelId) return;
+    ensureBookStatsState();
+    if (window.v36IsCurrentUserExcludedAdmin()) return; // Do not count Owner/Admin views
+    const now = Date.now();
+    const last = Number(S.bookViewTs[novelId] || 0);
+    if (now - last < 6 * 3600 * 1000) return; // 6-hour unique view window
+    S.bookViewTs[novelId] = now;
+    S.bookViews[novelId] = Math.max(0, Number(S.bookViews[novelId] || 0)) + 1;
+    if (typeof window.saveState === "function") window.saveState();
+  };
+
+  /* Real Book Rating (0 when unrated; combines catalog real votes + user vote; excludes Admins) */
+  window.v36GetBookRating = function(n) {
+    ensureBookStatsState();
+    const baseCount = Math.max(0, Number((n && n.ratingCount) || 0));
+    const baseAvg = baseCount > 0 ? Math.max(0, Math.min(5, Number((n && n.rating) || 0))) : 0;
+    const myVote = (!window.v36IsCurrentUserExcludedAdmin() && window.S && S.bookUserRatings && n && n.id)
+      ? Math.max(0, Math.min(5, Number(S.bookUserRatings[n.id] || 0)))
+      : 0;
+    const totalCount = baseCount + (myVote > 0 ? 1 : 0);
+    if (totalCount === 0) return { avg: 0, count: 0, myVote: 0 };
+    const avg = ((baseAvg * baseCount) + myVote) / totalCount;
+    return { avg: Math.round(avg * 10) / 10, count: totalCount, myVote };
+  };
+
+  window.v36RateBook = function(novelId, stars) {
+    ensureBookStatsState();
+    if (window.v36IsCurrentUserExcludedAdmin()) {
+      if (typeof window.showToast === "function") {
+        window.showToast("حالت مدیریت: امتیاز ادمین‌ها فعلاً در آمار عمومی ثبت نمی‌شود.");
+      }
+      return;
+    }
+    const val = Math.max(1, Math.min(5, Math.round(Number(stars) || 0)));
+    S.bookUserRatings[novelId] = val;
+    if (typeof window.saveState === "function") window.saveState();
+    if (typeof window.showToast === "function") {
+      window.showToast(`امتیاز ${typeof toFa === "function" ? toFa(val) : val} از ۵ ثبت شد.`);
+    }
+    if (typeof window.openNovelDetail === "function") window.openNovelDetail(novelId);
+  };
+
+  window.v36RenderStarRatingBar = function(novelId) {
+    ensureBookStatsState();
+    const isAdm = window.v36IsCurrentUserExcludedAdmin();
+    if (isAdm) {
+      return `<div style="margin:0 14px 10px;padding:8px 11px;border-radius:11px;background:rgba(245,185,66,0.08);border:1px dashed rgba(245,185,66,0.32);font-size:11px;color:#fde68a;text-align:center;">🛡 حالت مدیریت: بازدید، امتیاز و رتبه شما فعلاً از آمار عمومی حذف شده است</div>`;
+    }
+    const myVote = (window.S && S.bookUserRatings && Number(S.bookUserRatings[novelId] || 0)) || 0;
+    const starsHtml = [1, 2, 3, 4, 5].map(v => {
+      const on = v <= myVote;
+      return `<button type="button" onclick="v36RateBook('${String(novelId).replace(/'/g,"\\'")}', ${v})" style="border:1px solid ${on?"rgba(245,185,66,0.65)":"rgba(255,255,255,0.12)"};background:${on?"rgba(245,185,66,0.2)":"rgba(255,255,255,0.03)"};color:${on?"#fde047":"rgba(255,255,255,0.45)"};border-radius:9px;padding:5px 10px;font-size:14px;cursor:pointer;font-family:inherit;">★</button>`;
+    }).join("");
+    return `<div style="margin:0 14px 10px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <span style="font-size:11.5px;font-weight:700;color:var(--v26-ink-soft);">${myVote > 0 ? "امتیاز شما (" + (typeof toFa === "function" ? toFa(myVote) : myVote) + "/۵):" : "به این اثر امتیاز دهید:"}</span>
+      <div style="display:flex;gap:5px;direction:ltr;">${starsHtml}</div>
+    </div>`;
+  };
+
+  /* Hook openNovelDetail & openReader to track real non-admin book views */
+  if (typeof window.openNovelDetail === "function") {
+    const _origDet = window.openNovelDetail;
+    window.openNovelDetail = function(novelId) {
+      try { window.v36TrackBookView(novelId); } catch(_) {}
+      return _origDet.apply(this, arguments);
+    };
+  }
+  if (typeof window.openReader === "function") {
+    const _origRdr = window.openReader;
+    window.openReader = function(novelId) {
+      try { window.v36TrackBookView(novelId); } catch(_) {}
+      return _origRdr.apply(this, arguments);
+    };
+  }
+})();
+</script>
+<script>
+/* ==========================================================================
+   V37: OWNER-ONLY BAN/WIPE + SELF-RESET + TG AVATAR AUTO-SYNC + BAN GUARD
+   ========================================================================== */
+(function(){
+  if (window.__V37_READY) return;
+  window.__V37_READY = true;
+
+  const STRICT_OWNER_TG_ID = "6636829652";
+
+  window.v37IsOwnerOnly = function() {
+    try {
+      if (window.ERYUA_V16 && window.ERYUA_V16.role === "owner") return true;
+      const acc = typeof window.getActiveAccount === "function" ? window.getActiveAccount() : null;
+      const tid = String((acc && (acc.telegramId || acc.userId)) || "").replace(/[^0-9]/g, "");
+      return tid === STRICT_OWNER_TG_ID;
+    } catch(_) { return false; }
+  };
+
+  window.v37RenderAvatar = function(url, name) {
+    const cleanName = String(name || "ک").trim();
+    const initial = (cleanName.startsWith("@") ? "ک" : cleanName.charAt(0)) || "ک";
+    const safeInit = typeof escHtml === "function" ? escHtml(initial) : initial;
+    if (url && /^https?:\/\//i.test(String(url).trim())) {
+      const safeUrl = typeof escAttr === "function" ? escAttr(String(url).trim()) : String(url).trim().replace(/"/g, "&quot;");
+      return `<div class="v37-av"><img src="${safeUrl}" alt="" loading="lazy" onerror="this.parentNode.textContent='${safeInit}'" /></div>`;
+    }
+    return `<div class="v37-av">${safeInit}</div>`;
+  };
+
+  function rowsUrl(tableId, rowId) {
+    const db = (typeof ERYUA_APPWRITE_CONFIG !== "undefined" && ERYUA_APPWRITE_CONFIG.databaseId) || "eryua_db";
+    const base = `/tablesdb/${encodeURIComponent(db)}/tables/${encodeURIComponent(tableId)}/rows`;
+    return rowId ? `${base}/${encodeURIComponent(rowId)}` : base;
+  }
+
+  async function deleteOrWipeRow(tableId, rowId, wipeData) {
+    if (typeof appwriteFetch !== "function") return { ok: false };
+    try {
+      const delRes = await appwriteFetch(rowsUrl(tableId, rowId), { method: "DELETE" });
+      if (delRes && delRes.ok) return { ok: true, mode: "deleted" };
+    } catch(_) {}
+    if (wipeData) {
+      try {
+        const patchRes = await appwriteFetch(rowsUrl(tableId, rowId), {
+          method: "PATCH",
+          body: JSON.stringify({ data: wipeData })
+        });
+        if (patchRes && patchRes.ok) return { ok: true, mode: "wiped" };
+      } catch(_) {}
+    }
+    return { ok: false };
+  }
+
+  async function upsertRow(tableId, rowId, data) {
+    if (typeof appwriteFetch !== "function") return false;
+    try {
+      const r1 = await appwriteFetch(rowsUrl(tableId, rowId), {
+        method: "PATCH",
+        body: JSON.stringify({ data })
+      });
+      if (r1 && r1.ok) return true;
+    } catch(_) {}
+    try {
+      const r2 = await appwriteFetch(rowsUrl(tableId), {
+        method: "POST",
+        body: JSON.stringify({ rowId, data })
+      });
+      return !!(r2 && r2.ok);
+    } catch(_) { return false; }
+  }
+
+  /* 1. Ban Guard: check if current non-owner user is banned on server */
+  async function checkIfBannedOnServer() {
+    if (window.v37IsOwnerOnly()) return;
+    if (typeof appwriteFetch !== "function" || typeof getActiveAccount !== "function") return;
+    try {
+      const acc = getActiveAccount();
+      const rawNum = String(acc.telegramId || acc.userId || "").replace(/[^0-9]/g, "");
+      if (!rawNum) return;
+      const banId = "ban_" + rawNum;
+      const r = await appwriteFetch(rowsUrl("eryua_users", banId), { method: "GET" });
+      if (r && r.ok) {
+        const doc = await r.json();
+        let st = {};
+        try { st = typeof doc.portal_state === "string" ? JSON.parse(doc.portal_state) : (doc.portal_state || {}); } catch(_) {}
+        if (st && st.__banned) {
+          window.__V37_USER_BANNED = true;
+          const div = document.createElement("div");
+          div.className = "v37-ban-screen";
+          div.innerHTML = `<div style="font-size:48px;margin-bottom:14px;">🚫</div>
+            <h2 style="margin:0 0 8px;font-size:18px;font-weight:900;color:#fca5a5;">حساب شما مسدود شده است</h2>
+            <p style="margin:0;font-size:13px;color:#cbd5e1;max-width:300px;line-height:1.8;">دسترسی این حساب به کتابخانه و مینی‌گیم‌های اریوآ توسط مالک سرور محدود شده است.</p>`;
+          document.body.appendChild(div);
+        }
+      }
+    } catch(_) {}
+  }
+
+  /* 2. Owner-Only Self-Wipe (Clears Owner's own reading history & scores locally + Appwrite) */
+  window.v37WipeMyOwnData = async function() {
+    if (!window.v37IsOwnerOnly()) {
+      if (typeof showToast === "function") showToast("این دسترسی فقط برای مالک سرور فعال است.");
+      return;
+    }
+    if (!confirm("تمام اطلاعات خواندن، نشانک‌ها و امتیازات خودت (هم روی گوشی و هم روی سرور Appwrite) پاک شود؟\n(کتاب‌ها و دسترسی مدیریتت دست نخورده می‌مانند)")) return;
+
+    const acc = typeof getActiveAccount === "function" ? getActiveAccount() : {};
+    const ids = Array.from(new Set([
+      "u_tg_" + STRICT_OWNER_TG_ID,
+      "u_" + STRICT_OWNER_TG_ID,
+      "tg_" + STRICT_OWNER_TG_ID,
+      STRICT_OWNER_TG_ID,
+      acc.userId ? (typeof makeAppwriteRowId === "function" ? makeAppwriteRowId(acc.userId) : acc.userId) : ""
+    ].filter(Boolean)));
+
+    for (const id of ids) {
+      await deleteOrWipeRow("eryua_game_scores", id, {
+        display_name: "__BANNED__", elo: 0, wins: 0, losses: 0, win_streak: 0,
+        power_best: 0, wisdom_best: 0, read_chs: 0, total_score: 0, paths_json: "{}"
+      });
+      await deleteOrWipeRow("eryua_users", id, {
+        display_name: acc.displayName || "Ahmad",
+        portal_state: JSON.stringify({ readSet: {}, maxRead: {}, bookmarks: [], wisdom: 0, streak: 0, ranked: {} })
+      });
+    }
+
+    if (window.S) {
+      S.readSet = {};
+      S.maxRead = {};
+      S.bookmarks = [];
+      S.wisdom = 0;
+      S.streak = 0;
+      S.minigameScore = 0;
+      S.bookViews = {};
+      S.bookViewTs = {};
+      S.bookUserRatings = {};
+      S.ranked = { elo: 1000, wins: 0, losses: 0, winStreak: 0, powerBest: 0, wisdomBest: 0, tacticalMastery: 0, paths: {} };
+      if (typeof saveState === "function") saveState();
+    }
+    try {
+      localStorage.removeItem("eryua_v32_lb_cache");
+      localStorage.removeItem("eryua_v32_last_sync_hash");
+      localStorage.removeItem("eryua_v32_last_score_hash");
+    } catch(_) {}
+
+    if (typeof window.v31RefreshHeaderScore === "function") window.v31RefreshHeaderScore();
+    if (typeof renderPortal === "function") renderPortal();
+    if (typeof showToast === "function") showToast("تمام اطلاعات خواندن و امتیازات خودت از گوشی و سرور پاک شد.");
+  };
+
+  /* 3. Owner-Only Ban & Wipe Any User from Server */
+  window.v37BanAndWipeUser = async function(rawUserId, displayName) {
+    if (!window.v37IsOwnerOnly()) {
+      if (typeof showToast === "function") showToast("فقط مالک سرور اجازه بن و حذف اطلاعات دارد.");
+      return;
+    }
+    const clean = String(rawUserId || "").trim();
+    if (!clean) { if (typeof showToast === "function") showToast("شناسه کاربر معتبر نیست."); return; }
+    const numId = clean.replace(/[^0-9]/g, "");
+    if (numId === STRICT_OWNER_TG_ID) {
+      if (typeof showToast === "function") showToast("امکان بن کردن مالک سرور وجود ندارد.");
+      return;
+    }
+    if (!confirm(`کاربر «${displayName || clean}» بن شود و تمام اطلاعاتش از سرور پاک شود؟`)) return;
+
+    const candidateIds = Array.from(new Set([clean, numId ? "u_tg_" + numId : "", numId ? "u_" + numId : "", numId ? "tg_" + numId : "", numId].filter(Boolean)));
+    for (const id of candidateIds) {
+      await deleteOrWipeRow("eryua_game_scores", id, {
+        display_name: "__BANNED__", elo: 0, wins: 0, losses: 0, win_streak: 0,
+        power_best: 0, wisdom_best: 0, read_chs: 0, total_score: 0, paths_json: "{}"
+      });
+      await deleteOrWipeRow("eryua_users", id, {
+        display_name: "__BANNED__",
+        portal_state: JSON.stringify({ __banned: true, bannedAt: Date.now() })
+      });
+    }
+    if (numId) {
+      await upsertRow("eryua_users", "ban_" + numId, {
+        display_name: "__BANNED__",
+        portal_state: JSON.stringify({ __banned: true, targetId: numId, targetName: displayName || "", bannedAt: Date.now() })
+      });
+    }
+    try { localStorage.removeItem("eryua_v32_lb_cache"); } catch(_) {}
+    if (typeof showToast === "function") showToast("کاربر بن شد و اطلاعاتش از سرور پاک شد.");
+    window.v37OpenOwnerUserModModal();
+  };
+
+  window.v37UnbanUser = async function(rawUserId) {
+    if (!window.v37IsOwnerOnly()) return;
+    const numId = String(rawUserId || "").replace(/[^0-9]/g, "");
+    if (!numId) return;
+    await deleteOrWipeRow("eryua_users", "ban_" + numId, {
+      display_name: "__UNBANNED__",
+      portal_state: JSON.stringify({ __banned: false, unbannedAt: Date.now() })
+    });
+    if (typeof showToast === "function") showToast("مسدودیت این کاربر برداشته شد.");
+    window.v37OpenOwnerUserModModal();
+  };
+
+  window.v37OpenOwnerUserModModal = async function() {
+    if (!window.v37IsOwnerOnly()) {
+      if (typeof showToast === "function") showToast("این بخش فقط برای مالک سرور فعال است.");
+      return;
+    }
+    if (typeof openPortalSheet !== "function") return;
+    openPortalSheet(`<div style="padding:14px;text-align:center;color:var(--v26-ink-soft);font-size:12.5px;">در حال بارگذاری لیست کاربران از سرور...</div>`);
+
+    let users = [];
+    let bannedList = [];
+    try {
+      const [uRes, sRes] = await Promise.all([
+        appwriteFetch(rowsUrl("eryua_users") + "?queries[]=" + encodeURIComponent(JSON.stringify({ method: "limit", values: [100] })), { method: "GET" }).catch(() => null),
+        appwriteFetch(rowsUrl("eryua_game_scores") + "?queries[]=" + encodeURIComponent(JSON.stringify({ method: "limit", values: [100] })), { method: "GET" }).catch(() => null)
+      ]);
+      const byId = new Map();
+      const ingest = async (res, isScore) => {
+        if (!res || !res.ok) return;
+        const j = await res.json();
+        const list = j.rows || j.documents || [];
+        for (const row of list) {
+          const id = String(row.$id || row.user_id || "");
+          if (!id) continue;
+          if (id.startsWith("ban_")) {
+            let st = {};
+            try { st = typeof row.portal_state === "string" ? JSON.parse(row.portal_state) : (row.portal_state || {}); } catch(_) {}
+            if (st && st.__banned) bannedList.push({ id: id.replace(/^ban_/, ""), name: st.targetName || id.replace(/^ban_/, "") });
+            continue;
+          }
+          if (row.display_name === "__BANNED__") continue;
+          let av = "";
+          try {
+            const p = typeof row.paths_json === "string" ? JSON.parse(row.paths_json) : row.paths_json;
+            if (p && p._av) av = p._av;
+          } catch(_) {}
+          const cur = byId.get(id) || { id, name: row.display_name || "کاربر اریوآ", score: 0, avatar: av };
+          if (row.display_name && row.display_name !== "__BANNED__") cur.name = row.display_name;
+          if (av) cur.avatar = av;
+          if (isScore && row.total_score) cur.score = Number(row.total_score || 0);
+          byId.set(id, cur);
+        }
+      };
+      await ingest(uRes, false);
+      await ingest(sRes, true);
+      users = Array.from(byId.values()).filter(u => u.id.replace(/[^0-9]/g, "") !== STRICT_OWNER_TG_ID);
+    } catch(_) {}
+
+    const userRowsHtml = users.length ? users.map(u => `
+      <div style="display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);margin-bottom:7px;">
+        ${window.v37RenderAvatar(u.avatar, u.name)}
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(u.name)}</div>
+          <div style="font-size:10.5px;color:var(--v26-ink-muted);direction:ltr;text-align:right;">ID: ${escHtml(u.id)} ${u.score ? "· " + toFa(u.score) + " امتیاز" : ""}</div>
+        </div>
+        <button type="button" onclick="v37BanAndWipeUser('${escAttr(u.id)}','${escAttr(u.name)}')" style="border:1px solid rgba(239,68,68,0.5);background:rgba(239,68,68,0.18);color:#fecaca;border-radius:9px;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;">🚫 بن و حذف</button>
+      </div>`).join("") : `<div style="font-size:12px;color:var(--v26-ink-muted);text-align:center;padding:12px;">فعلاً کاربر دیگری روی سرور ثبت نشده است.</div>`;
+
+    const bannedHtml = bannedList.length ? `
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">
+        <div style="font-size:11.5px;font-weight:800;color:#fca5a5;margin-bottom:6px;">کاربران مسدود شده (${toFa(bannedList.length)}):</div>
+        ${bannedList.map(b => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(239,68,68,0.08);margin-bottom:5px;font-size:11.5px;">
+            <span>${escHtml(b.name)} (${escHtml(b.id)})</span>
+            <button type="button" onclick="v37UnbanUser('${escAttr(b.id)}')" style="border:1px solid rgba(52,211,153,0.45);background:rgba(16,185,129,0.15);color:#6ee7b7;border-radius:8px;padding:4px 8px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;">آزاد کردن</button>
+          </div>`).join("")}
+      </div>` : "";
+
+    openPortalSheet(`
+      <div style="padding:4px 2px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <b style="font-size:14px;color:#fecaca;">🚫 مدیریت کاربران، بن و حذف از سرور</b>
+          <button type="button" class="r-btn" onclick="closePortalSheet()">✕</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <input id="v37-manual-ban-id" dir="ltr" placeholder="آیدی عددی تلگرام کاربر..." style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.35);color:#fff;font-size:12px;outline:none;font-family:inherit;" />
+          <button type="button" onclick="v37BanAndWipeUser(document.getElementById('v37-manual-ban-id').value,'کاربر')" style="border:0;border-radius:10px;padding:8px 12px;background:#dc2626;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;">بن و پاکسازی</button>
+        </div>
+        <div style="max-height:46vh;overflow-y:auto;">${userRowsHtml}</div>
+        ${bannedHtml}
+      </div>
+    `);
+  };
+
+  /* 4. Auto-sync updated Telegram name/avatar to Appwrite if changed */
+  setTimeout(function() {
+    checkIfBannedOnServer();
+    if (window.__V37_PROFILE_CHANGED && !window.__V37_USER_BANNED) {
+      if (typeof syncAccountSilently === "function") syncAccountSilently().catch(() => {});
+      if (!(typeof window.v36IsCurrentUserExcludedAdmin === "function" && window.v36IsCurrentUserExcludedAdmin())) {
+        if (typeof window.v27SyncScoreRowNow === "function") window.v27SyncScoreRowNow().catch(() => {});
+      }
+    }
+  }, 1500);
+})();
+</script>
+<script>
+/* ==========================================================================
+   V38: ADMIN READER/VIEW ANALYTICS + OWNER-ONLY SERVER & QUOTA COMMAND CENTER
+   ========================================================================== */
+(function(){
+  if (window.__V38_READY) return;
+  window.__V38_READY = true;
+
+  function isOwner() {
+    return typeof window.v37IsOwnerOnly === "function" && window.v37IsOwnerOnly();
+  }
+  function isAdmin() {
+    return typeof window.isAdminNow === "function" && window.isAdminNow();
+  }
+  function rowsUrl(tableId) {
+    const db = (typeof ERYUA_APPWRITE_CONFIG !== "undefined" && ERYUA_APPWRITE_CONFIG.databaseId) || "eryua_db";
+    return `/tablesdb/${encodeURIComponent(db)}/tables/${encodeURIComponent(tableId)}/rows`;
+  }
+  function fmtMb(kb) {
+    const mb = Number(kb || 0) / 1024;
+    return mb < 10 ? mb.toFixed(2) : mb.toFixed(1);
+  }
+  function barHtml(pct, color) {
+    const safe = Math.max(0, Math.min(100, Number(pct || 0)));
+    return `<div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;margin-top:5px;">
+      <div style="height:100%;width:${safe.toFixed(1)}%;background:${color};border-radius:999px;transition:width 0.3s ease;"></div>
+    </div>`;
+  }
+
+  /* ------------------------------------------------------------------------
+     A) ADMIN & OWNER: Reader & Book Views Analytics (Safe — Zero Server Secrets)
+     ------------------------------------------------------------------------ */
+  window.v38OpenReaderStatsModal = async function() {
+    if (!isAdmin()) return; // Completely silent no-op for normal users
+    if (typeof openPortalSheet !== "function") return;
+    openPortalSheet(`<div style="padding:16px;text-align:center;font-size:12.5px;color:var(--v26-ink-soft);">در حال محاسبه آمار بازدید و خوانندگان...</div>`);
+
+    let totalUsers = 0;
+    let readingNowUsers = 0;
+    let activeTodayUsers = 0;
+    const bookReadersMap = new Map();
+    const bookViewsFromUsers = new Map();
+
+    try {
+      if (typeof appwriteFetch === "function") {
+        const res = await appwriteFetch(rowsUrl("eryua_users") + "?queries[]=" + encodeURIComponent(JSON.stringify({ method: "limit", values: [100] })), { method: "GET" });
+        if (res && res.ok) {
+          const j = await res.json();
+          const list = j.rows || j.documents || [];
+          const now = Date.now();
+          for (const row of list) {
+            const id = String(row.$id || "");
+            if (!id || id.startsWith("ban_") || row.display_name === "__BANNED__") continue;
+            if (typeof window.v36IsExcludedAdminRow === "function" && window.v36IsExcludedAdminRow({ user_id: id })) continue;
+            totalUsers++;
+            const updMs = Date.parse(row.$updatedAt || row.updated_at || "") || 0;
+            if (updMs && (now - updMs) <= 24 * 3600 * 1000) activeTodayUsers++;
+            let ps = {};
+            try { ps = typeof row.portal_state === "string" ? JSON.parse(row.portal_state) : (row.portal_state || {}); } catch(_) {}
+            const rs = ps.readSet || {};
+            const readBookIds = Object.keys(rs).filter(k => Array.isArray(rs[k]) && rs[k].length > 0);
+            if (readBookIds.length > 0) readingNowUsers++;
+            for (const bid of readBookIds) {
+              bookReadersMap.set(bid, (bookReadersMap.get(bid) || 0) + 1);
+            }
+            const bv = ps.bookViews || {};
+            for (const [bid, cnt] of Object.entries(bv)) {
+              bookViewsFromUsers.set(bid, (bookViewsFromUsers.get(bid) || 0) + Math.max(0, Number(cnt || 0)));
+            }
+          }
+        }
+      }
+    } catch(_) {}
+
+    const novels = Array.isArray(window.NOVELS) ? window.NOVELS : [];
+    let totalViews = 0;
+    const perBook = novels.map(n => {
+      const catalogV = typeof window.v36GetBookViews === "function" ? window.v36GetBookViews(n) : Number(n.views || 0);
+      const userV = bookViewsFromUsers.get(n.id) || 0;
+      const views = Math.max(catalogV, userV);
+      const readers = bookReadersMap.get(n.id) || 0;
+      totalViews += views;
+      return { id: n.id, title: n.title, views, readers };
+    }).sort((a, b) => (b.views - a.views) || (b.readers - a.readers));
+
+    const booksHtml = perBook.length ? perBook.map(b => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);margin-bottom:6px;">
+        <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;">${escHtml(b.title)}</div>
+        <div style="display:flex;gap:10px;font-size:11px;flex-shrink:0;">
+          <span style="color:#93c5fd;">👁 ${toFa(b.views)}</span>
+          <span style="color:#6ee7b7;">📖 ${toFa(b.readers)} خواننده</span>
+        </div>
+      </div>`).join("") : `<div style="font-size:12px;color:var(--v26-ink-muted);text-align:center;padding:10px;">کتابی ثبت نشده است.</div>`;
+
+    openPortalSheet(`
+      <div style="padding:4px 2px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <b style="font-size:14px;">📊 آمار بازدید و خوانندگان</b>
+          <button type="button" class="r-btn" onclick="closePortalSheet()">✕</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;text-align:center;">
+          <div style="padding:10px 6px;border-radius:12px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.28);">
+            <div style="font-size:16px;font-weight:900;color:#93c5fd;">${toFa(totalViews)}</div>
+            <div style="font-size:10px;color:var(--v26-ink-soft);margin-top:2px;">کل بازدیدها</div>
+          </div>
+          <div style="padding:10px 6px;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.28);">
+            <div style="font-size:16px;font-weight:900;color:#6ee7b7;">${toFa(readingNowUsers)}</div>
+            <div style="font-size:10px;color:var(--v26-ink-soft);margin-top:2px;">در حال مطالعه</div>
+          </div>
+          <div style="padding:10px 6px;border-radius:12px;background:rgba(245,185,66,0.12);border:1px solid rgba(245,185,66,0.28);">
+            <div style="font-size:16px;font-weight:900;color:#fde68a;">${toFa(activeTodayUsers)} / ${toFa(totalUsers)}</div>
+            <div style="font-size:10px;color:var(--v26-ink-soft);margin-top:2px;">فعال امروز / کل</div>
+          </div>
+        </div>
+        <div style="font-size:11.5px;font-weight:800;color:var(--v26-ink-soft);margin-bottom:7px;">جزئیات هر کتاب (بدون احتساب ادمین‌ها):</div>
+        <div style="max-height:42vh;overflow-y:auto;">${booksHtml}</div>
+      </div>
+    `);
+  };
+
+  /* ------------------------------------------------------------------------
+     B) OWNER ONLY (6636829652): Full Server Storage, Quotas & Special Controls
+     ------------------------------------------------------------------------ */
+  window.v38DownloadInstantBackup = async function() {
+    if (!isOwner()) return;
+    if (typeof showToast === "function") showToast("در حال تهیه فایل بکاپ از سرور...");
+    try {
+      const [uRes, sRes] = await Promise.all([
+        appwriteFetch(rowsUrl("eryua_users") + "?queries[]=" + encodeURIComponent(JSON.stringify({ method: "limit", values: [100] })), { method: "GET" }).catch(() => null),
+        appwriteFetch(rowsUrl("eryua_game_scores") + "?queries[]=" + encodeURIComponent(JSON.stringify({ method: "limit", values: [100] })), { method: "GET" }).catch(() => null)
+      ]);
+      const users = (uRes && uRes.ok) ? await uRes.json() : {};
+      const scores = (sRes && sRes.ok) ? await sRes.json() : {};
+      const dump = {
+        exportedAt: new Date().toISOString(),
+        users: users.rows || users.documents || [],
+        scores: scores.rows || scores.documents || []
+      };
+      const blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "eryua-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+      if (typeof showToast === "function") showToast("فایل بکاپ کامل دانلود شد.");
+    } catch(_) {
+      if (typeof showToast === "function") showToast("خطا در تهیه بکاپ.");
+    }
+  };
+
+  window.v38ForceClearAllCaches = function() {
+    if (!isOwner()) return;
+    try {
+      localStorage.removeItem("eryua_v32_lb_cache");
+      localStorage.removeItem("eryua_v32_last_pull");
+      localStorage.removeItem("eryua_v32_cb_until");
+      sessionStorage.removeItem("eryua_pvp_cfg_v34");
+    } catch(_) {}
+    if (typeof showToast === "function") showToast("تمام کش‌های محلی پاک شد؛ داده‌های زنده بارگذاری میشوند.");
+    if (typeof renderPortal === "function") renderPortal();
+  };
+
+  window.v38OpenOwnerServerMonitor = async function() {
+    if (!isOwner()) return; // STRICTLY Owner-only — silent no-op for Admins & Users
+    if (typeof openPortalSheet !== "function") return;
+    openPortalSheet(`<div style="padding:18px;text-align:center;font-size:12.5px;color:#c7d2fe;">👑 در حال استعلام زنده از ۳ سرور گیتهاب، دیتابیس و سرور آنلاین...</div>`);
+
+    const repos = [
+      { key: "books", label: "📚 سرور کتاب‌ها و اپ", slug: "Norahciz/Eryua_miniapp", limitMb: 1024 },
+      { key: "media", label: "🖼️ سرور مدیا و کاورها", slug: "Norahciz/eryua-media-1", limitMb: 1024 },
+      { key: "games", label: "🎮 سرور مینی‌گیم‌ها", slug: "Norahciz/eryua-games-1", limitMb: 1024 }
+    ];
+
+    const ghResults = await Promise.all(repos.map(async rp => {
+      try {
+        const r = await fetch("https://api.github.com/repos/" + rp.slug, { headers: { "Accept": "application/vnd.github+json" } });
+        if (!r.ok) return Object.assign({}, rp, { ok: false });
+        const d = await r.json();
+        const usedMb = Number(d.size || 0) / 1024;
+        const remMb = Math.max(0, rp.limitMb - usedMb);
+        const pct = (usedMb / rp.limitMb) * 100;
+        return Object.assign({}, rp, { ok: true, usedMb, remMb, pct, updatedAt: d.pushed_at || "" });
+      } catch(_) {
+        return Object.assign({}, rp, { ok: false });
+      }
+    }));
+
+    // Appwrite live table counts + Circuit Breaker status
+    let awUsersTotal = 0, awScoresTotal = 0, awOk = false;
+    try {
+      if (typeof appwriteFetch === "function") {
+        const [uRes, sRes] = await Promise.all([
+          appwriteFetch(rowsUrl("eryua_users") + "?queries[]=" + encodeURIComponent(JSON.stringify({ method: "limit", values: [1] })), { method: "GET" }).catch(() => null),
+          appwriteFetch(rowsUrl("eryua_game_scores") + "?queries[]=" + encodeURIComponent(JSON.stringify({ method: "limit", values: [1] })), { method: "GET" }).catch(() => null)
+        ]);
+        if (uRes && uRes.ok) { const j = await uRes.json(); awUsersTotal = Number(j.total || (j.rows && j.rows.length) || 0); awOk = true; }
+        if (sRes && sRes.ok) { const j = await sRes.json(); awScoresTotal = Number(j.total || (j.rows && j.rows.length) || 0); }
+      }
+    } catch(_) {}
+
+    const cbUntil = Number(localStorage.getItem("eryua_v32_cb_until") || 0);
+    const cbActive = cbUntil > Date.now();
+
+    // Cloudflare PvP Server live ping
+    let pvpStatus = "نامشخص", pvpMs = 0, pvpOk = false;
+    try {
+      const pvpBase = (window.ERYUA_PVP_CONFIG && window.ERYUA_PVP_CONFIG.httpUrl) || "https://eryua-pvp-server.nnot.workers.dev";
+      const t0 = performance.now();
+      const pr = await fetch(pvpBase + "/health", { cache: "no-store" });
+      pvpMs = Math.round(performance.now() - t0);
+      pvpOk = pr.ok;
+      pvpStatus = pr.ok ? `آنلاین (${toFa(pvpMs)}ms)` : `کد ${toFa(pr.status)}`;
+    } catch(_) {
+      pvpStatus = "عدم پاسخ";
+    }
+
+    const reposHtml = ghResults.map(rp => {
+      if (!rp.ok) {
+        return `<div style="padding:9px 11px;border-radius:11px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);margin-bottom:7px;font-size:11.5px;">
+          <b>${rp.label}</b>: <span style="color:#fca5a5;">محدودیت موقت API گیتهاب</span>
+        </div>`;
+      }
+      const clr = rp.pct > 80 ? "#ef4444" : (rp.pct > 55 ? "#f59e0b" : "#10b981");
+      return `<div style="padding:9px 11px;border-radius:11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);margin-bottom:7px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+          <b>${rp.label}</b>
+          <span style="color:${clr};font-weight:800;">${toFa(rp.remMb.toFixed(1))} MB آزاد</span>
+        </div>
+        <div style="font-size:10.5px;color:var(--v26-ink-muted);margin-top:2px;">مصرف: ${toFa(rp.usedMb.toFixed(2))} MB از ${toFa(rp.limitMb)} MB (${toFa(rp.pct.toFixed(1))}٪)</div>
+        ${barHtml(rp.pct, clr)}
+      </div>`;
+    }).join("");
+
+    const mauPct = (awUsersTotal / 75000) * 100;
+    openPortalSheet(`
+      <div style="padding:4px 2px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <b style="font-size:14px;color:#e0e7ff;">👑 مرکز فرماندهی سرورها</b>
+          <button type="button" class="r-btn" onclick="closePortalSheet()">✕</button>
+        </div>
+
+        <div style="max-height:66vh;overflow-y:auto;padding-left:2px;">
+          <div style="font-size:11.5px;font-weight:800;color:#c7d2fe;margin-bottom:6px;">۱. حجم باقی‌مانده ۳ سرور گیتهاب (سقف هر سرور ۱ گیگابایت):</div>
+          ${reposHtml}
+
+          <div style="font-size:11.5px;font-weight:800;color:#c7d2fe;margin:12px 0 6px;">۲. لیمیت ماهانه دیتابیس ابری (Appwrite رایگان):</div>
+          <div style="padding:10px 11px;border-radius:11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:11.5px;line-height:1.85;">
+            <div style="display:flex;justify-content:space-between;"><span>وضعیت اتصال:</span><b style="color:${awOk?"#6ee7b7":"#fca5a5"};">${awOk?"متصل":"آفلاین"}</b></div>
+            <div style="display:flex;justify-content:space-between;"><span>کاربران ثبت‌شده / سقف ماهانه:</span><b>${toFa(awUsersTotal)} از ۷۵٬۰۰۰</b></div>
+            ${barHtml(mauPct, "#6366f1")}
+            <div style="display:flex;justify-content:space-between;margin-top:6px;"><span>رکوردهای لیدربورد:</span><b>${toFa(awScoresTotal)} ردیف</b></div>
+            <div style="display:flex;justify-content:space-between;"><span>سقف خواندن / نوشتن ماهانه:</span><b>۵۰۰K رید · ۲۵۰K رایت</b></div>
+            <div style="display:flex;justify-content:space-between;"><span>بهینه‌ساز سهمیه (V33):</span><b style="color:#6ee7b7;">لیدربورد ۰ رید فعال</b></div>
+            <div style="display:flex;justify-content:space-between;"><span>محافظ سهمیه (Circuit Breaker):</span><b style="color:${cbActive?"#fca5a5":"#6ee7b7"};">${cbActive?"فعال (توقف موقت)":"سالم"}</b></div>
+          </div>
+
+          <div style="font-size:11.5px;font-weight:800;color:#c7d2fe;margin:12px 0 6px;">۳. سرور آنلاین PvP (کلادفلر رایگان):</div>
+          <div style="padding:10px 11px;border-radius:11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:11.5px;line-height:1.8;">
+            <div style="display:flex;justify-content:space-between;"><span>وضعیت زنده:</span><b style="color:${pvpOk?"#6ee7b7":"#fca5a5"};">${pvpStatus}</b></div>
+            <div style="display:flex;justify-content:space-between;"><span>سقف رایگان روزانه:</span><b>۱۰۰٬۰۰۰ درخواست / روز</b></div>
+          </div>
+
+          <div style="font-size:11.5px;font-weight:800;color:#c7d2fe;margin:12px 0 6px;">۴. ابزارهای ویژه مالک:</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            <button type="button" onclick="v38DownloadInstantBackup()" style="border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.14);color:#6ee7b7;border-radius:10px;padding:9px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;">📥 دانلود بکاپ فوری</button>
+            <button type="button" onclick="v38ForceClearAllCaches()" style="border:1px solid rgba(99,102,241,0.45);background:rgba(99,102,241,0.14);color:#c7d2fe;border-radius:10px;padding:9px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;">🔄 رفرش اجباری کش</button>
+          </div>
+        </div>
+      </div>
+    `);
+  };
 })();
 </script>
 </body>
