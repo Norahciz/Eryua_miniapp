@@ -27,5 +27,179 @@
       "synopsis": "منتشرشده در کتابخانه اریوآ."
     }
   },
-  "books": []
+  "books": [
+    {
+      "id": "sword-god-in-a-world-of-magic-volume-2-e",
+      "title": "Sword God in a World of Magic - Volume 2 [EryuaNovel]",
+      "author": "EryuaNovel",
+      "coverUrl": "https://norahciz.github.io/eryua-media-1/books/sword-god-in-a-world-of-magic-volume-2-e/cover.jpg",
+      "chaptersBaseUrl": "https://norahciz.github.io/eryua-books-1/books/sword-god-in-a-world-of-magic-volume-2-e/chapters",
+      "mediaBaseUrl": "https://norahciz.github.io/eryua-media-1/books/sword-god-in-a-world-of-magic-volume-2-e/images",
+      "totalChapters": 32,
+      "hasEncyclopedia": true,
+      "hasIllustrations": true,
+      "chapters": [
+        {
+          "num": 1,
+          "title": "فصل 1",
+          "file": "ch_0001.json"
+        },
+        {
+          "num": 2,
+          "title": "فصل ۳۳: عادت بد",
+          "file": "ch_0002.json"
+        },
+        {
+          "num": 3,
+          "title": "فصل ۳۴: پول",
+          "file": "ch_0003.json"
+        },
+        {
+          "num": 4,
+          "title": "فصل ۳۵: آشنایی با روستا",
+          "file": "ch_0004.json"
+        },
+        {
+          "num": 5,
+          "title": "فصل ۳۶: پیرمرد",
+          "file": "ch_0005.json"
+        },
+        {
+          "num": 6,
+          "title": "فصل ۳۷: گوزن نرِ دریاچهٔ یخ‌زده",
+          "file": "ch_0006.json"
+        },
+        {
+          "num": 7,
+          "title": "فصل ۳۸: شاخ‌های گوزن",
+          "file": "ch_0007.json"
+        },
+        {
+          "num": 8,
+          "title": "فصل ۳۹: دل‌سوزی",
+          "file": "ch_0008.json"
+        },
+        {
+          "num": 9,
+          "title": "فصل ۴۰: هم‌خوانی عنصری؟",
+          "file": "ch_0009.json"
+        },
+        {
+          "num": 10,
+          "title": "فصل ۴۱: فلات",
+          "file": "ch_0010.json"
+        },
+        {
+          "num": 11,
+          "title": "فصل ۴۲: فکر احمقانه",
+          "file": "ch_0011.json"
+        },
+        {
+          "num": 12,
+          "title": "فصل ۴۳: پیامدها",
+          "file": "ch_0012.json"
+        },
+        {
+          "num": 13,
+          "title": "فصل ۴۴: سنگ معدن آهن تیره",
+          "file": "ch_0013.json"
+        },
+        {
+          "num": 14,
+          "title": "فصل ۴۵: کاربرد مانا",
+          "file": "ch_0014.json"
+        },
+        {
+          "num": 15,
+          "title": "فصل ۴۶: خطری بی‌صدا",
+          "file": "ch_0015.json"
+        },
+        {
+          "num": 16,
+          "title": "فصل ۴۷: هشدار",
+          "file": "ch_0016.json"
+        },
+        {
+          "num": 17,
+          "title": "فصل ۴۸: راهزن‌ها",
+          "file": "ch_0017.json"
+        },
+        {
+          "num": 18,
+          "title": "فصل ۴۹: عمل و نیت",
+          "file": "ch_0018.json"
+        },
+        {
+          "num": 19,
+          "title": "فصل ۵۰: دلیل‌ها",
+          "file": "ch_0019.json"
+        },
+        {
+          "num": 20,
+          "title": "فصل ۵۱: الکس و شانگ",
+          "file": "ch_0020.json"
+        },
+        {
+          "num": 21,
+          "title": "فصل ۵۲: منشأ چوب یخی",
+          "file": "ch_0021.json"
+        },
+        {
+          "num": 22,
+          "title": "فصل ۵۳: قمار",
+          "file": "ch_0022.json"
+        },
+        {
+          "num": 23,
+          "title": "فصل ۵۴: افسر",
+          "file": "ch_0023.json"
+        },
+        {
+          "num": 24,
+          "title": "فصل ۵۵: تازه‌واردها",
+          "file": "ch_0024.json"
+        },
+        {
+          "num": 25,
+          "title": "فصل ۵۶: پاداش",
+          "file": "ch_0025.json"
+        },
+        {
+          "num": 26,
+          "title": "فصل ۵۷: اسپارن",
+          "file": "ch_0026.json"
+        },
+        {
+          "num": 27,
+          "title": "فصل ۵۸: پول!",
+          "file": "ch_0027.json"
+        },
+        {
+          "num": 28,
+          "title": "فصل ۵۹: خط مزارع",
+          "file": "ch_0028.json"
+        },
+        {
+          "num": 29,
+          "title": "فصل ۶۰: منطقه عقاب طوفان",
+          "file": "ch_0029.json"
+        },
+        {
+          "num": 30,
+          "title": "فصل ۶۱: هم‌خوانی‌ها",
+          "file": "ch_0030.json"
+        },
+        {
+          "num": 31,
+          "title": "فصل ۶۲: بالاخره رسید",
+          "file": "ch_0031.json"
+        },
+        {
+          "num": 32,
+          "title": "فصل 32",
+          "file": "ch_0032.json"
+        }
+      ]
+    }
+  ]
 }
