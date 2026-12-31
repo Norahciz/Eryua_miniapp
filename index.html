@@ -7222,19 +7222,64 @@ function makeAppwriteRowId(rawId) {
   return String(rawId || "guest").replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 36);
 }
 
+/* V32 Appwrite Quota-Optimizer (80-90% fewer Reads/Writes + 429/402 Circuit Breaker) */
+const V32_QUOTA = {
+  SYNC_DEBOUNCE_MS: 45000,      // Coalesce rapid state saves into 1 write per 45s
+  PULL_COOLDOWN_MS: 300000,     // Skip redundant startup GET if pulled within 5 min
+  LB_CACHE_TTL_MS: 600000,      // Persist leaderboard in localStorage for 10 min
+  LB_FORCE_MIN_MS: 30000,       // Throttle manual leaderboard refresh taps to 30s
+  BACKOFF_MS: 900000,           // Pause background cloud calls 15 min on 429/402/503
+  KEY_SYNC_HASH: "eryua_v32_sync_hash",
+  KEY_SCORE_HASH: "eryua_v32_score_hash",
+  KEY_PULL_TS: "eryua_v32_pull_ts",
+  KEY_PULL_UID: "eryua_v32_pull_uid",
+  KEY_LB_CACHE: "eryua_v32_lb_cache",
+  KEY_BACKOFF: "eryua_v32_backoff_until",
+  pendingDirty: false
+};
+window.V32_QUOTA = V32_QUOTA;
+
+function v32FastHash(str) {
+  let h = 2166136261;
+  const s = String(str || "");
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36) + "_" + s.length;
+}
+
+function v32IsCloudBackedOff() {
+  try {
+    const until = Number(localStorage.getItem(V32_QUOTA.KEY_BACKOFF) || 0);
+    return until > Date.now();
+  } catch (_) { return false; }
+}
+
+function v32TriggerBackoff() {
+  try { localStorage.setItem(V32_QUOTA.KEY_BACKOFF, String(Date.now() + V32_QUOTA.BACKOFF_MS)); } catch (_) {}
+}
+
 async function appwriteFetch(path, options) {
+  if (v32IsCloudBackedOff() && !(options && options._bypassBackoff)) {
+    const err = new Error("Appwrite backoff active");
+    err.status = 429;
+    err.backedOff = true;
+    throw err;
+  }
   const headers = Object.assign({
     "X-Appwrite-Project": ERYUA_APPWRITE_CONFIG.projectId,
     "Content-Type": "application/json"
   }, (options && options.headers) || {});
   const res = await fetch(ERYUA_APPWRITE_CONFIG.endpoint + path, Object.assign({}, options || {}, { headers }));
+  const text = await res.text();
   let data = null;
-  if (res.status !== 204) {
-    try { data = await res.json(); } catch (_) {}
-  }
+  try { data = text ? JSON.parse(text) : null; } catch (_) { data = { raw: text }; }
   if (!res.ok) {
+    if (res.status === 429 || res.status === 402 || res.status === 503) v32TriggerBackoff();
     const err = new Error((data && data.message) || ("HTTP " + res.status));
     err.status = res.status;
+    err.data = data;
     throw err;
   }
   return data;
@@ -7295,26 +7340,45 @@ function restoreReaderSettingsSnapshot(snap) {
   } catch (_) {}
 }
 
-async function syncAccountSilently() {
+async function syncAccountSilently(forceWrite) {
   const acc = getActiveAccount();
-  if (!acc.userId) return;
+  if (!acc.userId) return false;
   const rowId = makeAppwriteRowId(acc.userId);
+  const payload = {
+    display_name: (acc.displayName || "خواننده اریوآ").slice(0, 255),
+    username: (acc.username || "").slice(0, 255),
+    bio: (acc.bio || "").slice(0, 2000),
+    portal_state: JSON.stringify(S),
+    reader_settings: JSON.stringify(collectReaderSettingsSnapshot())
+  };
+  const nextHash = v32FastHash(rowId + "|" + JSON.stringify(payload));
   try {
-    await appwriteUpsertRow(rowId, {
-      display_name: (acc.displayName || "خواننده اریوآ").slice(0, 255),
-      username: (acc.username || "").slice(0, 255),
-      bio: (acc.bio || "").slice(0, 2000),
-      portal_state: JSON.stringify(S),
-      reader_settings: JSON.stringify(collectReaderSettingsSnapshot())
-    });
-  } catch (_) {}
+    const prevHash = localStorage.getItem(V32_QUOTA.KEY_SYNC_HASH) || "";
+    if (!forceWrite && prevHash === nextHash) {
+      V32_QUOTA.pendingDirty = false;
+      return true;
+    }
+    await appwriteUpsertRow(rowId, payload);
+    localStorage.setItem(V32_QUOTA.KEY_SYNC_HASH, nextHash);
+    V32_QUOTA.pendingDirty = false;
+    return true;
+  } catch (_) {
+    return false;
+  }
 }
 
-async function pullAccountSilently() {
+async function pullAccountSilently(forcePull) {
   const acc = getActiveAccount();
   if (!acc.userId) return false;
   const rowId = makeAppwriteRowId(acc.userId);
   try {
+    if (!forcePull) {
+      const lastTs = Number(localStorage.getItem(V32_QUOTA.KEY_PULL_TS) || 0);
+      const lastUid = localStorage.getItem(V32_QUOTA.KEY_PULL_UID) || "";
+      if (lastUid === rowId && (Date.now() - lastTs) < V32_QUOTA.PULL_COOLDOWN_MS) {
+        return true;
+      }
+    }
     const doc = await appwriteGetRow(rowId);
     const genericNames = new Set(["خواننده اریوآ", "کاربر تلگرام", "خواننده", ""]);
     if (doc && doc.display_name && !genericNames.has(doc.display_name.trim())) {
@@ -7339,6 +7403,18 @@ async function pullAccountSilently() {
       restoreReaderSettingsSnapshot(rParsed);
     }
     saveActiveAccount(acc);
+    try {
+      localStorage.setItem(V32_QUOTA.KEY_PULL_TS, String(Date.now()));
+      localStorage.setItem(V32_QUOTA.KEY_PULL_UID, rowId);
+      const syncedSnap = {
+        display_name: (acc.displayName || "خواننده اریوآ").slice(0, 255),
+        username: (acc.username || "").slice(0, 255),
+        bio: (acc.bio || "").slice(0, 2000),
+        portal_state: JSON.stringify(S),
+        reader_settings: JSON.stringify(collectReaderSettingsSnapshot())
+      };
+      localStorage.setItem(V32_QUOTA.KEY_SYNC_HASH, v32FastHash(rowId + "|" + JSON.stringify(syncedSnap)));
+    } catch (_) {}
     renderPortal();
     return true;
   } catch (_) {
@@ -7355,15 +7431,26 @@ async function saveProfileEdits() {
   renderPortal();
   closeAccountModal();
   showToast("تغییرات پروفایل ذخیره شد");
-  await syncAccountSilently();
+  await syncAccountSilently(true);
 }
 
 function scheduleCloudAutoSync() {
   const acc = getActiveAccount();
   if (!acc.userId || !acc.autoSync) return;
+  V32_QUOTA.pendingDirty = true;
   clearTimeout(accSyncTimer);
-  accSyncTimer = setTimeout(() => { syncAccountSilently(); }, 2000);
+  accSyncTimer = setTimeout(() => { syncAccountSilently(false); }, V32_QUOTA.SYNC_DEBOUNCE_MS);
 }
+
+function v32FlushPendingSync() {
+  if (!V32_QUOTA.pendingDirty) return;
+  clearTimeout(accSyncTimer);
+  syncAccountSilently(false);
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") v32FlushPendingSync();
+});
+window.addEventListener("pagehide", v32FlushPendingSync);
 
 document.addEventListener("click", (ev) => {
   const modal = document.getElementById("eryua-account-modal");
@@ -12843,8 +12930,13 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         }
       }
 
+      const scoreHash = typeof v32FastHash === "function"
+        ? v32FastHash(rowId + "|" + JSON.stringify(Object.assign({}, sendPayload, { updated_at: "" })))
+        : "";
       try {
+        if (scoreHash && localStorage.getItem(V32_QUOTA.KEY_SCORE_HASH) === scoreHash) return;
         await upsert(sendPayload);
+        if (scoreHash) localStorage.setItem(V32_QUOTA.KEY_SCORE_HASH, scoreHash);
       } catch (err) {
         if (err && err.status === 400 && _v27TablesOk.pathsCol) {
           // Graceful fallback if optional paths_json column hasn't been added in Appwrite yet
@@ -13052,7 +13144,20 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   });
 
   async function v27FetchLeaderboard(force) {
-    if (!force && _v27LbCache.rows.length && (Date.now() - _v27LbCache.ts) < 60000) return _v27LbCache;
+    const lbTtl = (typeof V32_QUOTA !== "undefined" ? V32_QUOTA.LB_CACHE_TTL_MS : 600000);
+    const lbMinForce = (typeof V32_QUOTA !== "undefined" ? V32_QUOTA.LB_FORCE_MIN_MS : 30000);
+    if (!_v27LbCache.rows.length && typeof V32_QUOTA !== "undefined") {
+      try {
+        const saved = JSON.parse(localStorage.getItem(V32_QUOTA.KEY_LB_CACHE) || "null");
+        if (saved && Array.isArray(saved.rows) && saved.rows.length && (Date.now() - Number(saved.ts || 0)) < lbTtl) {
+          _v27LbCache = saved;
+        }
+      } catch (_) {}
+    }
+    const age = Date.now() - Number(_v27LbCache.ts || 0);
+    if (_v27LbCache.rows.length && ((!force && age < lbTtl) || (force && age < lbMinForce))) {
+      return _v27LbCache;
+    }
     const selfRow = v27BuildSelfRow();
     let rows = [];
     let source = "local";
@@ -13134,6 +13239,9 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     if (idxMe >= 0) rows[idxMe] = selfRow;
     else rows.push(selfRow);
     _v27LbCache = { ts: Date.now(), rows, source };
+    if (typeof V32_QUOTA !== "undefined" && rows.length) {
+      try { localStorage.setItem(V32_QUOTA.KEY_LB_CACHE, JSON.stringify(_v27LbCache)); } catch (_) {}
+    }
     return _v27LbCache;
   }
 
