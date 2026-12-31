@@ -12166,6 +12166,29 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 #eryua-portal .v40-prof-score{font-size:17px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
 #eryua-portal .v40-prof-sub{font-size:10px;color:var(--v26-ink-muted);line-height:1.45}
 
+
+/* ===== V42 SUPPORTERS (حامیان برتر — ESPRESSO-GOLD / ROSE-COPPER) ===== */
+#eryua-portal .v40-track-switch{grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:4px}
+#eryua-portal .v40-ts-btn{padding:8px 4px;font-size:11px;white-space:nowrap}
+@media (max-width:375px){#eryua-portal .v40-ts-btn{font-size:10.3px;padding:8px 3px}}
+#eryua-portal .v40-ts-btn.is-active.is-sup{background:rgba(200,138,91,0.18);border-color:rgba(200,138,91,0.55);color:#e0b089;box-shadow:0 2px 10px rgba(200,138,91,0.14)}
+#eryua-portal .v42-sup-intro{padding:10px 12px;border-radius:12px;background:rgba(200,138,91,0.08);border:1px solid rgba(200,138,91,0.24);font-size:11.5px;line-height:1.65;color:#d6c7bc;margin-bottom:10px}
+#eryua-portal .v42-sup-row{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:13px;background:var(--v26-surface);border:1px solid rgba(255,255,255,0.06)}
+#eryua-portal .v42-sup-row.is-top3{background:rgba(200,138,91,0.09);border-color:rgba(200,138,91,0.32)}
+#eryua-portal .v42-sup-tier{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;color:#e0b089;background:rgba(200,138,91,0.16);border:1px solid rgba(200,138,91,0.36);white-space:nowrap}
+#eryua-portal .v42-sup-top10{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:800;color:#f3ece6;background:rgba(200,138,91,0.22);border:1px solid rgba(224,176,137,0.48);white-space:nowrap}
+#eryua-portal .v42-sup-top10.is-first{color:#fef08a;background:linear-gradient(135deg,rgba(200,138,91,0.30),rgba(229,193,133,0.22));border-color:rgba(229,193,133,0.68)}
+#eryua-portal .v42-sup-note{font-size:10.5px;color:#b8aaa0;margin-top:3px;line-height:1.45}
+#eryua-portal .v42-sup-cta-wrap{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:5px}
+#eryua-portal .v42-sup-cta{width:100%;min-height:42px;border:0;border-radius:11px;background:#b87b4c;color:#0f1117;font-size:13px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+#eryua-portal .v42-sup-hint{font-size:10.5px;color:#a79b91;text-align:center}
+#eryua-portal .v42-prof-sup-card{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 13px;border-radius:13px;background:rgba(200,138,91,0.08);border:1px solid rgba(200,138,91,0.26)}
+#eryua-portal .v42-prof-sup-btn{flex:0 0 auto;padding:7px 12px;border-radius:9px;border:1px solid rgba(200,138,91,0.42);background:transparent;color:#e0b089;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.v42-modal-backdrop{position:fixed;inset:0;z-index:99992;background:rgba(6,8,12,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl}
+.v42-modal-card{width:100%;max-width:430px;max-height:88vh;overflow-y:auto;background:#13161f;border:1px solid rgba(200,138,91,0.38);border-radius:16px;padding:15px;color:#f3ece6;box-shadow:0 18px 44px rgba(0,0,0,0.55)}
+.v42-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#f3ece6;font-size:12.5px;font-family:inherit}
+.v42-chip{padding:5px 8px;border-radius:8px;border:1px solid rgba(200,138,91,0.35);background:rgba(200,138,91,0.10);color:#e0b089;font-size:10.5px;font-weight:800;cursor:pointer}
+
 </style>
 
 
@@ -13070,9 +13093,16 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         : "";
       try {
         if (scoreHash && localStorage.getItem(V32_QUOTA.KEY_SCORE_HASH) === scoreHash) return;
-        await upsert(sendPayload);
+        if (typeof window.v43GetActiveDbMode === "function" && window.v43GetActiveDbMode() === "d1" && typeof window.v43D1UpsertScore === "function") {
+          await window.v43D1UpsertScore(rowId, sendPayload);
+        } else {
+          await upsert(sendPayload);
+        }
         if (scoreHash) localStorage.setItem(V32_QUOTA.KEY_SCORE_HASH, scoreHash);
       } catch (err) {
+        if (typeof window.v43D1UpsertScore === "function") {
+          try { await window.v43D1UpsertScore(rowId, sendPayload); } catch (_) {}
+        }
         if (err && err.status === 400 && _v27TablesOk.pathsCol) {
           // Graceful fallback if optional paths_json column hasn't been added in Appwrite yet
           _v27TablesOk.pathsCol = false;
@@ -13354,16 +13384,28 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     } catch (_) {}
 
     if (!rows.length && typeof appwriteFetch === "function") {
-      if (_v27TablesOk.scores) {
+      if (typeof window.v43GetActiveDbMode === "function" && window.v43GetActiveDbMode() === "d1" && typeof window.v43D1FetchScores === "function") {
+        try {
+          const d1Rows = await window.v43D1FetchScores("overall", 50);
+          if (d1Rows && d1Rows.length) { rows = d1Rows.map(mapScoreRow); source = "d1"; }
+        } catch (_) {}
+      }
+      if (!rows.length && _v27TablesOk.scores) {
         try {
           const res = await appwriteFetch(`${v27RowsPath("eryua_game_scores")}?queries[]=${encodeURIComponent(JSON.stringify({ method: "limit", values: [20] }))}`, { method: "GET" });
-          const rawRows = (res && (res.rows || res.documents)) || [];
+          const rawRows = ((res && (res.rows || res.documents)) || []).filter(d => String(d && d.game_id || "") !== "supporter");
           if (rawRows.length) {
             source = "appwrite";
             rows = rawRows.map(mapScoreRow);
           }
         } catch (err) {
           if (err && (err.status === 404 || err.status === 400)) _v27TablesOk.scores = false;
+          if (typeof window.v43GetActiveDbMode === "function" && window.v43GetActiveDbMode() !== "appwrite" && typeof window.v43D1FetchScores === "function") {
+            try {
+              const d1Rows = await window.v43D1FetchScores("overall", 50);
+              if (d1Rows && d1Rows.length) { rows = d1Rows.map(mapScoreRow); source = "d1"; }
+            } catch (_) {}
+          }
         }
       }
       if (!rows.length) {
@@ -13556,6 +13598,9 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
   function v28RenderLeaderboardInner() {
     const _tr = window.V40_LB_TRACK || (V27_LB_TAB === "reading" ? "reading" : "gaming");
+    if (_tr === "supporters" && typeof window.v42RenderSupportersTab === "function") {
+      return window.v42RenderSupportersTab();
+    }
     const _sub = window.V40_LB_SUB || (_tr === "reading" ? "reading" : (V27_LB_TAB === "overall" ? "gaming" : V27_LB_TAB));
     const rows = (_v27LbCache.rows.length ? _v27LbCache.rows : [v27BuildSelfRow()]).slice();
     const activePath = V29_PATHS.find(p => p.id === _sub) || null;
@@ -13690,7 +13735,8 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         <div class="v40-track-switch">
           <button type="button" class="v40-ts-btn ${_tr === "gaming" ? "is-active is-game" : ""}" onclick="window.v40SetTrack('gaming')">🎮 بازیکن برتر</button>
           <button type="button" class="v40-ts-btn ${_tr === "reading" ? "is-active is-read" : ""}" onclick="window.v40SetTrack('reading')">📖 خواننده برتر</button>
-          <button type="button" class="v40-ts-btn v40-ts-ref" onclick="v27RefreshLb()" title="بروزرسانی">🔄</button>
+          <button type="button" class="v40-ts-btn ${_tr === "supporters" ? "is-active is-sup" : ""}" onclick="window.v40SetTrack('supporters')">☕ حامیان برتر</button>
+          <button type="button" class="v40-ts-btn v40-ts-ref" onclick="window.V40_LB_TRACK==='supporters'?window.v42RefreshSupporters():v27RefreshLb()" title="بروزرسانی">🔄</button>
         </div>
         ${_tr === "gaming" ? `<div class="v29-path-strip">
           ${gameSubs.map(p => `<button type="button" class="v29-path-pill ${_sub === p.id ? "is-active" : ""}" onclick="window.v40SetSub('${p.id}')">${p.icon ? p.icon + " " : ""}${p.label}</button>`).join("")}
@@ -14240,10 +14286,19 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(99,102,241,0.52);background:linear-gradient(135deg,rgba(99,102,241,0.22),rgba(139,92,246,0.12));color:#e0e7ff;" onclick="v38OpenOwnerServerMonitor()">👑 وضعیت سرورها، حجم ۳ سرور و لیمیت ماهانه</button>
           <button type="button" class="v31-admin-btn" onclick="openAdminSection('team')">👥 مدیریت ادمین‌ها</button>
           <button type="button" class="v31-admin-btn" style="border-color:rgba(245,158,11,0.42);background:rgba(245,158,11,0.12);color:#fde68a;" onclick="v37WipeMyOwnData()">🧹 پاکسازی آمار خودم</button>
+          <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(56,189,248,0.52);background:linear-gradient(135deg,rgba(14,165,233,0.16),rgba(245,158,11,0.14));color:#bae6fd;" onclick="window.v43OpenDbSwitcherModal()">🔄 تعویض سرور دیتابیس (Appwrite ⇄ D1) و همگام‌سازی</button>
+          <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(200,138,91,0.50);background:rgba(200,138,91,0.14);color:#e0b089;" onclick="window.v42OpenOwnerSupportersModal()">☕ مدیریت حامیان و ثبت حمایت جدید</button>
           <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(245,185,66,0.48);background:rgba(245,185,66,0.14);color:#fef08a;" onclick="v39OpenOwnerScoresModal()">🏆 مدیریت امتیازات کاربران و ریست لیدربورد</button>
           <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(239,68,68,0.45);background:rgba(239,68,68,0.14);color:#fecaca;" onclick="v37OpenOwnerUserModModal()">🚫 مدیریت کاربران، بن و حذف از سرور</button>` : ""}
         </div>
       </section>` : ""}
+      <aside class="v42-prof-sup-card" aria-label="حمایت اختیاری">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:12px;font-weight:800;color:#e0b089;margin-bottom:3px;">☕ همراهی با اریوآ</div>
+          <div style="font-size:11px;line-height:1.55;color:#a79b91;">اریوآ همیشه رایگان می‌ماند. اگر دوست داشتی در نگهداری آن سهیم شوی، از کافی‌بده امکانش هست.</div>
+        </div>
+        <button type="button" class="v42-prof-sup-btn" onclick="window.v42OpenDonateSheet()">مشاهده</button>
+      </aside>
     </div>`;
   };
 
@@ -16076,8 +16131,11 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   window.V40_LB_SUB   = "gaming"; // "gaming" | "duel" | <8 cat ids> | "reading"
 
   window.v40SetTrack = function(track) {
-    window.V40_LB_TRACK = track === "reading" ? "reading" : "gaming";
-    window.V40_LB_SUB = window.V40_LB_TRACK === "reading" ? "reading" : "gaming";
+    window.V40_LB_TRACK = (track === "reading" || track === "supporters") ? track : "gaming";
+    window.V40_LB_SUB = window.V40_LB_TRACK;
+    if (window.V40_LB_TRACK === "supporters" && typeof window.v42LoadSupporters === "function") {
+      window.v42LoadSupporters(false);
+    }
     if (typeof renderPortal === "function" && S.tab === "games") renderPortal();
   };
   window.v40SetSub = function(sub) {
@@ -16120,6 +16178,621 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
   // Initial refresh once DOM is ready
   setTimeout(() => { try { window.v31RefreshHeaderScore(); } catch(_) {} }, 250);
+})();
+</script>
+
+
+<script>
+/* ==========================================================================
+   ERYUA V42 — NON-INTRUSIVE SUPPORTERS SYSTEM (حامیان برتر + کافی‌بده)
+   ========================================================================== */
+(function initEryuaV42Supporters() {
+  if (window.__ERYUA_V42_INSTALLED) return;
+  window.__ERYUA_V42_INSTALLED = true;
+
+  const COFFEEBEDE_URL = "https://coffeebede.com/eryuanove";
+  const SUP_GAME_ID = "supporter";
+  const SUP_CACHE_KEY = "eryua_sup_cache_v1";
+  const SUP_CACHE_TTL_MS = 30 * 60 * 1000;
+  const OWNER_ID = "6636829652";
+
+  const V42_SUP_TIERS = [
+    { level: 1, min: 20,    toman: 20000,    title: "همراه" },
+    { level: 2, min: 70,    toman: 70000,    title: "هم‌مسیر" },
+    { level: 3, min: 200,   toman: 200000,   title: "دلگرم‌کننده" },
+    { level: 4, min: 500,   toman: 500000,   title: "پشتیبان" },
+    { level: 5, min: 1200,  toman: 1200000,  title: "تکیه‌گاه" },
+    { level: 6, min: 2500,  toman: 2500000,  title: "یاور پایدار" },
+    { level: 7, min: 5000,  toman: 5000000,  title: "حامی ارشد" },
+    { level: 8, min: 10000, toman: 10000000, title: "حامی ماندگار" }
+  ];
+
+  const V42_SUP_TOP10 = [
+    "حامی نخست", "یاور ارشد", "پشتیبان برتر", "همراه ممتاز", "یار پیشتاز",
+    "حامی برجسته", "تکیه‌گاه استوار", "هم‌مسیر شاخص", "پشتیبان ثابت", "همراه گرامی"
+  ];
+
+  const _toFa = n => (typeof toFa === "function" ? toFa(n) : String(n));
+  const _esc = s => (typeof escHtml === "function" ? escHtml(String(s == null ? "" : s)) : String(s == null ? "" : s));
+  const _isOwner = () => (typeof window.v37IsOwnerOnly === "function" ? window.v37IsOwnerOnly() : false);
+  const _calcScore = toman => Math.max(0, Math.floor(Number(toman || 0) / 1000));
+
+  function v42GetSupTier(score) {
+    const s = Number(score || 0);
+    let cur = null;
+    for (let i = V42_SUP_TIERS.length - 1; i >= 0; i--) {
+      if (s >= V42_SUP_TIERS[i].min) { cur = V42_SUP_TIERS[i]; break; }
+    }
+    return cur || { level: 0, min: 0, toman: 0, title: "حامی" };
+  }
+
+  function v42PackMeta(meta) {
+    const copy = Object.assign({}, meta);
+    if (Array.isArray(copy.h)) copy.h = copy.h.slice(-15);
+    let s = JSON.stringify(copy);
+    while (s.length > 980 && Array.isArray(copy.h) && copy.h.length > 1) {
+      copy.h.shift();
+      s = JSON.stringify(copy);
+    }
+    return s.slice(0, 1020);
+  }
+
+  function v42RowsPath() {
+    const db = (typeof ERYUA_APPWRITE_CONFIG !== "undefined" && ERYUA_APPWRITE_CONFIG.databaseId) || "eryua_db";
+    return `/tablesdb/${encodeURIComponent(db)}/tables/${encodeURIComponent("eryua_game_scores")}/rows`;
+  }
+
+  let _supCache = { ts: 0, rows: [], loading: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(SUP_CACHE_KEY) || "null");
+    if (saved && Array.isArray(saved.rows)) _supCache = { ts: Number(saved.ts || 0), rows: saved.rows, loading: false };
+  } catch (_) {}
+
+  function v42SaveCache(rows) {
+    _supCache = { ts: Date.now(), rows: rows.slice(), loading: false };
+    try { localStorage.setItem(SUP_CACHE_KEY, JSON.stringify({ ts: _supCache.ts, rows: _supCache.rows })); } catch (_) {}
+  }
+
+  function v42ParseSupRow(d) {
+    let meta = {};
+    try { meta = typeof d.paths_json === "string" ? JSON.parse(d.paths_json) : (d.paths_json || {}); } catch (_) {}
+    const toman = Math.max(0, Math.round(Number(meta.t || 0)));
+    const score = meta.s != null ? Math.max(0, Math.round(Number(meta.s))) : Math.max(_calcScore(toman), Number(d.total_score || 0));
+    const tgId = String(d.user_id || d.$id || "").replace(/^sup_/, "");
+    return {
+      rowId: String(d.$id || ("sup_" + tgId)),
+      tgId,
+      name: String(meta.n || d.display_name || "حامی اریوآ").trim(),
+      avatar: String(meta.av || ""),
+      toman,
+      score,
+      anon: Number(meta.a || 0) === 1,
+      note: String(meta.m || "").slice(0, 60),
+      ua: String(meta.ua || (d.updated_at || "").slice(0, 10)),
+      history: Array.isArray(meta.h) ? meta.h : []
+    };
+  }
+
+  window.v42LoadSupporters = async function(force) {
+    const age = Date.now() - Number(_supCache.ts || 0);
+    if (!force && _supCache.rows.length && age < SUP_CACHE_TTL_MS) return _supCache.rows;
+    if (_supCache.loading || typeof appwriteFetch !== "function") return _supCache.rows;
+    _supCache.loading = true;
+    try {
+      const q1 = encodeURIComponent(JSON.stringify({ method: "equal", attribute: "game_id", values: [SUP_GAME_ID] }));
+      const q2 = encodeURIComponent(JSON.stringify({ method: "limit", values: [50] }));
+      const res = await appwriteFetch(`${v42RowsPath()}?queries[]=${q1}&queries[]=${q2}`, { method: "GET" });
+      const raw = (res && (res.rows || res.documents)) || [];
+      const parsed = raw
+        .filter(d => String(d && d.game_id || "") === SUP_GAME_ID)
+        .map(v42ParseSupRow)
+        .filter(x => x.score > 0 || x.toman > 0)
+        .sort((a, b) => (b.score - a.score) || (b.toman - a.toman) || (b.history.length - a.history.length));
+      v42SaveCache(parsed);
+    } catch (_) {
+      _supCache.loading = false;
+    }
+    const lbEl = document.getElementById("v27-lb-container");
+    if (lbEl && window.V40_LB_TRACK === "supporters") lbEl.innerHTML = window.v42RenderSupportersTab();
+    return _supCache.rows;
+  };
+
+  window.v42RefreshSupporters = function() {
+    window.v42LoadSupporters(true);
+    if (typeof showToast === "function") showToast("در حال بروزرسانی فهرست حامیان...");
+  };
+
+  /* Render 3rd Tab: ☕ حامیان برتر */
+  window.v42RenderSupportersTab = function() {
+    const rows = _supCache.rows || [];
+    if (!_supCache.ts && !_supCache.loading) {
+      setTimeout(() => window.v42LoadSupporters(false), 30);
+    }
+    const listHtml = rows.length
+      ? rows.map((u, idx) => {
+          const tier = v42GetSupTier(u.score);
+          const topTitle = idx < 10 ? V42_SUP_TOP10[idx] : "";
+          const shownName = u.anon ? "حامی ناشناس" : (u.name || "حامی اریوآ");
+          const avHtml = u.anon
+            ? `<div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(200,138,91,0.14);border:1.5px solid rgba(200,138,91,0.38);color:#e0b089;font-size:15px;flex-shrink:0;">☕</div>`
+            : (typeof window.v37RenderAvatar === "function" ? window.v37RenderAvatar(u.avatar, shownName) : "");
+          return `<div class="v42-sup-row ${idx < 3 ? "is-top3" : ""}">
+            <div class="v27-rank-num r${idx < 3 ? idx + 1 : 0}" dir="ltr">${idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + _toFa(idx + 1)}</div>
+            ${avHtml}
+            <div style="flex:1;min-width:0;">
+              <div class="v40-lb-name-row">
+                <b style="font-size:12.5px;color:#f3ece6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_esc(shownName)}</b>
+              </div>
+              <div class="v40-lb-badges-row">
+                ${topTitle ? `<span class="v42-sup-top10 ${idx === 0 ? "is-first" : ""}">${idx === 0 ? "👑" : "✦"} ${topTitle}</span>` : ""}
+                <span class="v42-sup-tier">☕ ${tier.title}</span>
+              </div>
+              ${u.note && !u.anon ? `<div class="v42-sup-note">«${_esc(u.note)}»</div>` : ""}
+            </div>
+            <div style="text-align:left;white-space:nowrap;">
+              <div style="font-size:12px;font-weight:900;color:#e0b089;">${_toFa(u.score)} امتیاز</div>
+              <div style="font-size:9.5px;color:#a79b91;">حامی</div>
+            </div>
+          </div>`;
+        }).join("")
+      : `<div style="padding:18px 12px;border-radius:13px;background:var(--v26-surface);border:1px dashed rgba(200,138,91,0.32);text-align:center;font-size:11.5px;color:#a79b91;line-height:1.7;">
+          ${_supCache.loading ? "در حال دریافت فهرست حامیان..." : "هنوز نامی اینجا ثبت نشده است. اگر دوست داشتی، می‌توانی اولین همراه این فهرست باشی."}
+        </div>`;
+
+    return `
+      <div class="v42-sup-intro">
+        این بخش برای تشکر از کسانی است که با میل خودشان همراه هزینه‌های نگهداری اریوآ شده‌اند. امتیاز حامی کاملاً جدا از رتبه‌های مطالعه و بازی است و تمام امکانات اپ برای همه آزاد می‌ماند.
+      </div>
+      <div class="v27-lb-list">${listHtml}</div>
+      <div class="v42-sup-cta-wrap">
+        <button type="button" class="v42-sup-cta" onclick="window.v42OpenDonateSheet()">☕ حمایت از اریوآ</button>
+        <div class="v42-sup-hint">اختیاری · هر ۱٬۰۰۰ تومان = ۱ امتیاز حامی · امکان ثبت به‌صورت ناشناس</div>
+      </div>`;
+  };
+
+  /* Clean Pre-Redirect Helper Modal (User-Initiated Only) */
+  window.v42OpenDonateSheet = function() {
+    const old = document.getElementById("v42-donate-modal");
+    if (old) old.remove();
+    const acc = typeof getActiveAccount === "function" ? getActiveAccount() : {};
+    const tgId = String((window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user && window.Telegram.WebApp.initDataUnsafe.user.id) || acc.userId || "").replace(/[^0-9]/g, "");
+    const div = document.createElement("div");
+    div.id = "v42-donate-modal";
+    div.className = "v42-modal-backdrop";
+    div.onclick = e => { if (e.target === div) div.remove(); };
+    div.innerHTML = `<div class="v42-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <b style="font-size:14px;color:#e0b089;">☕ همراهی با اریوآ</b>
+        <button type="button" onclick="document.getElementById('v42-donate-modal').remove()" style="background:none;border:0;color:#a79b91;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:12px;line-height:1.7;color:#d6c7bc;">
+        حمایت کاملاً اختیاری است و هیچ تاثیری روی رنک مطالعه یا گیم ندارد. برای ثبت شدن امتیاز حامی (هر ۱٬۰۰۰ تومان = ۱ امتیاز)، کافی است در بخش «نام» صفحه کافی‌بده آیدی عددی تلگرام خودت را بنویسی:
+      </p>
+      ${tgId ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(200,138,91,0.10);border:1px solid rgba(200,138,91,0.32);margin-bottom:12px;">
+        <span style="font-size:11.5px;color:#e0b089;" dir="ltr">TG: ${tgId}</span>
+        <button type="button" class="v42-chip" onclick="navigator.clipboard&&navigator.clipboard.writeText('${tgId}');if(typeof showToast==='function')showToast('آیدی تلگرام کپی شد');">📋 کپی آیدی</button>
+      </div>` : ""}
+      <button type="button" class="v42-sup-cta" onclick="window.v42LaunchCoffeebede()">☕ باز کردن صفحه کافی‌بده اریوآ</button>
+      <div style="font-size:10.5px;color:#a79b91;text-align:center;margin-top:8px;">اگر ترجیح می‌دهی اسمت عمومی نباشد، می‌توانی به‌صورت «حامی ناشناس» ثبت شوی.</div>
+    </div>`;
+    document.body.appendChild(div);
+  };
+
+  window.v42LaunchCoffeebede = function() {
+    try {
+      if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openLink === "function") {
+        window.Telegram.WebApp.openLink(COFFEEBEDE_URL, { try_instant_view: false });
+      } else {
+        window.open(COFFEEBEDE_URL, "_blank", "noopener,noreferrer");
+      }
+    } catch (_) {
+      window.open(COFFEEBEDE_URL, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  /* Owner-Only (6636829652) Supporter Management Modal */
+  window.v42OpenOwnerSupportersModal = async function() {
+    if (!_isOwner()) return;
+    const old = document.getElementById("v42-owner-sup-modal");
+    if (old) old.remove();
+    await window.v42LoadSupporters(true);
+    const div = document.createElement("div");
+    div.id = "v42-owner-sup-modal";
+    div.className = "v42-modal-backdrop";
+    div.onclick = e => { if (e.target === div) div.remove(); };
+    div.innerHTML = `<div class="v42-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <b style="font-size:13.5px;color:#e0b089;">☕ مدیریت حامیان و ثبت حمایت جدید</b>
+        <button type="button" onclick="document.getElementById('v42-owner-sup-modal').remove()" style="background:none;border:0;color:#a79b91;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div style="display:grid;gap:8px;margin-bottom:12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+          <input id="v42-f-tgid" class="v42-inp" placeholder="آیدی عددی تلگرام" inputmode="numeric" dir="ltr" />
+          <input id="v42-f-name" class="v42-inp" placeholder="نام نمایشی حامی" />
+        </div>
+        <input id="v42-f-toman" class="v42-inp" placeholder="مبلغ حمایت (تومان)" inputmode="numeric" dir="ltr" oninput="window.v42UpdatePreview()" />
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          ${[[70000,"۷۰K"],[120000,"۱۲۰K"],[160000,"۱۶۰K"],[270000,"۲۷۰K"],[1150000,"۱.۱۵M"],[1200000,"۱.۲M"]].map(([v,lbl]) =>
+            `<button type="button" class="v42-chip" onclick="document.getElementById('v42-f-toman').value='${v}';window.v42UpdatePreview();">${lbl}</button>`
+          ).join("")}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+          <select id="v42-f-mode" class="v42-inp" onchange="window.v42UpdatePreview()">
+            <option value="add">افزودن به مبلغ قبلی (تجمعی)</option>
+            <option value="set">جایگزینی کل مبلغ</option>
+          </select>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;padding:0 6px;cursor:pointer;">
+            <input type="checkbox" id="v42-f-anon" /> حامی ناشناس
+          </label>
+        </div>
+        <input id="v42-f-note" class="v42-inp" placeholder="یادداشت کوتاه اختیاری (حداکثر ۶۰ کاراکتر)" maxlength="60" />
+        <div id="v42-f-preview" style="font-size:11px;color:#e0b089;padding:6px 9px;border-radius:8px;background:rgba(200,138,91,0.10);">امتیاز حامی: ۰ · سطح: همراه</div>
+        <button type="button" class="v42-sup-cta" onclick="window.v42SaveSupporterFromForm()">✅ ثبت / بروزرسانی حامی</button>
+      </div>
+      <div style="font-size:11.5px;font-weight:800;color:#d6c7bc;margin:10px 0 6px;">فهرست حامیان ثبت‌شده (${_toFa(_supCache.rows.length)})</div>
+      <div id="v42-owner-sup-list" style="display:flex;flex-direction:column;gap:6px;">${window.v42RenderOwnerSupList()}</div>
+    </div>`;
+    document.body.appendChild(div);
+  };
+
+  window.v42UpdatePreview = function() {
+    const el = document.getElementById("v42-f-preview");
+    if (!el) return;
+    const amt = Math.max(0, Math.round(Number((document.getElementById("v42-f-toman") || {}).value || 0)));
+    const sc = _calcScore(amt);
+    const tier = v42GetSupTier(sc);
+    el.textContent = `امتیاز این مبلغ: ${_toFa(sc)} امتیاز حامی · سطح معادل: ${tier.title}`;
+  };
+
+  window.v42RenderOwnerSupList = function() {
+    const rows = _supCache.rows || [];
+    if (!rows.length) return `<div style="font-size:11px;color:#a79b91;text-align:center;padding:10px;">هنوز حامی ثبت نشده است.</div>`;
+    return rows.map(u => `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 9px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:12px;font-weight:800;">${_esc(u.name)} ${u.anon ? "<span style='font-size:10px;color:#a79b91;'>(ناشناس)</span>" : ""}</div>
+        <div style="font-size:10px;color:#a79b91;" dir="ltr">ID: ${u.tgId} · ${u.toman.toLocaleString("en-US")} T · ${u.score} pts</div>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="v42-chip" onclick="window.v42FillOwnerForm('${u.tgId}')">✏️</button>
+        <button type="button" class="v42-chip" style="border-color:rgba(239,68,68,0.45);color:#fca5a5;" onclick="window.v42DeleteSupporter('${u.rowId}','${_esc(u.name)}')">🗑️</button>
+      </div>
+    </div>`).join("");
+  };
+
+  window.v42FillOwnerForm = function(tgId) {
+    const u = (_supCache.rows || []).find(x => x.tgId === String(tgId));
+    if (!u) return;
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+    set("v42-f-tgid", u.tgId);
+    set("v42-f-name", u.name);
+    set("v42-f-toman", u.toman);
+    set("v42-f-mode", "set");
+    set("v42-f-note", u.note || "");
+    const cb = document.getElementById("v42-f-anon");
+    if (cb) cb.checked = !!u.anon;
+    window.v42UpdatePreview();
+  };
+
+  window.v42SaveSupporterFromForm = async function() {
+    if (!_isOwner()) return;
+    const tgId = String((document.getElementById("v42-f-tgid") || {}).value || "").replace(/[^0-9]/g, "");
+    const name = String((document.getElementById("v42-f-name") || {}).value || "").trim() || "حامی اریوآ";
+    const inputAmt = Math.max(0, Math.round(Number((document.getElementById("v42-f-toman") || {}).value || 0)));
+    const mode = String((document.getElementById("v42-f-mode") || {}).value || "add");
+    const anon = !!(document.getElementById("v42-f-anon") || {}).checked;
+    const note = String((document.getElementById("v42-f-note") || {}).value || "").trim().slice(0, 60);
+    if (!tgId || inputAmt <= 0) {
+      if (typeof showToast === "function") showToast("آیدی عددی تلگرام و مبلغ معتبر وارد کن.");
+      return;
+    }
+    const rowId = "sup_" + tgId;
+    const existing = (_supCache.rows || []).find(x => x.tgId === tgId);
+    const totalToman = (mode === "add" && existing) ? (existing.toman + inputAmt) : inputAmt;
+    const supScore = _calcScore(totalToman);
+    const today = new Date().toISOString().slice(0, 10);
+    const hist = existing && Array.isArray(existing.history) ? existing.history.slice() : [];
+    hist.push({ d: today, x: inputAmt, c: mode === "set" ? "SET" : "CB" });
+    const meta = { _v: 1, n: name.slice(0, 80), t: totalToman, s: supScore, a: anon ? 1 : 0, m: note, b: OWNER_ID, ua: today, h: hist };
+    const payload = {
+      user_id: tgId,
+      display_name: name.slice(0, 120),
+      game_id: SUP_GAME_ID,
+      elo: 1000, wins: 0, losses: 0, win_streak: 0, power_best: 0, wisdom_best: 0, read_chs: 0,
+      total_score: supScore,
+      fav_fighter: v42GetSupTier(supScore).title,
+      paths_json: v42PackMeta(meta),
+      updated_at: new Date().toISOString()
+    };
+    try {
+      try {
+        await appwriteFetch(`${v42RowsPath()}/${encodeURIComponent(rowId)}`, { method: "PATCH", body: JSON.stringify({ data: payload }) });
+      } catch (e1) {
+        if (e1 && e1.status === 404) {
+          await appwriteFetch(v42RowsPath(), { method: "POST", body: JSON.stringify({ rowId, data: payload }) });
+        } else { throw e1; }
+      }
+      const nextRows = (_supCache.rows || []).filter(x => x.tgId !== tgId);
+      nextRows.push(v42ParseSupRow(Object.assign({ $id: rowId }, payload)));
+      nextRows.sort((a, b) => (b.score - a.score) || (b.toman - a.toman));
+      v42SaveCache(nextRows);
+      const listEl = document.getElementById("v42-owner-sup-list");
+      if (listEl) listEl.innerHTML = window.v42RenderOwnerSupList();
+      if (typeof showToast === "function") showToast(`حامی ثبت شد (${_toFa(supScore)} امتیاز حامی)`);
+    } catch (err) {
+      if (typeof showToast === "function") showToast("خطا در ذخیره حامی روی Appwrite.");
+    }
+  };
+
+  window.v42DeleteSupporter = function(rowId, name) {
+    if (!_isOwner()) return;
+    const doDel = async () => {
+      try {
+        await appwriteFetch(`${v42RowsPath()}/${encodeURIComponent(rowId)}`, { method: "DELETE" });
+        const nextRows = (_supCache.rows || []).filter(x => x.rowId !== rowId);
+        v42SaveCache(nextRows);
+        const listEl = document.getElementById("v42-owner-sup-list");
+        if (listEl) listEl.innerHTML = window.v42RenderOwnerSupList();
+        if (typeof showToast === "function") showToast("ردیف حامی حذف شد.");
+      } catch (_) {
+        if (typeof showToast === "function") showToast("خطا در حذف ردیف حامی.");
+      }
+    };
+    if (typeof window.v39Confirm === "function") {
+      window.v39Confirm("🗑️ حذف حامی", `ردیف حامی «${name}» از فهرست حذف شود؟`, "حذف کن", doDel);
+    } else {
+      doDel();
+    }
+  };
+})();
+</script>
+
+
+<script>
+/* ==========================================================================
+   ERYUA V43 — CLOUDFLARE D1 FAILOVER ROUTER, OWNER DB SWITCHER & SAFE MERGE
+   ========================================================================== */
+(function initEryuaV43DbFailover() {
+  if (window.__ERYUA_V43_INSTALLED) return;
+  window.__ERYUA_V43_INSTALLED = true;
+
+  const WORKER_BASE = ((window.ERYUA_PVP_CONFIG && window.ERYUA_PVP_CONFIG.httpUrl) || "https://eryua-pvp-server.nnot.workers.dev").replace(/\/+$/, "");
+  const CFG_CACHE_KEY = "eryua_v43_db_mode_cache";
+  const CFG_TTL_MS = 5 * 60 * 1000;
+  const OWNER_ID = "6636829652";
+
+  const _isOwner = () => (typeof window.v37IsOwnerOnly === "function" ? window.v37IsOwnerOnly() : false);
+  const _toFa = n => (typeof toFa === "function" ? toFa(n) : String(n));
+
+  let _cfg = { mode: "auto", ts: 0, pending: 0, totalRows: 0, d1Ready: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(CFG_CACHE_KEY) || "null");
+    if (saved && saved.mode) _cfg = Object.assign(_cfg, saved);
+  } catch (_) {}
+
+  window.v43GetActiveDbMode = function() {
+    return _cfg.mode || "auto";
+  };
+
+  window.v43FetchDbConfig = async function(force) {
+    if (!force && _cfg.ts && (Date.now() - _cfg.ts) < CFG_TTL_MS) return _cfg;
+    try {
+      const resp = await fetch(`${WORKER_BASE}/db/config`, { method: "GET" });
+      if (!resp.ok) { _cfg.d1Ready = false; return _cfg; }
+      const data = await resp.json();
+      if (data && data.ok) {
+        _cfg = {
+          mode: data.db_mode || "auto",
+          ts: Date.now(),
+          pending: Number(data.pending_sync || 0),
+          totalRows: Number(data.total_rows || 0),
+          d1Ready: true
+        };
+        try { localStorage.setItem(CFG_CACHE_KEY, JSON.stringify(_cfg)); } catch (_) {}
+      }
+    } catch (_) {
+      _cfg.d1Ready = false;
+    }
+    return _cfg;
+  };
+
+  window.v43D1UpsertScore = async function(rowId, payload, extra) {
+    const body = Object.assign({ rowId, data: payload }, extra || {});
+    const headers = { "Content-Type": "application/json" };
+    if (_isOwner()) headers["X-Owner-Id"] = OWNER_ID;
+    const resp = await fetch(`${WORKER_BASE}/db/upsert`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body)
+    });
+    if (!resp.ok) throw new Error("D1_UPSERT_FAILED_" + resp.status);
+    return resp.json();
+  };
+
+  window.v43D1FetchScores = async function(gameId, limit) {
+    const resp = await fetch(`${WORKER_BASE}/db/scores?game_id=${encodeURIComponent(gameId || "overall")}&limit=${Number(limit || 50)}`);
+    if (!resp.ok) return [];
+    const data = await resp.json();
+    return (data && data.ok && Array.isArray(data.rows)) ? data.rows : [];
+  };
+
+  function v43SafeMergePaths(appStr, d1Str) {
+    let a = {}, b = {};
+    try { a = typeof appStr === "string" ? JSON.parse(appStr) : (appStr || {}); } catch (_) {}
+    try { b = typeof d1Str === "string" ? JSON.parse(d1Str) : (d1Str || {}); } catch (_) {}
+    const out = Object.assign({}, a, b);
+    if (a._r != null || b._r != null) out._r = Math.max(Number(a._r || 0), Number(b._r || 0));
+    if (a._g != null || b._g != null) out._g = Math.max(Number(a._g || 0), Number(b._g || 0));
+    for (const k of ["wisdom","power","luck","refinement","survival","agility","cultivation","deception"]) {
+      const pa = a[k], pb = b[k];
+      if (pa && pb && typeof pa === "object" && typeof pb === "object") {
+        out[k] = {
+          b: Math.max(Number(pa.b || 0), Number(pb.b || 0)),
+          w: Math.max(Number(pa.w || 0), Number(pb.w || 0)),
+          m: Math.max(Number(pa.m || 0), Number(pb.m || 0))
+        };
+      }
+    }
+    return JSON.stringify(out).slice(0, 1020);
+  }
+
+  /* Owner-Only Global DB Switcher + Safe MAX-Merge Sync-Back Modal */
+  window.v43OpenDbSwitcherModal = async function() {
+    if (!_isOwner()) return;
+    const old = document.getElementById("v43-db-modal");
+    if (old) old.remove();
+    await window.v43FetchDbConfig(true);
+    const modeLabel = _cfg.mode === "d1" ? "🟧 Cloudflare D1 (اجباری)" : (_cfg.mode === "appwrite" ? "🟦 Appwrite (اجباری)" : "⚡ خودکار (Appwrite اصلی + پشتیبان D1)");
+    const div = document.createElement("div");
+    div.id = "v43-db-modal";
+    div.className = "v42-modal-backdrop";
+    div.onclick = e => { if (e.target === div) div.remove(); };
+    div.innerHTML = `<div class="v42-modal-card" style="border-color:rgba(56,189,248,0.45);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <b style="font-size:13.5px;color:#bae6fd;">🔄 مدیریت و تعویض سرور دیتابیس</b>
+        <button type="button" onclick="document.getElementById('v43-db-modal').remove()" style="background:none;border:0;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div style="padding:10px 11px;border-radius:11px;background:rgba(14,165,233,0.10);border:1px solid rgba(56,189,248,0.28);font-size:11.5px;line-height:1.7;margin-bottom:10px;">
+        <div>وضعیت اتصال D1 کلودفلر: <b>${_cfg.d1Ready ? "🟢 متصل و آماده" : "🟠 هنوز دیتابیس D1 به Worker وصل نشده"}</b></div>
+        <div>حالت فعلی کل کاربران: <b>${modeLabel}</b></div>
+        <div>ردیف‌های ذخیره در D1: <b>${_toFa(_cfg.totalRows)}</b> · منتظر برگشت به Appwrite: <b style="color:#fcd34d;">${_toFa(_cfg.pending)}</b></div>
+      </div>
+
+      <div style="font-size:11px;color:#cbd5e1;margin-bottom:6px;font-weight:800;">انتخاب سرور فعال برای همه کاربران (بدون نیاز به آپدیت گیت‌هاب):</div>
+      <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:12px;">
+        <button type="button" class="v42-chip" style="padding:9px;font-size:12px;${_cfg.mode === "auto" ? "border-color:#38bdf8;background:rgba(56,189,248,0.22);color:#e0f2fe;" : ""}" onclick="window.v43SetGlobalDbMode('auto')">⚡ حالت خودکار (Appwrite اصلی · هنگام پر شدن سقف ← D1)</button>
+        <button type="button" class="v42-chip" style="padding:9px;font-size:12px;${_cfg.mode === "d1" ? "border-color:#f59e0b;background:rgba(245,158,11,0.22);color:#fef3c7;" : ""}" onclick="window.v43SetGlobalDbMode('d1')">🟧 جابه‌جایی دستی به Cloudflare D1 (SQLite)</button>
+        <button type="button" class="v42-chip" style="padding:9px;font-size:12px;${_cfg.mode === "appwrite" ? "border-color:#60a5fa;background:rgba(37,99,235,0.22);color:#dbeafe;" : ""}" onclick="window.v43SetGlobalDbMode('appwrite')">🟦 برگشت دستی به Appwrite</button>
+      </div>
+
+      <div style="display:grid;gap:7px;">
+        <button type="button" class="v42-sup-cta" style="background:#0284c7;color:#f8fafc;" onclick="window.v43SyncD1BackToAppwrite()">🔁 همگام‌سازی امن D1 به Appwrite (${_toFa(_cfg.pending)} ردیف)</button>
+        <button type="button" class="v42-chip" style="padding:9px;font-size:11.5px;" onclick="window.v43DownloadD1Backup()">💾 دانلود بکاپ دستی دیتابیس D1 (JSON)</button>
+      </div>
+      <div id="v43-sync-log" style="font-size:10.5px;color:#94a3b8;margin-top:8px;line-height:1.55;"></div>
+    </div>`;
+    document.body.appendChild(div);
+  };
+
+  window.v43SetGlobalDbMode = async function(mode) {
+    if (!_isOwner()) return;
+    try {
+      const resp = await fetch(`${WORKER_BASE}/db/config`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Owner-Id": OWNER_ID },
+        body: JSON.stringify({ db_mode: mode, owner_id: OWNER_ID })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        if (typeof showToast === "function") showToast("ابتدا دیتابیس D1 را به Worker کلودفلر متصل کن.");
+        return;
+      }
+      _cfg.mode = data.db_mode;
+      _cfg.ts = Date.now();
+      _cfg.d1Ready = true;
+      try { localStorage.setItem(CFG_CACHE_KEY, JSON.stringify(_cfg)); } catch (_) {}
+      if (typeof showToast === "function") showToast("حالت دیتابیس برای کل کاربران تغییر کرد.");
+      window.v43OpenDbSwitcherModal();
+    } catch (_) {
+      if (typeof showToast === "function") showToast("خطا در ارتباط با سرور کلودفلر.");
+    }
+  };
+
+  window.v43SyncD1BackToAppwrite = async function() {
+    if (!_isOwner() || typeof appwriteFetch !== "function") return;
+    const logEl = document.getElementById("v43-sync-log");
+    if (logEl) logEl.textContent = "در حال دریافت ردیف‌های منتظر همگام‌سازی از D1...";
+    try {
+      const resp = await fetch(`${WORKER_BASE}/db/sync-pending`, {
+        method: "GET",
+        headers: { "X-Owner-Id": OWNER_ID }
+      });
+      const data = await resp.json();
+      const rows = (data && data.ok && Array.isArray(data.rows)) ? data.rows : [];
+      if (!rows.length) {
+        if (logEl) logEl.textContent = "هیچ ردیف همگام‌نشده‌ای در D1 وجود ندارد.";
+        return;
+      }
+      const db = (typeof ERYUA_APPWRITE_CONFIG !== "undefined" && ERYUA_APPWRITE_CONFIG.databaseId) || "eryua_db";
+      const basePath = `/tablesdb/${encodeURIComponent(db)}/tables/${encodeURIComponent("eryua_game_scores")}/rows`;
+      const syncedIds = [];
+      for (const r of rows) {
+        const rid = String(r.row_id);
+        let merged = {
+          user_id: r.user_id,
+          display_name: r.display_name,
+          game_id: r.game_id,
+          elo: Number(r.elo || 1000),
+          wins: Number(r.wins || 0),
+          losses: Number(r.losses || 0),
+          win_streak: Number(r.win_streak || 0),
+          power_best: Number(r.power_best || 0),
+          wisdom_best: Number(r.wisdom_best || 0),
+          read_chs: Number(r.read_chs || 0),
+          total_score: Number(r.total_score || 0),
+          fav_fighter: r.fav_fighter || "",
+          paths_json: r.paths_json || "{}",
+          updated_at: new Date().toISOString()
+        };
+        try {
+          const cur = await appwriteFetch(`${basePath}/${encodeURIComponent(rid)}`, { method: "GET" });
+          if (cur && r.game_id !== "supporter") {
+            merged.elo = Math.max(Number(cur.elo || 1000), merged.elo);
+            merged.wins = Math.max(Number(cur.wins || 0), merged.wins);
+            merged.losses = Math.max(Number(cur.losses || 0), merged.losses);
+            merged.win_streak = Math.max(Number(cur.win_streak || 0), merged.win_streak);
+            merged.power_best = Math.max(Number(cur.power_best || 0), merged.power_best);
+            merged.wisdom_best = Math.max(Number(cur.wisdom_best || 0), merged.wisdom_best);
+            merged.read_chs = Math.max(Number(cur.read_chs || 0), merged.read_chs);
+            merged.total_score = Math.max(Number(cur.total_score || 0), merged.total_score);
+            merged.paths_json = v43SafeMergePaths(cur.paths_json, merged.paths_json);
+          }
+          await appwriteFetch(`${basePath}/${encodeURIComponent(rid)}`, { method: "PATCH", body: JSON.stringify({ data: merged }) });
+          syncedIds.push(rid);
+        } catch (e1) {
+          if (e1 && e1.status === 404) {
+            await appwriteFetch(basePath, { method: "POST", body: JSON.stringify({ rowId: rid, data: merged }) });
+            syncedIds.push(rid);
+          }
+        }
+      }
+      if (syncedIds.length) {
+        await fetch(`${WORKER_BASE}/db/mark-synced`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Owner-Id": OWNER_ID },
+          body: JSON.stringify({ row_ids: syncedIds, owner_id: OWNER_ID })
+        });
+      }
+      if (logEl) logEl.textContent = `✅ ${_toFa(syncedIds.length)} ردیف با قانون MAX-Merge امن به Appwrite برگردانده شد.`;
+      await window.v43FetchDbConfig(true);
+    } catch (_) {
+      if (logEl) logEl.textContent = "خطا در همگام‌سازی (مطمئن شو سقف Appwrite باز شده است).";
+    }
+  };
+
+  window.v43DownloadD1Backup = async function() {
+    if (!_isOwner()) return;
+    try {
+      const resp = await fetch(`${WORKER_BASE}/db/export`, { headers: { "X-Owner-Id": OWNER_ID } });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        if (typeof showToast === "function") showToast("خروجی D1 در دسترس نیست.");
+        return;
+      }
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `eryua-d1-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (typeof showToast === "function") showToast("فایل بکاپ D1 دانلود شد.");
+    } catch (_) {
+      if (typeof showToast === "function") showToast("خطا در دانلود بکاپ D1.");
+    }
+  };
+
+  // Lazy non-blocking config sync 2s after boot (cached 5 min)
+  setTimeout(() => { window.v43FetchDbConfig(false); }, 2000);
 })();
 </script>
 
