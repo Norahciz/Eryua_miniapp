@@ -2209,8 +2209,9 @@ html, body {
         <button type="button" class="p-account-pill" id="p-quick-reader-btn" onclick="switchToReaderWorld()" aria-label="کتاب‌خوان">📖 کتاب‌خوان</button>
         <div class="p-mastery-wrap" id="p-mastery-wrap">
           <button type="button" class="p-pill-stat p-mastery-btn" id="p-wisdom-pill" title="امتیاز کل و سطح تسلط" aria-expanded="false" onclick="if(window.v31ToggleMasteryMenu)window.v31ToggleMasteryMenu(event)">
-            <span>🏆</span>
-            <span id="p-wisdom-val">۰</span>
+            <span class="v40-dp-seg v40-dp-read">📖 <span id="p-read-val">۰</span></span>
+            <span class="v40-dp-div">|</span>
+            <span class="v40-dp-seg v40-dp-game">🎮 <span id="p-wisdom-val">۰</span></span>
             <span class="p-mastery-caret">▾</span>
           </button>
           <div class="p-mastery-menu" id="p-mastery-menu" hidden></div>
@@ -3290,9 +3291,9 @@ const DEFAULT_STATE = {
   arenaSub: "duel",
   qaMode: "mcq",
   profileShelf: "reading",
-  wisdom: 240,
-  streak: 4,
-  badges: ["آغازگر"],
+  wisdom: 0,
+  streak: 0,
+  badges: [],
   maxRead: {},
   lastRead: { novelId: "", ch: 1 },
   shelves: {},
@@ -12128,6 +12129,42 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 24px; text-align: center; color: #f8fafc; direction: rtl;
 }
+
+/* ===== V40 DUAL-TRACK RANKING & TOP-10 TITLES (360px SAFE) ===== */
+#eryua-portal .v40-dual-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;max-width:142px;overflow:hidden}
+#eryua-portal .v40-dp-seg{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
+#eryua-portal .v40-dp-read{color:#93c5fd}
+#eryua-portal .v40-dp-game{color:#fcd34d}
+#eryua-portal .v40-dp-div{opacity:.38;font-size:10px}
+@media (max-width:390px){
+  #eryua-portal .v40-dual-pill{padding:4px 7px;gap:4px;font-size:10.5px;max-width:128px}
+}
+#eryua-portal .v40-track-switch{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:8px}
+#eryua-portal .v40-ts-btn{display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 8px;border-radius:12px;border:1px solid var(--v26-border);background:var(--v26-surface);color:var(--v26-ink-soft);font-size:12px;font-weight:800;cursor:pointer;transition:all .16s ease}
+#eryua-portal .v40-ts-btn.is-active.is-game{background:linear-gradient(135deg,rgba(217,119,6,0.22),rgba(220,38,38,0.18));border-color:rgba(245,158,11,0.62);color:#fde68a;box-shadow:0 2px 10px rgba(245,158,11,0.16)}
+#eryua-portal .v40-ts-btn.is-active.is-read{background:linear-gradient(135deg,rgba(37,99,235,0.22),rgba(124,58,237,0.18));border-color:rgba(96,165,250,0.62);color:#bfdbfe;box-shadow:0 2px 10px rgba(59,130,246,0.16)}
+#eryua-portal .v40-ts-ref{padding:9px 11px;min-width:38px}
+#eryua-portal .v40-rank-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;line-height:1.35}
+#eryua-portal .v40-top10-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:800;white-space:nowrap;line-height:1.3}
+#eryua-portal .v40-top10-badge.is-read{background:rgba(59,130,246,0.16);border:1px solid rgba(96,165,250,0.42);color:#bfdbfe}
+#eryua-portal .v40-top10-badge.is-game{background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.45);color:#fde68a}
+#eryua-portal .v40-top10-badge.is-gold{background:linear-gradient(135deg,rgba(245,158,11,0.26),rgba(234,179,8,0.18));border:1px solid rgba(253,224,71,0.65);color:#fef08a}
+#eryua-portal .v40-lb-name-row{display:flex;align-items:center;gap:6px;min-width:0}
+#eryua-portal .v40-lb-badges-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:3px}
+#eryua-portal .v40-mm-card{padding:9px 10px;border-radius:12px;margin-bottom:8px;border:1px solid var(--v26-border)}
+#eryua-portal .v40-mm-card.is-read{background:linear-gradient(135deg,rgba(37,99,235,0.12),rgba(124,58,237,0.08));border-color:rgba(96,165,250,0.34)}
+#eryua-portal .v40-mm-card.is-game{background:linear-gradient(135deg,rgba(217,119,6,0.12),rgba(220,38,38,0.08));border-color:rgba(251,191,36,0.36)}
+#eryua-portal .v40-mm-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#eryua-portal .v40-mm-bar{height:5px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;margin-top:6px}
+#eryua-portal .v40-mm-bar>i{display:block;height:100%;border-radius:999px;transition:width .25s ease}
+#eryua-portal .v40-prof-dual{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+@media (max-width:330px){#eryua-portal .v40-prof-dual{grid-template-columns:1fr}}
+#eryua-portal .v40-prof-card{padding:11px;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;border:1px solid var(--v26-border)}
+#eryua-portal .v40-prof-card.is-read{background:linear-gradient(155deg,rgba(37,99,235,0.14),rgba(15,23,42,0.55));border-color:rgba(96,165,250,0.35)}
+#eryua-portal .v40-prof-card.is-game{background:linear-gradient(155deg,rgba(217,119,6,0.14),rgba(28,25,23,0.55));border-color:rgba(251,191,36,0.35)}
+#eryua-portal .v40-prof-score{font-size:17px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+#eryua-portal .v40-prof-sub{font-size:10px;color:var(--v26-ink-muted);line-height:1.45}
+
 </style>
 
 
@@ -12817,14 +12854,14 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   const escAttr = (s) => escHtml(String(s == null ? "" : s)).replace(/'/g, "&#39;");
   window.escAttr = escAttr;
   const V29_PATHS = [
-    { id: "wisdom", label: "خرد", icon: "🧠", champ: "حکیم برتر" },
-    { id: "power", label: "قدرت", icon: "⚡", champ: "قدرت مطلق" },
-    { id: "luck", label: "شانس", icon: "🎲", champ: "برگزیده بخت" },
-    { id: "refinement", label: "پالایش", icon: "🧪", champ: "استاد کیمیاگر" },
-    { id: "survival", label: "بقا", icon: "🩸", champ: "بازمانده نهایی" },
-    { id: "agility", label: "چابکی", icon: "🗡️", champ: "تیغ سایه" },
-    { id: "cultivation", label: "تهذیب", icon: "🌌", champ: "ارباب قلمرو" },
-    { id: "deception", label: "فریب", icon: "🎭", champ: "مغز متفکر" }
+    { id: "wisdom", label: "خرد", icon: "🧠", champ: "مغز متفکر" },
+    { id: "power", label: "قدرت", icon: "⚡", champ: "بی‌رقیب" },
+    { id: "luck", label: "شانس", icon: "🎲", champ: "شاه‌تاس" },
+    { id: "refinement", label: "پالایش", icon: "🧪", champ: "استاد کیمیا" },
+    { id: "survival", label: "بقا", icon: "🩸", champ: "نامیرا" },
+    { id: "agility", label: "چابکی", icon: "🗡️", champ: "برق‌آسا" },
+    { id: "cultivation", label: "تهذیب", icon: "🌌", champ: "اوج تهذیب" },
+    { id: "deception", label: "فریب", icon: "🎭", champ: "استاد بلوف" }
   ];
   const V29_PATH_IDS = V29_PATHS.map(p => p.id);
 
@@ -12935,11 +12972,13 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     return `<span class="v27-tier" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.border};">${tier.icon} ${tier.title}</span>`;
   }
   function v27CalcTotalScore(r, readChs, streak, wisdomXp) {
+    if (typeof window.v40CalcGamingBreakdown === "function") {
+      return window.v40CalcGamingBreakdown(r).total;
+    }
     const paths = v29NormalizePaths(r && r.paths, r && r.wisdomBest, r && r.powerBest);
     const pathsSum = v29SumPathsMastery(paths);
-    const duelScore = Math.round((Number((r && r.elo) || 1000) - 1000) * 1.5);
-    const readScore = Number(readChs || 0) * 20 + Number(streak || 0) * 15 + Math.round(Number(wisdomXp || 0) * 0.25);
-    return Math.max(0, Math.round(pathsSum + duelScore + readScore));
+    const duelScore = Math.max(0, Math.round((Number((r && r.elo) || 1000) - 1000) * 12));
+    return Math.max(0, Math.round(pathsSum + duelScore));
   }
   function v27GetAccName(acc) {
     if (!acc) return "کاربر اریوآ";
@@ -13005,8 +13044,11 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         fav_fighter: String(r.favFighterTitle || "").slice(0, 64),
         updated_at: new Date().toISOString()
       };
+      const _v40ReadSc = typeof window.v40CalcReadingScore === "function" ? window.v40CalcReadingScore() : (Math.round(readChs) * 15);
+      const _v40Meta = { _r: Math.round(_v40ReadSc), _g: Math.round(totalScore) };
+      if (acc && acc.photoUrl) _v40Meta._av = String(acc.photoUrl).slice(0, 300);
       const sendPayload = _v27TablesOk.pathsCol
-        ? Object.assign({}, basePayload, { paths_json: JSON.stringify(Object.assign(v29CompactPaths(r.paths), (acc && acc.photoUrl) ? { _av: String(acc.photoUrl).slice(0, 320) } : {})).slice(0, 1020) })
+        ? Object.assign({}, basePayload, { paths_json: JSON.stringify(Object.assign(v29CompactPaths(r.paths), _v40Meta)).slice(0, 1020) })
         : basePayload;
       const rowId = makeAppwriteRowId("u_" + uid);
 
@@ -13127,7 +13169,8 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     const uid = typeof makeAppwriteRowId === "function" ? makeAppwriteRowId(acc.userId || "guest") : "guest";
     const r = v27GetRanked();
     const readChs = Object.values(S.readSet || {}).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
-    const readXp = readChs * 20 + Number(S.streak || 0) * 15;
+    const readXp = typeof window.v40CalcReadingScore === "function" ? window.v40CalcReadingScore() : (readChs * 15);
+    const gameSc = typeof window.v40CalcGamingBreakdown === "function" ? window.v40CalcGamingBreakdown(r).total : v27CalcTotalScore(r, readChs, 0, 0);
     return {
       user_id: uid,
       display_name: v27GetAccName(acc),
@@ -13144,8 +13187,10 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       dom_path: v29GetDominantPath(r.paths),
       read_chs: readChs,
       reading_xp: readXp,
+      reading_score: readXp,
       streak: Number(S.streak || 0),
-      total_score: v27CalcTotalScore(r, readChs, S.streak || 0, S.wisdom || 0),
+      total_score: gameSc,
+      gaming_score: gameSc,
       fav_fighter: r.favFighterTitle || "",
       isMe: true
     };
@@ -13258,9 +13303,14 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     const mapScoreRow = d => {
       const pObj = v29ParsePathsJson(d.paths_json || d.paths, d.wisdom_best, d.power_best);
       let _av = String(d.avatar_url || d.photo_url || "");
+      let _rSc = null, _gSc = null;
       try {
         const rawP = typeof d.paths_json === "string" ? JSON.parse(d.paths_json) : d.paths_json;
-        if (!_av && rawP && rawP._av) _av = String(rawP._av);
+        if (rawP && typeof rawP === "object") {
+          if (!_av && rawP._av) _av = String(rawP._av);
+          if (rawP._r !== undefined) _rSc = Math.max(0, Math.round(Number(rawP._r || 0)));
+          if (rawP._g !== undefined) _gSc = Math.max(0, Math.round(Number(rawP._g || 0)));
+        }
       } catch(_) {}
       const _dnRaw = String(d.display_name || "کاربر اریوآ").trim();
       const _dnClean = (_dnRaw === "__BANNED__" || _dnRaw.startsWith("@")) ? (_dnRaw === "__BANNED__" ? "__BANNED__" : "کاربر اریوآ") : _dnRaw;
@@ -13280,9 +13330,11 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         paths_sum: v29SumPathsMastery(pObj),
         dom_path: v29GetDominantPath(pObj),
         read_chs: Number(d.read_chs || 0),
-        reading_xp: Number(d.read_chs || 0) * 20,
+        reading_xp: _rSc !== null ? _rSc : (Number(d.read_chs || 0) * 15),
+        reading_score: _rSc !== null ? _rSc : (Number(d.read_chs || 0) * 15),
         streak: Number(d.streak || 0),
-        total_score: Number(d.total_score || d.elo || 1000),
+        total_score: _gSc !== null ? _gSc : Number(d.total_score || 0),
+        gaming_score: _gSc !== null ? _gSc : Number(d.total_score || 0),
         fav_fighter: String(d.fav_fighter || ""),
         isMe: false
       };
@@ -13502,72 +13554,113 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   };
 
   function v28RenderLeaderboardInner() {
+    const _tr = window.V40_LB_TRACK || (V27_LB_TAB === "reading" ? "reading" : "gaming");
+    const _sub = window.V40_LB_SUB || (_tr === "reading" ? "reading" : (V27_LB_TAB === "overall" ? "gaming" : V27_LB_TAB));
     const rows = (_v27LbCache.rows.length ? _v27LbCache.rows : [v27BuildSelfRow()]).slice();
-    const activePath = V29_PATHS.find(p => p.id === V27_LB_TAB) || null;
-    if (V27_LB_TAB === "overall") rows.sort((a, b) => (b.total_score - a.total_score) || (b.paths_sum - a.paths_sum));
-    else if (V27_LB_TAB === "duel") rows.sort((a, b) => (b.elo - a.elo) || (b.wins - a.wins));
-    else if (V27_LB_TAB === "reading") rows.sort((a, b) => (b.reading_xp - a.reading_xp) || (b.read_chs - a.read_chs));
-    else if (activePath) {
+    const activePath = V29_PATHS.find(p => p.id === _sub) || null;
+
+    const getReadSc = u => Math.max(0, Math.round(Number(u.reading_score != null ? u.reading_score : (u.reading_xp || 0))));
+    const getGameSc = u => Math.max(0, Math.round(Number(u.gaming_score != null ? u.gaming_score : (u.total_score || 0))));
+    const getCatSc  = (u, pk) => {
+      const p = (u.paths && u.paths[pk]) || { mastery: 0, best: 0, wins: 0, raw: 0 };
+      if (typeof window.v40CatScoreFromRaw === "function") {
+        const raw = Number(p.raw || 0) > 0 ? Number(p.raw) : Math.max(0, Math.round(Number(p.best || 0) * 1.2 + Number(p.wins || 0) * 40 + Number(p.mastery || 0) * 2));
+        return window.v40CatScoreFromRaw(raw);
+      }
+      return Number(p.mastery || 0);
+    };
+
+    if (_tr === "reading" || _sub === "reading") {
+      rows.sort((a, b) => (getReadSc(b) - getReadSc(a)) || (Number(b.read_chs || 0) - Number(a.read_chs || 0)));
+    } else if (_sub === "duel") {
+      rows.sort((a, b) => (Number(b.elo || 1000) - Number(a.elo || 1000)) || (Number(b.wins || 0) - Number(a.wins || 0)));
+    } else if (activePath) {
       const pk = activePath.id;
-      rows.sort((a, b) => {
-        const pa = (a.paths && a.paths[pk]) || { mastery: 0, best: 0 };
-        const pb = (b.paths && b.paths[pk]) || { mastery: 0, best: 0 };
-        return (pb.mastery - pa.mastery) || (pb.best - pa.best) || (b.total_score - a.total_score);
-      });
+      rows.sort((a, b) => (getCatSc(b, pk) - getCatSc(a, pk)) || (getGameSc(b) - getGameSc(a)));
+    } else {
+      rows.sort((a, b) => (getGameSc(b) - getGameSc(a)) || (Number(b.wins || 0) - Number(a.wins || 0)));
     }
 
     const myIdx = rows.findIndex(x => x.isMe);
     const me = myIdx >= 0 ? rows[myIdx] : v27BuildSelfRow();
+
     const metricOf = u => {
-      if (V27_LB_TAB === "overall") {
-        const dp = u.dom_path ? `${u.dom_path.icon} ${u.dom_path.champ}` : `امتیاز کلی ${toFa(u.elo)}`;
-        return { main: toFa(u.total_score) + " امتیاز", sub: `۸ مسیر: ${toFa(u.paths_sum || 0)} · ${dp}` };
+      if (_tr === "reading" || _sub === "reading") {
+        const rs = getReadSc(u);
+        return { scoreVal: rs, main: toFa(rs) + " امتیاز", sub: `${toFa(u.read_chs || 0)} فصل · زنجیره ${toFa(u.streak || 0)} روز` };
       }
-      if (V27_LB_TAB === "duel") return { main: toFa(u.elo) + " امتیاز", sub: `${toFa(u.wins)} برد / ${toFa(u.losses)} باخت · زنجیره ${toFa(u.win_streak || 0)}` };
-      if (V27_LB_TAB === "reading") return { main: toFa(u.reading_xp) + " امتیاز", sub: `${toFa(u.read_chs)} فصل · زنجیره ${toFa(u.streak)} روز` };
-      const p = (u.paths && activePath && u.paths[activePath.id]) || { mastery: 0, best: 0, wins: 0 };
-      return { main: `${toFa(p.mastery)} تسلط`, sub: `بهترین رکورد: ${toFa(p.best)} · ${toFa(p.wins)} پیروزی` };
+      if (_sub === "duel") {
+        const e = Number(u.elo || 1000);
+        return { scoreVal: Number(u.wins || 0) + Math.max(0, e - 1000), main: toFa(e) + " مهارت", sub: `${toFa(u.wins || 0)} برد / ${toFa(u.losses || 0)} باخت · زنجیره ${toFa(u.win_streak || 0)}` };
+      }
+      if (activePath) {
+        const cs = getCatSc(u, activePath.id);
+        const p = (u.paths && u.paths[activePath.id]) || { best: 0, wins: 0 };
+        return { scoreVal: cs, main: toFa(cs) + " امتیاز", sub: `رکورد ${toFa(p.best || 0)} · ${toFa(p.wins || 0)} برد` };
+      }
+      const gs = getGameSc(u);
+      return { scoreVal: gs, main: toFa(gs) + " امتیاز", sub: `${toFa(u.wins || 0)} برد دوئل · مسیرها و توازن ۸ دسته` };
     };
+
+    const titleKey = (_tr === "reading" || _sub === "reading") ? "reading" : (activePath ? activePath.id : (_sub === "duel" ? "duel" : "gaming"));
+    const isReadMode = titleKey === "reading";
+    const renderRowBadges = (u, idx, scoreVal) => {
+      const topTitle = typeof window.v40GetTop10Title === "function" ? window.v40GetTop10Title(titleKey, idx, scoreVal) : "";
+      const rankInfo = isReadMode
+        ? (typeof window.v40GetReadRank === "function" ? window.v40GetReadRank(getReadSc(u)) : null)
+        : (typeof window.v40GetGameRank === "function" ? window.v40GetGameRank(getGameSc(u)) : null);
+      const rankHtml = (rankInfo && typeof window.v40RenderRankBadge === "function") ? window.v40RenderRankBadge(rankInfo) : "";
+      const topHtml = topTitle
+        ? `<span class="v40-top10-badge ${idx === 0 ? "is-gold" : (isReadMode ? "is-read" : "is-game")}">${idx === 0 ? "👑" : "✦"} ${topTitle}</span>`
+        : "";
+      return `${topHtml}${rankHtml}`;
+    };
+
     const myM = metricOf(me);
-    const pathBanner = activePath
-      ? `<div class="v29-champ-banner"><span>${activePath.icon} رده‌بندی اختصاصی <b>${activePath.label}</b></span><span>لقب نفر اول: <b>${activePath.champ}</b></span></div>`
-      : (V27_LB_TAB === "overall"
-        ? `<div class="v29-champ-banner"><span>🏆 جمع <b>۸ مسیر + دوئل آنلاین + مطالعه</b></span><span>سقف هر مسیر: ۱۰۰۰</span></div>`
-        : "");
+    const banner = isReadMode
+      ? `<div class="v29-champ-banner" style="border-color:rgba(96,165,250,0.38);background:rgba(37,99,235,0.10);"><span>📖 رده‌بندی مستقل <b>خواننده برتر</b></span><span>سقف ضد فارم: ۶۰۰/روز</span></div>`
+      : (activePath
+        ? `<div class="v29-champ-banner"><span>${activePath.icon} رده‌بندی دسته <b>${activePath.label}</b></span><span>لقب نفر اول: <b>${activePath.champ}</b></span></div>`
+        : (_sub === "duel"
+          ? `<div class="v29-champ-banner"><span>⚔️ رده‌بندی <b>دوئل آنلاین</b></span><span>لقب نفر اول: <b>قهرمان دوئل</b></span></div>`
+          : `<div class="v29-champ-banner"><span>🎮 رده‌بندی مستقل <b>بازیکن برتر</b></span><span>۸ دسته + توازن + دوئل</span></div>`));
+
     const notice = rows.length <= 1 ? `<div style="font-size:11px;color:var(--v26-ink-muted);text-align:center;margin-top:8px;">${_v27LbCache.source === "local" ? "نمایش امتیاز محلی شما" : "هنوز رقیب دیگری در این بخش ثبت نشده است — اولین نفر باش!"}</div>` : "";
+    const isExcluded = (typeof window.v36IsCurrentUserExcludedAdmin === "function" && window.v36IsCurrentUserExcludedAdmin());
+
     return `
-      ${pathBanner}
-      ${(typeof window.v36IsCurrentUserExcludedAdmin === "function" && window.v36IsCurrentUserExcludedAdmin()) ? `<div style="margin-bottom:10px;padding:8px 11px;border-radius:11px;background:rgba(245,185,66,0.08);border:1px dashed rgba(245,185,66,0.32);font-size:11px;color:#fde68a;text-align:center;">🛡️ حساب مدیریت فعلاً از جدول رده‌بندی عمومی مخفی است</div>` : `<div class="v27-lb-row is-me" style="margin-bottom:10px;" onclick="S.tab='profile';renderPortal();">
-        <div class="v27-rank-num r${myIdx < 3 ? myIdx + 1 : 0}">#${toFa(myIdx >= 0 ? myIdx + 1 : 1)}</div>
+      ${banner}
+      ${isExcluded ? `<div style="margin-bottom:10px;padding:8px 11px;border-radius:11px;background:rgba(245,185,66,0.08);border:1px dashed rgba(245,185,66,0.32);font-size:11px;color:#fde68a;text-align:center;">🛡️ حساب مدیریت فعلاً از جدول رده‌بندی عمومی مخفی است</div>` : `<div class="v27-lb-row is-me" style="margin-bottom:10px;" onclick="S.tab='profile';renderPortal();">
+        <div class="v27-rank-num r${myIdx < 3 ? myIdx + 1 : 0}" dir="ltr">#${toFa(myIdx >= 0 ? myIdx + 1 : 1)}</div>
         ${typeof window.v37RenderAvatar === "function" ? window.v37RenderAvatar(me.avatar_url, me.display_name) : ""}
         <div style="flex:1;min-width:0;">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <b style="font-size:12.5px;">رتبه فعلی شما · ${escHtml(me.display_name)}</b>
-            ${activePath && myIdx === 0 && ((me.paths && me.paths[activePath.id] && me.paths[activePath.id].mastery) || 0) > 0 ? `<span class="v29-dom-badge">${activePath.icon} ${activePath.champ}</span>` : v27RenderTierBadge(me.elo)}
+          <div class="v40-lb-name-row">
+            <b style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">رتبه شما · ${escHtml(me.display_name)}</b>
           </div>
-          <div style="font-size:10.5px;color:var(--v26-ink-soft);margin-top:2px;">${myM.sub}</div>
+          <div class="v40-lb-badges-row">${renderRowBadges(me, myIdx, myM.scoreVal)}</div>
+          <div style="font-size:10px;color:var(--v26-ink-soft);margin-top:2px;">${myM.sub}</div>
         </div>
-        <div style="text-align:left;font-size:12.5px;font-weight:900;color:var(--v26-gold-bright);">${myM.main}</div>
+        <div style="text-align:left;font-size:12px;font-weight:900;color:${isReadMode ? "#93c5fd" : "var(--v26-gold-bright)"};white-space:nowrap;">${myM.main}</div>
       </div>`}
       <div class="v27-lb-list">
         ${rows.slice(0, 25).map((u, idx) => {
           const m = metricOf(u);
-          const showPathChamp = activePath && idx === 0 && ((u.paths && u.paths[activePath.id] && u.paths[activePath.id].mastery) || 0) > 0;
           return `<div class="v27-lb-row ${u.isMe ? "is-me" : ""}">
-            <div class="v27-rank-num r${idx < 3 ? idx + 1 : 0}">${idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + toFa(idx + 1)}</div>
+            <div class="v27-rank-num r${idx < 3 ? idx + 1 : 0}" dir="ltr">${idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + toFa(idx + 1)}</div>
             ${typeof window.v37RenderAvatar === "function" ? window.v37RenderAvatar(u.avatar_url, u.display_name) : ""}
             <div style="flex:1;min-width:0;">
-              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                <b style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:155px;">${escHtml(u.display_name)}</b>
-                ${showPathChamp ? `<span class="v29-dom-badge">${activePath.icon} ${activePath.champ}</span>` : (V27_LB_TAB === "overall" && u.dom_path ? `<span class="v29-dom-badge">${u.dom_path.icon} ${u.dom_path.champ}</span>` : v27RenderTierBadge(u.elo))}
+              <div class="v40-lb-name-row">
+                <b style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:165px;">${escHtml(u.display_name)}</b>
               </div>
+              <div class="v40-lb-badges-row">${renderRowBadges(u, idx, m.scoreVal)}</div>
               <div style="font-size:10px;color:var(--v26-ink-muted);margin-top:2px;">${m.sub}</div>
             </div>
-            <div style="text-align:left;font-size:12px;font-weight:900;color:var(--v26-gold-bright);white-space:nowrap;">${m.main}</div>
+            <div style="text-align:left;font-size:11.5px;font-weight:900;color:${isReadMode ? "#93c5fd" : "var(--v26-gold-bright)"};white-space:nowrap;">${m.main}</div>
           </div>`;
         }).join("")}
       </div>${notice}`;
   }
+  window.v40RenderLeaderboardBody = v28RenderLeaderboardInner;
 
   window.renderGamesTab = function () {
     loadRemoteMiniGames(false);
@@ -13584,18 +13677,23 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     </div>`;
 
     if (V28_GAMES_SUB === "rankings") {
-      const mainTabs = [
-        ["overall", "🏆 کل اپ"], ["duel", "⚔️ دوئل آنلاین"], ["reading", "📖 مطالعه"]
+      const _tr = window.V40_LB_TRACK || (V27_LB_TAB === "reading" ? "reading" : "gaming");
+      const _sub = window.V40_LB_SUB || (_tr === "reading" ? "reading" : (V27_LB_TAB === "overall" ? "gaming" : V27_LB_TAB));
+      const gameSubs = [
+        { id: "gaming", label: "🏆 کل گیم", icon: "" },
+        { id: "duel",   label: "⚔️ دوئل آنلاین", icon: "" },
+        ...V29_PATHS.map(p => ({ id: p.id, label: p.label, icon: p.icon }))
       ];
       return `<div class="gm-lobby">
         ${topSeg}
-        <div class="v27-lb-tabs">
-          ${mainTabs.map(([k, lbl]) => `<button type="button" class="v27-lb-tab ${V27_LB_TAB === k ? "is-active" : ""}" onclick="v27SetLbTab('${k}')">${lbl}</button>`).join("")}
-          <button type="button" class="v27-lb-tab" onclick="v27RefreshLb()">🔄</button>
+        <div class="v40-track-switch">
+          <button type="button" class="v40-ts-btn ${_tr === "gaming" ? "is-active is-game" : ""}" onclick="window.v40SetTrack('gaming')">🎮 بازیکن برتر</button>
+          <button type="button" class="v40-ts-btn ${_tr === "reading" ? "is-active is-read" : ""}" onclick="window.v40SetTrack('reading')">📖 خواننده برتر</button>
+          <button type="button" class="v40-ts-btn v40-ts-ref" onclick="v27RefreshLb()" title="بروزرسانی">🔄</button>
         </div>
-        <div class="v29-path-strip">
-          ${V29_PATHS.map(p => `<button type="button" class="v29-path-pill ${V27_LB_TAB === p.id ? "is-active" : ""}" onclick="v27SetLbTab('${p.id}')">${p.icon} ${p.label}</button>`).join("")}
-        </div>
+        ${_tr === "gaming" ? `<div class="v29-path-strip">
+          ${gameSubs.map(p => `<button type="button" class="v29-path-pill ${_sub === p.id ? "is-active" : ""}" onclick="window.v40SetSub('${p.id}')">${p.icon ? p.icon + " " : ""}${p.label}</button>`).join("")}
+        </div>` : ""}
         <div id="v27-lb-container">${v28RenderLeaderboardInner()}</div>
       </div>`;
     }
@@ -14065,23 +14163,28 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           <span>${toFa(xp)} خرد</span>
         </div>
       </div>
-      <div class="v27-prof-rank-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-          <b style="font-size:13px;">⚔️ جایگاه و امتیاز کلی</b>
-          <div style="display:flex;align-items:center;gap:6px;">
-            ${v27RenderTierBadge(r.elo)}
-            <span style="font-size:12px;font-weight:900;color:var(--v26-gold-bright);">امتیاز کلی ${toFa(r.elo)}</span>
+      ${(() => {
+        const _d40 = typeof window.v40GetDualSnapshot === "function" ? window.v40GetDualSnapshot() : null;
+        if (!_d40) return "";
+        const _ri = _d40.readInfo, _gi = _d40.gameInfo;
+        return `<div class="v40-prof-dual">
+          <div class="v40-prof-card is-read" onclick="window.v40OpenTrackLb('reading','reading')" style="cursor:pointer;">
+            <div style="font-size:10.5px;font-weight:800;color:#93c5fd;">📖 رنک مطالعه</div>
+            <div>${window.v40RenderRankBadge(_ri)}</div>
+            <div class="v40-prof-score" style="color:#eff6ff;">${toFa(_d40.readScore)} <span style="font-size:10px;color:#93c5fd;font-weight:700;">امتیاز</span></div>
+            <div class="v40-mm-bar"><i style="width:${_ri.pct}%;background:${_ri.rank.color};"></i></div>
+            <div class="v40-prof-sub">${_ri.next ? `تا ${_ri.next.title}: ${toFa(_ri.needed)}` : "بالاترین رنک مطالعه"}<br>${toFa(_d40.readChs)} فصل · زنجیره ${toFa(_d40.streak)} روز</div>
           </div>
-        </div>
-        <div class="v26-xp-row" style="margin-top:8px;">
-          <div class="v26-xp-track"><div class="v26-xp-fill" style="width:${ti.pct}%;background:${ti.tier.color};"></div></div>
-          <span style="font-size:10.5px;">${ti.next ? `تا ${ti.next.title}: ${toFa(ti.needed)}` : "بالاترین رتبه"}</span>
-        </div>
-        <div class="v27-rank-grid v31-rank-3">
-          <div class="v27-rank-cell"><small>امتیاز کل</small><b style="color:var(--v26-gold-bright);">🏆 ${toFa(v27CalcTotalScore(r, readChs, S.streak || 0, S.wisdom || 0))}</b></div>
-          <div class="v27-rank-cell"><small>برد / باخت (${toFa(winRate)}٪)</small><b>${toFa(r.wins)} / ${toFa(r.losses)}</b></div>
-          <div class="v27-rank-cell"><small>زنجیره پیروزی</small><b>🔥 ${toFa(r.winStreak)} (رکورد ${toFa(r.bestWinStreak)})</b></div>
-        </div>
+          <div class="v40-prof-card is-game" onclick="window.v40OpenTrackLb('gaming','gaming')" style="cursor:pointer;">
+            <div style="font-size:10.5px;font-weight:800;color:#fcd34d;">🎮 رنک گیم</div>
+            <div>${window.v40RenderRankBadge(_gi)}</div>
+            <div class="v40-prof-score" style="color:#fffbeb;">${toFa(_d40.gameScore)} <span style="font-size:10px;color:#fcd34d;font-weight:700;">امتیاز</span></div>
+            <div class="v40-mm-bar"><i style="width:${_gi.pct}%;background:${_gi.rank.color};"></i></div>
+            <div class="v40-prof-sub">${_gi.next ? `تا ${_gi.next.title}: ${toFa(_gi.needed)}` : "بالاترین رنک گیم"}<br>برد ${toFa(r.wins)}/${toFa(r.losses)} · توازن ${toFa(_d40.gameBreak.balanceBonus)}</div>
+          </div>
+        </div>`;
+      })()}
+      <div class="v27-prof-rank-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06);font-size:11.5px;color:var(--v26-ink-soft);">
           <span>📖 ${toFa(readChs)} فصل خوانده‌شده · 📚 ${toFa(libCount)} کتاب</span>
           <button type="button" class="gm27-champs-link" onclick="v27OpenArenaDuelRank()">مشاهده رده‌بندی ←</button>
@@ -14136,6 +14239,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(99,102,241,0.52);background:linear-gradient(135deg,rgba(99,102,241,0.22),rgba(139,92,246,0.12));color:#e0e7ff;" onclick="v38OpenOwnerServerMonitor()">👑 وضعیت سرورها، حجم ۳ سرور و لیمیت ماهانه</button>
           <button type="button" class="v31-admin-btn" onclick="openAdminSection('team')">👥 مدیریت ادمین‌ها</button>
           <button type="button" class="v31-admin-btn" style="border-color:rgba(245,158,11,0.42);background:rgba(245,158,11,0.12);color:#fde68a;" onclick="v37WipeMyOwnData()">🧹 پاکسازی آمار خودم</button>
+          <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(245,185,66,0.48);background:rgba(245,185,66,0.14);color:#fef08a;" onclick="v39OpenOwnerScoresModal()">🏆 مدیریت امتیازات کاربران و ریست لیدربورد</button>
           <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(239,68,68,0.45);background:rgba(239,68,68,0.14);color:#fecaca;" onclick="v37OpenOwnerUserModModal()">🚫 مدیریت کاربران، بن و حذف از سرور</button>` : ""}
         </div>
       </section>` : ""}
@@ -15238,6 +15342,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
             <div style="display:flex;justify-content:space-between;"><span>سقف خواندن / نوشتن ماهانه:</span><b>۵۰۰K رید · ۲۵۰K رایت</b></div>
             <div style="display:flex;justify-content:space-between;"><span>بهینه‌ساز سهمیه (V33):</span><b style="color:#6ee7b7;">لیدربورد ۰ رید فعال</b></div>
             <div style="display:flex;justify-content:space-between;"><span>محافظ سهمیه (Circuit Breaker):</span><b style="color:${cbActive?"#fca5a5":"#6ee7b7"};">${cbActive?"فعال (توقف موقت)":"سالم"}</b></div>
+            <div style="display:flex;justify-content:space-between;"><span>بکاپ خودکار روزانه کاربران:</span><b style="color:#6ee7b7;">فعال (روزانه به ریپو خصوصی)</b></div>
           </div>
 
           <div style="font-size:11.5px;font-weight:800;color:#c7d2fe;margin:12px 0 6px;">۳. سرور آنلاین PvP (کلادفلر رایگان):</div>
@@ -15257,5 +15362,763 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   };
 })();
 </script>
+<script>
+/* ==========================================================================
+   V39: IN-APP CONFIRM + TRUE ZERO SELF-WIPE + OWNER SCORES & LEADERBOARD MANAGER
+   ========================================================================== */
+(function(){
+  if (window.__V39_READY) return;
+  window.__V39_READY = true;
+
+  const STRICT_OWNER_TG_ID = "6636829652";
+
+  function isOwner() {
+    return typeof window.v37IsOwnerOnly === "function" && window.v37IsOwnerOnly();
+  }
+  function rowsUrl(tableId, rowId) {
+    const db = (typeof ERYUA_APPWRITE_CONFIG !== "undefined" && ERYUA_APPWRITE_CONFIG.databaseId) || "eryua_db";
+    const base = `/tablesdb/${encodeURIComponent(db)}/tables/${encodeURIComponent(tableId)}/rows`;
+    return rowId ? `${base}/${encodeURIComponent(rowId)}` : base;
+  }
+
+  /* Reliable In-App Confirmation Dialog (works 100% on Telegram Android WebView!) */
+  window.v39Confirm = function(title, message, confirmLabel, onConfirm) {
+    const old = document.getElementById("v39-confirm-bg");
+    if (old) old.remove();
+    const bg = document.createElement("div");
+    bg.id = "v39-confirm-bg";
+    bg.style.cssText = "position:fixed;inset:0;z-index:99990;background:rgba(4,5,10,0.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;";
+    bg.innerHTML = `<div style="width:100%;max-width:340px;background:#161722;border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:16px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.7);">
+      <div style="font-size:14.5px;font-weight:900;margin-bottom:8px;color:#fde68a;">${escHtml(title)}</div>
+      <div style="font-size:12.5px;line-height:1.75;color:#cbd5e1;margin-bottom:14px;">${escHtml(message)}</div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="v39-cfm-ok" style="flex:1;border:0;border-radius:11px;padding:10px;background:#dc2626;color:#fff;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;">${escHtml(confirmLabel || "تایید")}</button>
+        <button type="button" id="v39-cfm-no" style="flex:1;border:1px solid rgba(255,255,255,0.16);border-radius:11px;padding:10px;background:rgba(255,255,255,0.06);color:#e2e8f0;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;">انصراف</button>
+      </div>
+    </div>`;
+    document.body.appendChild(bg);
+    bg.querySelector("#v39-cfm-no").onclick = () => bg.remove();
+    bg.onclick = (e) => { if (e.target === bg) bg.remove(); };
+    bg.querySelector("#v39-cfm-ok").onclick = () => {
+      bg.remove();
+      if (typeof onConfirm === "function") onConfirm();
+    };
+  };
+
+  async function delOrPatch(tableId, rowId, patchData) {
+    if (typeof appwriteFetch !== "function") return false;
+    try {
+      const r1 = await appwriteFetch(rowsUrl(tableId, rowId), { method: "DELETE" });
+      if (r1 && r1.ok) return true;
+    } catch(_) {}
+    if (patchData) {
+      try {
+        const r2 = await appwriteFetch(rowsUrl(tableId, rowId), {
+          method: "PATCH",
+          body: JSON.stringify({ data: patchData })
+        });
+        if (r2 && r2.ok) return true;
+      } catch(_) {}
+    }
+    return false;
+  }
+
+  /* Override v37WipeMyOwnData with 100% reliable in-app confirm + TRUE ZERO reset */
+  window.v37WipeMyOwnData = function() {
+    if (!isOwner()) return;
+    window.v39Confirm(
+      "🧹 پاکسازی کامل آمار خودم",
+      "تمام اطلاعات خواندن، آخرین فصل، نشانک‌ها، امتیاز کل (۲۶۹ -> ۰) و ردیف امتیازت روی گوشی و سرور Appwrite کاملاً صفر شود؟ (کتاب‌ها و دسترسی مالکیتت دست نخورده می‌مانند)",
+      "بله، کاملاً صفر کن",
+      async function() {
+        try {
+          const acc = typeof getActiveAccount === "function" ? getActiveAccount() : {};
+          const ids = Array.from(new Set([
+            "u_tg_" + STRICT_OWNER_TG_ID,
+            "u_" + STRICT_OWNER_TG_ID,
+            "tg_" + STRICT_OWNER_TG_ID,
+            STRICT_OWNER_TG_ID,
+            acc.userId ? (typeof makeAppwriteRowId === "function" ? makeAppwriteRowId(acc.userId) : acc.userId) : ""
+          ].filter(Boolean)));
+
+          for (const id of ids) {
+            await delOrPatch("eryua_game_scores", id, {
+              display_name: "__BANNED__", elo: 1000, wins: 0, losses: 0, win_streak: 0,
+              power_best: 0, wisdom_best: 0, read_chs: 0, total_score: 0, paths_json: "{}"
+            });
+            await delOrPatch("eryua_users", id, {
+              display_name: acc.displayName || "Ahmad",
+              portal_state: JSON.stringify({ readSet: {}, maxRead: {}, lastRead: { novelId: "", ch: 1 }, bookmarks: [], shelves: {}, notes: [], badges: [], wisdom: 0, streak: 0, ranked: { elo: 1000, wins: 0, losses: 0, winStreak: 0, powerBest: 0, wisdomBest: 0, tacticalMastery: 0, paths: {} } })
+            });
+          }
+
+          // Clear legacy keys so old 240/4 values never come back
+          for (const k of ["eryua_v6_state","eryua_state_v6","eryua_state_v7","eryua_state_v8","eryua_v32_lb_cache","eryua_v32_last_sync_hash","eryua_v32_last_score_hash"]) {
+            try { localStorage.removeItem(k); } catch(_) {}
+          }
+
+          if (window.S) {
+            S.wisdom = 0;
+            S.streak = 0;
+            S.badges = [];
+            S.readSet = {};
+            S.maxRead = {};
+            S.lastRead = { novelId: "", ch: 1 };
+            S.bookmarks = [];
+            S.shelves = {};
+            S.notes = [];
+            S.userRatings = {};
+            S.minigameScore = 0;
+            S.bookViews = {};
+            S.bookViewTs = {};
+            S.bookUserRatings = {};
+            S.ranked = { elo: 1000, wins: 0, losses: 0, winStreak: 0, powerBest: 0, wisdomBest: 0, tacticalMastery: 0, paths: {} };
+            if (typeof saveState === "function") saveState();
+          }
+
+          if (typeof window.v31RefreshHeaderScore === "function") window.v31RefreshHeaderScore();
+          const pMenu = document.getElementById("p-mastery-menu");
+          if (pMenu) pMenu.hidden = true;
+          if (typeof renderPortal === "function") renderPortal();
+          if (typeof showToast === "function") showToast("تمام امتیازات و اطلاعات خواندن خودت کاملاً صفر شد (۰ 🏆).");
+        } catch(_) {
+          if (typeof showToast === "function") showToast("پاکسازی محلی انجام شد.");
+        }
+      }
+    );
+  };
+
+  /* Override v37BanAndWipeUser to use reliable in-app confirm too */
+  window.v37BanAndWipeUser = function(rawUserId, displayName) {
+    if (!isOwner()) return;
+    const clean = String(rawUserId || "").trim();
+    if (!clean) { if (typeof showToast === "function") showToast("شناسه کاربر معتبر نیست."); return; }
+    const numId = clean.replace(/[^0-9]/g, "");
+    if (numId === STRICT_OWNER_TG_ID) {
+      if (typeof showToast === "function") showToast("امکان بن کردن مالک سرور وجود ندارد.");
+      return;
+    }
+    window.v39Confirm(
+      "🚫 بن و حذف کامل کاربر از سرور",
+      `کاربر «${displayName || clean}» بن شود و تمام اطلاعاتش از سرور Appwrite پاک شود؟`,
+      "بن و حذف کامل",
+      async function() {
+        const candidateIds = Array.from(new Set([clean, numId ? "u_tg_" + numId : "", numId ? "u_" + numId : "", numId ? "tg_" + numId : "", numId].filter(Boolean)));
+        for (const id of candidateIds) {
+          await delOrPatch("eryua_game_scores", id, {
+            display_name: "__BANNED__", elo: 0, wins: 0, losses: 0, win_streak: 0,
+            power_best: 0, wisdom_best: 0, read_chs: 0, total_score: 0, paths_json: "{}"
+          });
+          await delOrPatch("eryua_users", id, {
+            display_name: "__BANNED__",
+            portal_state: JSON.stringify({ __banned: true, bannedAt: Date.now() })
+          });
+        }
+        if (numId && typeof appwriteFetch === "function") {
+          const banRowId = "ban_" + numId;
+          const banData = { display_name: "__BANNED__", portal_state: JSON.stringify({ __banned: true, targetId: numId, targetName: displayName || "", bannedAt: Date.now() }) };
+          let ok = false;
+          try { const r1 = await appwriteFetch(rowsUrl("eryua_users", banRowId), { method: "PATCH", body: JSON.stringify({ data: banData }) }); ok = !!(r1 && r1.ok); } catch(_) {}
+          if (!ok) {
+            try { await appwriteFetch(rowsUrl("eryua_users"), { method: "POST", body: JSON.stringify({ rowId: banRowId, data: banData }) }); } catch(_) {}
+          }
+        }
+        try { localStorage.removeItem("eryua_v32_lb_cache"); } catch(_) {}
+        if (typeof showToast === "function") showToast("کاربر بن شد و اطلاعاتش از سرور پاک شد.");
+        if (typeof window.v37OpenOwnerUserModModal === "function") window.v37OpenOwnerUserModModal();
+      }
+    );
+  };
+
+  /* Owner-Only: Reset a single user's score on Appwrite without banning */
+  window.v39ResetUserScore = function(rowId, displayName) {
+    if (!isOwner()) return;
+    window.v39Confirm(
+      "🧹 صفر کردن امتیاز کاربر",
+      `امتیازات و رکوردهای «${displayName || rowId}» در لیدربورد صفر شود؟ (حساب کاربر بن نمی‌شود)`,
+      "صفر کردن امتیاز",
+      async function() {
+        await delOrPatch("eryua_game_scores", rowId, {
+          elo: 1000, wins: 0, losses: 0, win_streak: 0,
+          power_best: 0, wisdom_best: 0, read_chs: 0, total_score: 0, paths_json: "{}"
+        });
+        try { localStorage.removeItem("eryua_v32_lb_cache"); } catch(_) {}
+        if (typeof showToast === "function") showToast(`امتیازات «${displayName || rowId}» صفر شد.`);
+        window.v39OpenOwnerScoresModal();
+      }
+    );
+  };
+
+  /* Owner-Only: Edit a single user's total_score directly on Appwrite */
+  window.v39EditUserScore = async function(rowId, displayName, currentScore) {
+    if (!isOwner()) return;
+    const old = document.getElementById("v39-confirm-bg");
+    if (old) old.remove();
+    const bg = document.createElement("div");
+    bg.id = "v39-confirm-bg";
+    bg.style.cssText = "position:fixed;inset:0;z-index:99990;background:rgba(4,5,10,0.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;";
+    bg.innerHTML = `<div style="width:100%;max-width:340px;background:#161722;border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:16px;color:#f8fafc;">
+      <div style="font-size:14px;font-weight:900;margin-bottom:8px;color:#fde68a;">✏️ ویرایش امتیاز «${escHtml(displayName || rowId)}»</div>
+      <input id="v39-edit-sc-inp" type="number" min="0" value="${Number(currentScore || 0)}" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(0,0,0,0.4);color:#fff;font-size:14px;font-weight:800;margin-bottom:12px;direction:ltr;text-align:center;" />
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="v39-ed-ok" style="flex:1;border:0;border-radius:11px;padding:10px;background:#f59e0b;color:#111;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;">ذخیره امتیاز</button>
+        <button type="button" id="v39-ed-no" style="flex:1;border:1px solid rgba(255,255,255,0.16);border-radius:11px;padding:10px;background:rgba(255,255,255,0.06);color:#e2e8f0;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;">انصراف</button>
+      </div>
+    </div>`;
+    document.body.appendChild(bg);
+    bg.querySelector("#v39-ed-no").onclick = () => bg.remove();
+    bg.querySelector("#v39-ed-ok").onclick = async () => {
+      const nv = Math.max(0, Math.round(Number(bg.querySelector("#v39-edit-sc-inp").value || 0)));
+      bg.remove();
+      try {
+        await appwriteFetch(rowsUrl("eryua_game_scores", rowId), {
+          method: "PATCH",
+          body: JSON.stringify({ data: { total_score: nv } })
+        });
+        try { localStorage.removeItem("eryua_v32_lb_cache"); } catch(_) {}
+        if (typeof showToast === "function") showToast(`امتیاز به ${toFa(nv)} تغییر کرد.`);
+      } catch(_) {
+        if (typeof showToast === "function") showToast("خطا در ویرایش امتیاز.");
+      }
+      window.v39OpenOwnerScoresModal();
+    };
+  };
+
+  /* Owner-Only: Full Leaderboard Wipe (auto-downloads backup JSON first!) */
+  window.v39WipeEntireLeaderboard = function(rowIds) {
+    if (!isOwner()) return;
+    const ids = Array.isArray(rowIds) ? rowIds : [];
+    window.v39Confirm(
+      "🗑️ ریست کامل لیدربورد (همه کاربران)",
+      `ابتدا یک فایل بکاپ JSON خودکار روی گوشیت دانلود میشه و بعد تمام ${toFa(ids.length)} ردیف لیدربورد از سرور پاک/صفر میشن. ادامه میدی؟`,
+      "بکاپ بگیر و لیدربورد رو پاک کن",
+      async function() {
+        if (typeof window.v38DownloadInstantBackup === "function") {
+          await window.v38DownloadInstantBackup();
+        }
+        for (const id of ids) {
+          await delOrPatch("eryua_game_scores", id, {
+            display_name: "__BANNED__", elo: 1000, wins: 0, losses: 0, win_streak: 0,
+            power_best: 0, wisdom_best: 0, read_chs: 0, total_score: 0, paths_json: "{}"
+          });
+        }
+        try { localStorage.removeItem("eryua_v32_lb_cache"); } catch(_) {}
+        if (typeof showToast === "function") showToast("لیدربورد به طور کامل پاکسازی شد.");
+        window.v39OpenOwnerScoresModal();
+      }
+    );
+  };
+
+  /* Owner-Only: Full Leaderboard & User Scores Control Modal */
+  window.v39OpenOwnerScoresModal = async function() {
+    if (!isOwner()) return;
+    if (typeof openPortalSheet !== "function") return;
+    openPortalSheet(`<div style="padding:18px;text-align:center;font-size:12.5px;color:#fef08a;">🏆 در حال دریافت کل امتیازات کاربران از سرور...</div>`);
+
+    let list = [];
+    try {
+      if (typeof appwriteFetch === "function") {
+        const res = await appwriteFetch(rowsUrl("eryua_game_scores") + "?queries[]=" + encodeURIComponent(JSON.stringify({ method: "limit", values: [100] })), { method: "GET" });
+        if (res && res.ok) {
+          const j = await res.json();
+          const raw = j.rows || j.documents || [];
+          list = raw.filter(d => d && d.display_name !== "__BANNED__").map(d => {
+            let av = "";
+            try { const p = typeof d.paths_json === "string" ? JSON.parse(d.paths_json) : d.paths_json; if (p && p._av) av = p._av; } catch(_) {}
+            return {
+              rowId: String(d.$id || d.user_id || ""),
+              userId: String(d.user_id || d.$id || ""),
+              name: String(d.display_name || "کاربر اریوآ"),
+              avatar: av,
+              totalScore: Number(d.total_score || 0),
+              elo: Number(d.elo || 1000),
+              wins: Number(d.wins || 0),
+              readChs: Number(d.read_chs || 0)
+            };
+          }).sort((a, b) => b.totalScore - a.totalScore);
+        }
+      }
+    } catch(_) {}
+
+    const allRowIds = list.map(x => x.rowId).filter(Boolean);
+    window.__V39_LAST_LB_ROW_IDS = allRowIds;
+
+    const rowsHtml = list.length ? list.map((u, idx) => `
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);margin-bottom:7px;">
+        <div style="font-size:12px;font-weight:900;min-width:22px;text-align:center;color:#fde68a;">#${toFa(idx + 1)}</div>
+        ${typeof window.v37RenderAvatar === "function" ? window.v37RenderAvatar(u.avatar, u.name) : ""}
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(u.name)}</div>
+          <div style="font-size:10.5px;color:var(--v26-ink-muted);">کل: <b style="color:#fde047;">${toFa(u.totalScore)}</b> · ${toFa(u.wins)} برد · ${toFa(u.readChs)} فصل</div>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button type="button" title="ویرایش امتیاز" onclick="v39EditUserScore('${escAttr(u.rowId)}','${escAttr(u.name)}',${u.totalScore})" style="border:1px solid rgba(245,185,66,0.45);background:rgba(245,185,66,0.14);color:#fde68a;border-radius:8px;padding:5px 7px;font-size:11px;cursor:pointer;">✏️</button>
+          <button type="button" title="صفر کردن امتیاز" onclick="v39ResetUserScore('${escAttr(u.rowId)}','${escAttr(u.name)}')" style="border:1px solid rgba(251,146,60,0.45);background:rgba(251,146,60,0.14);color:#fed7aa;border-radius:8px;padding:5px 7px;font-size:11px;cursor:pointer;">🧹</button>
+          <button type="button" title="بن و حذف" onclick="v37BanAndWipeUser('${escAttr(u.userId)}','${escAttr(u.name)}')" style="border:1px solid rgba(239,68,68,0.45);background:rgba(239,68,68,0.16);color:#fecaca;border-radius:8px;padding:5px 7px;font-size:11px;cursor:pointer;">🚫</button>
+        </div>
+      </div>`).join("") : `<div style="font-size:12px;color:var(--v26-ink-muted);text-align:center;padding:14px;">لیدربورد روی سرور خالی است.</div>`;
+
+    openPortalSheet(`
+      <div style="padding:4px 2px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <b style="font-size:14px;color:#fef08a;">🏆 مدیریت امتیازات و لیدربورد (${toFa(list.length)})</b>
+          <button type="button" class="r-btn" onclick="closePortalSheet()">✕</button>
+        </div>
+        <div style="display:flex;gap:7px;margin-bottom:11px;">
+          <button type="button" onclick="v38DownloadInstantBackup()" style="flex:1;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.14);color:#6ee7b7;border-radius:10px;padding:8px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;">📥 بکاپ فوری</button>
+          <button type="button" ${list.length ? "" : "disabled"} onclick="v39WipeEntireLeaderboard(window.__V39_LAST_LB_ROW_IDS)" style="flex:1;border:1px solid rgba(239,68,68,0.5);background:rgba(239,68,68,0.18);color:#fecaca;border-radius:10px;padding:8px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;opacity:${list.length?1:0.45};">🗑️ ریست کل لیدربورد</button>
+        </div>
+        <div style="max-height:50vh;overflow-y:auto;">${rowsHtml}</div>
+      </div>
+    `);
+  };
+})();
+</script>
+
+<script>
+/* ==========================================================================
+   ERYUA V40 — DUAL-TRACK 12-RANK SYSTEM, TOP-10 TITLES & ANTI-FARM ENGINE
+   ========================================================================== */
+(function initEryuaV40DualRankSystem() {
+  if (window.__ERYUA_V40_INSTALLED) return;
+  window.__ERYUA_V40_INSTALLED = true;
+
+  /* 1. 12-Rank Reading Ladder (خواننده برتر | Cool Archival Palette | 0 -> 140,000) */
+  const V40_READ_RANKS = [
+    { level: 1,  min: 0,      title: "تازه‌وارد",       icon: "📄", color: "#94a3b8", bg: "rgba(100,116,139,0.16)", border: "rgba(148,163,184,0.42)" },
+    { level: 2,  min: 500,    title: "خواننده آغازین",  icon: "📖", color: "#94a3b8", bg: "rgba(100,116,139,0.18)", border: "rgba(148,163,184,0.46)" },
+    { level: 3,  min: 1500,   title: "خواننده فعال",    icon: "📖", color: "#cbd5e1", bg: "rgba(100,116,139,0.22)", border: "rgba(203,213,225,0.48)" },
+    { level: 4,  min: 3500,   title: "خواننده ثابت",    icon: "📘", color: "#60a5fa", bg: "rgba(37,99,235,0.16)",   border: "rgba(96,165,250,0.46)" },
+    { level: 5,  min: 7000,   title: "خواننده پیگیر",   icon: "📘", color: "#60a5fa", bg: "rgba(37,99,235,0.20)",   border: "rgba(96,165,250,0.52)" },
+    { level: 6,  min: 12500,  title: "خواننده مشتاق",   icon: "📘", color: "#93c5fd", bg: "rgba(37,99,235,0.24)",   border: "rgba(147,197,253,0.56)" },
+    { level: 7,  min: 21000,  title: "خواننده پرکار",   icon: "🔮", color: "#a78bfa", bg: "rgba(124,58,237,0.18)",  border: "rgba(167,139,250,0.48)" },
+    { level: 8,  min: 33000,  title: "خواننده باتجربه", icon: "🔮", color: "#a78bfa", bg: "rgba(124,58,237,0.22)",  border: "rgba(167,139,250,0.54)" },
+    { level: 9,  min: 50000,  title: "خواننده حرفه‌ای", icon: "🔮", color: "#c4b5fd", bg: "rgba(124,58,237,0.26)",  border: "rgba(196,181,253,0.58)" },
+    { level: 10, min: 72000,  title: "خواننده ممتاز",   icon: "✦",  color: "#facc15", bg: "rgba(234,179,8,0.18)",   border: "rgba(250,204,21,0.52)" },
+    { level: 11, min: 100000, title: "خواننده برگزیده", icon: "✦",  color: "#fde047", bg: "rgba(234,179,8,0.22)",   border: "rgba(253,224,71,0.60)" },
+    { level: 12, min: 140000, title: "خواننده برتر",    icon: "👑", color: "#fef08a", bg: "linear-gradient(135deg,rgba(37,99,235,0.26),rgba(234,179,8,0.26))", border: "rgba(254,240,138,0.75)" }
+  ];
+
+  /* 2. 12-Rank Gaming Ladder (بازیکن برتر | Warm Kinetic Palette | 0 -> 100,000, cap 120,000) */
+  const V40_GAME_RANKS = [
+    { level: 1,  min: 0,      title: "تازه‌وارد",  icon: "🎮", color: "#d97706", bg: "rgba(180,83,9,0.16)",    border: "rgba(217,119,6,0.42)" },
+    { level: 2,  min: 1200,   title: "مبتدی",      icon: "🎮", color: "#d97706", bg: "rgba(180,83,9,0.19)",    border: "rgba(217,119,6,0.46)" },
+    { level: 3,  min: 3200,   title: "آماتور",     icon: "🥉", color: "#f59e0b", bg: "rgba(180,83,9,0.22)",    border: "rgba(245,158,11,0.50)" },
+    { level: 4,  min: 6400,   title: "بازیکن",     icon: "⚡", color: "#fbbf24", bg: "rgba(217,119,6,0.18)",   border: "rgba(251,191,36,0.48)" },
+    { level: 5,  min: 11000,  title: "پیشتاز",     icon: "⚡", color: "#fbbf24", bg: "rgba(217,119,6,0.22)",   border: "rgba(251,191,36,0.54)" },
+    { level: 6,  min: 17500,  title: "متخصص",      icon: "🥈", color: "#fcd34d", bg: "rgba(217,119,6,0.25)",   border: "rgba(252,211,77,0.58)" },
+    { level: 7,  min: 26000,  title: "حرفه‌ای",    icon: "🔥", color: "#f87171", bg: "rgba(220,38,38,0.18)",   border: "rgba(248,113,113,0.50)" },
+    { level: 8,  min: 36500,  title: "نخبه",       icon: "🔥", color: "#f87171", bg: "rgba(220,38,38,0.22)",   border: "rgba(248,113,113,0.55)" },
+    { level: 9,  min: 49000,  title: "استاد",      icon: "⚔️", color: "#fca5a5", bg: "rgba(220,38,38,0.26)",   border: "rgba(252,165,165,0.60)" },
+    { level: 10, min: 63500,  title: "استاد بزرگ", icon: "🏆", color: "#fbbf24", bg: "rgba(245,158,11,0.20)",  border: "rgba(251,191,36,0.58)" },
+    { level: 11, min: 80500,  title: "قهرمان",     icon: "🏆", color: "#fde047", bg: "rgba(245,158,11,0.25)",  border: "rgba(253,224,71,0.66)" },
+    { level: 12, min: 100000, title: "بازیکن برتر",icon: "👑", color: "#fef08a", bg: "linear-gradient(135deg,rgba(220,38,38,0.28),rgba(245,158,11,0.28))", border: "rgba(254,240,138,0.78)" }
+  ];
+
+  /* 3. Clean Zero-Cringe Dynamic Top-10 Titles (#1..#10) for Every Category */
+  const V40_TOP10_TITLES = {
+    reading:     ["قهرمان مطالعه", "پیشرو مطالعه", "خواننده شاخص", "خواننده ممتاز", "خواننده ممتاز", "خواننده برتر", "خواننده برتر", "خواننده برتر", "خواننده برتر", "خواننده برتر"],
+    gaming:      ["قهرمان بازی", "پیشرو بازی", "بازیکن شاخص", "بازیکن ممتاز", "بازیکن ممتاز", "بازیکن برتر", "بازیکن برتر", "بازیکن برتر", "بازیکن برتر", "بازیکن برتر"],
+    duel:        ["قهرمان دوئل", "پیشرو دوئل", "مبارز شاخص", "دوئل‌باز ممتاز", "دوئل‌باز ممتاز", "مدعی دوئل", "مدعی دوئل", "مدعی دوئل", "مدعی دوئل", "مدعی دوئل"],
+    wisdom:      ["مغز متفکر", "معمار استراتژی", "استاد تاکتیک", "بازی‌خوان", "ذهن تیز", "گره‌گشا", "تحلیل‌گر ارشد", "طراح نقشه", "حلال معما", "ذهن دقیق"],
+    power:       ["بی‌رقیب", "فاتح آرنا", "کابوس میدان", "شکارچی دوئل", "مبارز تمام‌عیار", "ضربه آخر", "رکوردشکن", "حریف سرسخت", "رقیب خطرناک", "مدعی رده"],
+    luck:        ["شاه‌تاس", "تک‌خال", "دست طلا", "جفت شش", "شکارچی احتمال", "استاد ریسک", "شرط‌بند", "بخت‌یار", "خوش‌شانس", "تاس‌انداز"],
+    refinement:  ["استاد کیمیا", "اکسیرساز", "پالایشگر خالص", "سرآهنگر", "جوهرکش", "تقطیرگر", "آلیاژساز", "معجون‌ساز", "پالایشگر", "ذوب‌گر"],
+    survival:    ["نامیرا", "آخرین بازمانده", "جان‌سخت", "شب‌زنده", "نبض ثابت", "روی لبه", "خونسرد", "تا سپیده", "زخم‌دیده", "سرپا"],
+    agility:     ["برق‌آسا", "بی‌خراش", "لحظه‌سنج", "واکنش آنی", "بی‌درنگ", "ضدحمله", "نیم‌ثانیه", "عبور تمیز", "سبک‌پا", "تیزپا"],
+    cultivation: ["اوج تهذیب", "فراسوی سد", "حاکم قلمرو", "معمار هسته", "ستون فرقه", "پیشگام گذر", "نگهبان منبع", "مرزشکن", "تراز هسته", "آغازگر صعود"],
+    deception:   ["استاد بلوف", "طراح بازی", "چشم تیزبین", "دست پنهان", "خائن‌شناس", "ذهن‌خوان", "موج‌سوار شک", "بازیگر سرد", "رازنگهدار", "ردیاب دروغ"]
+  };
+
+  const V40_CATS = [
+    { id: "wisdom",      label: "خرد",    icon: "🧠" },
+    { id: "power",       label: "قدرت",   icon: "⚡" },
+    { id: "luck",        label: "شانس",   icon: "🎲" },
+    { id: "refinement",  label: "پالایش", icon: "🧪" },
+    { id: "survival",    label: "بقا",    icon: "🩸" },
+    { id: "agility",     label: "چابکی",  icon: "🗡️" },
+    { id: "cultivation", label: "تهذیب",  icon: "🌌" },
+    { id: "deception",   label: "فریب",   icon: "🎭" }
+  ];
+
+  const _toFa = n => (typeof toFa === "function" ? toFa(n) : String(n));
+  const _esc = s => (typeof escHtml === "function" ? escHtml(String(s == null ? "" : s)) : String(s == null ? "" : s));
+  const _todayKey = () => new Date().toISOString().slice(0, 10);
+
+  function v40CompactNum(n) {
+    const v = Math.max(0, Math.round(Number(n || 0)));
+    if (v >= 100000) return _toFa(Math.floor(v / 1000)) + "k";
+    if (v >= 10000)  return _toFa((v / 1000).toFixed(1).replace(/\.0$/, "")) + "k";
+    if (v >= 1000)   return _toFa((v / 1000).toFixed(1).replace(/\.0$/, "")) + "k";
+    return _toFa(v);
+  }
+
+  function v40GetLadderInfo(ladder, score) {
+    const s = Math.max(0, Math.round(Number(score || 0)));
+    let idx = 0;
+    for (let i = ladder.length - 1; i >= 0; i--) {
+      if (s >= ladder[i].min) { idx = i; break; }
+    }
+    const cur = ladder[idx];
+    const next = idx + 1 < ladder.length ? ladder[idx + 1] : null;
+    const pct = next ? Math.max(0, Math.min(100, Math.round(((s - cur.min) / Math.max(1, next.min - cur.min)) * 100))) : 100;
+    return { rank: cur, next, pct, needed: next ? Math.max(0, next.min - s) : 0, score: s };
+  }
+
+  function v40GetReadRank(score) { return v40GetLadderInfo(V40_READ_RANKS, score); }
+  function v40GetGameRank(score) { return v40GetLadderInfo(V40_GAME_RANKS, score); }
+
+  function v40RenderRankBadge(info) {
+    const r = info.rank;
+    return `<span class="v40-rank-pill" style="color:${r.color};background:${r.bg};border:1px solid ${r.border};">${r.icon} ${r.title}</span>`;
+  }
+
+  function v40GetTop10Title(catKey, idx, scoreVal) {
+    if (idx < 0 || idx >= 10 || Number(scoreVal || 0) <= 0) return "";
+    const list = V40_TOP10_TITLES[catKey];
+    return (list && list[idx]) ? list[idx] : "";
+  }
+
+  /* 4. Reading State & Anti-Farm Engine (600/day hard cap, dwell & scroll gate) */
+  function v40EnsureReadState() {
+    if (!S.readRank || typeof S.readRank !== "object") {
+      S.readRank = { pts: 0, dailyDate: _todayKey(), dailyPts: 0, verifiedChs: {}, activeMins: 0, streakMilestones: {}, completedBooks: {}, reviewsCount: 0 };
+    }
+    if (S.readRank.dailyDate !== _todayKey()) {
+      S.readRank.dailyDate = _todayKey();
+      S.readRank.dailyPts = 0;
+    }
+    if (!S.readRank.verifiedChs || typeof S.readRank.verifiedChs !== "object") S.readRank.verifiedChs = {};
+    if (!S.readRank.streakMilestones || typeof S.readRank.streakMilestones !== "object") S.readRank.streakMilestones = {};
+    if (!S.readRank.completedBooks || typeof S.readRank.completedBooks !== "object") S.readRank.completedBooks = {};
+    return S.readRank;
+  }
+
+  function v40ApplyDailyReadCap(rawGain) {
+    const rr = v40EnsureReadState();
+    const cur = Number(rr.dailyPts || 0);
+    if (cur >= 600 || rawGain <= 0) return 0;
+    let rem = Math.round(rawGain);
+    let granted = 0;
+    if (cur < 350) {
+      const fullRoom = Math.min(rem, 350 - cur);
+      granted += fullRoom;
+      rem -= fullRoom;
+    }
+    if (rem > 0 && (cur + granted) < 600) {
+      const halfRoom = Math.min(Math.round(rem * 0.5), 600 - (cur + granted));
+      granted += halfRoom;
+    }
+    granted = Math.max(0, Math.min(600 - cur, granted));
+    rr.dailyPts = cur + granted;
+    rr.pts = Math.max(0, Math.round(Number(rr.pts || 0) + granted));
+    return granted;
+  }
+
+  function v40CalcReadingScore() {
+    const rr = v40EnsureReadState();
+    const readChs = Object.values(S.readSet || {}).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+    const verifiedCount = Object.keys(rr.verifiedChs || {}).length;
+    // Legacy chapters already read before V40 get 15 pts each; new chapters tracked via rr.pts
+    const legacyChs = Math.max(0, readChs - verifiedCount);
+    const legacyBase = legacyChs * 15;
+    const streak = Number(S.streak || 0);
+    let streakPts = 0;
+    if (streak > 0) {
+      const d = Math.min(streak, 365);
+      for (let i = 1; i <= d; i++) streakPts += Math.min(5 + 2 * i, 50);
+      if (streak >= 7) streakPts += 100;
+      if (streak >= 30) streakPts += 500;
+      if (streak >= 90) streakPts += 1500;
+      if (streak >= 180) streakPts += 3500;
+      if (streak >= 365) streakPts += 8000;
+    }
+    const reviewPts = Math.min(4000, Number(rr.reviewsCount || 0) * 40);
+    const total = Math.max(0, Math.round(Number(rr.pts || 0) + legacyBase + streakPts + reviewPts));
+    return total;
+  }
+
+  // Track active chapter open time & scroll depth for verified reading awards
+  let _v40ChSession = { key: "", openedAt: 0, maxScroll: 0, words: 0 };
+  window.v40BeginChapterRead = function(novelId, chNum, textStr) {
+    const key = `${novelId}:${chNum}`;
+    const words = String(textStr || "").trim().split(/\s+/).filter(Boolean).length;
+    _v40ChSession = { key, openedAt: Date.now(), maxScroll: 0, words };
+  };
+  window.v40TryVerifyChapterRead = function(novelId, chNum, scrollPct, textStr) {
+    if (typeof window.v36IsCurrentUserExcludedAdmin === "function" && window.v36IsCurrentUserExcludedAdmin()) return 0;
+    const rr = v40EnsureReadState();
+    const key = `${novelId}:${chNum}`;
+    if (rr.verifiedChs[key]) return 0;
+    const words = _v40ChSession.key === key && _v40ChSession.words > 0
+      ? _v40ChSession.words
+      : String(textStr || "").trim().split(/\s+/).filter(Boolean).length;
+    if (words < 300) return 0; // Anti-farm: chapters under 300 words grant 0
+    const elapsedSec = _v40ChSession.key === key ? (Date.now() - _v40ChSession.openedAt) / 1000 : 0;
+    const minSec = Math.max(30, Math.ceil(words / 6.0)); // 360 WPM ceiling
+    if (Number(scrollPct || 0) < 85 || elapsedSec < minSec) return 0;
+    const basePts = words >= 2500 ? 25 : (words >= 800 ? 15 : 8);
+    const granted = v40ApplyDailyReadCap(basePts);
+    rr.verifiedChs[key] = { ts: Date.now(), pts: granted };
+    if (typeof saveState === "function") saveState();
+    if (typeof window.v31RefreshHeaderScore === "function") window.v31RefreshHeaderScore();
+    if (typeof window.v33FlushScoreSyncNow === "function" && granted > 0) {
+      setTimeout(() => { try { window.v33FlushScoreSyncNow(); } catch(_) {} }, 2500);
+    }
+    return granted;
+  };
+
+  /* 5. Gaming Score Formula (Independent of Reading! 0 -> 100,000, cap 120,000) */
+  function v40CatScoreFromRaw(raw) {
+    const r = Math.max(0, Number(raw || 0));
+    if (r <= 0) return 0;
+    return Math.min(10000, Math.round((12000 * r) / (r + 5000)));
+  }
+
+  function v40CalcGamingBreakdown(rankedObj) {
+    const r = rankedObj || {};
+    const paths = (r.paths && typeof r.paths === "object") ? r.paths : {};
+    const catScores = {};
+    let catsSum = 0;
+    let prod = 1;
+    let allNonZero = true;
+    V40_CATS.forEach(c => {
+      const st = paths[c.id] || {};
+      // Support both new raw field (st.raw) and legacy mastery/best/wins
+      const rawVal = Number(st.raw || 0) > 0
+        ? Number(st.raw)
+        : Math.max(0, Math.round(Number(st.best || 0) * 1.2 + Number(st.wins || 0) * 40 + Number(st.mastery || 0) * 2));
+      const ci = v40CatScoreFromRaw(rawVal);
+      catScores[c.id] = ci;
+      catsSum += ci;
+      if (ci <= 0) allNonZero = false;
+      else prod *= ci;
+    });
+    const balanceBonus = allNonZero ? Math.min(10000, Math.round(Math.pow(prod, 1 / 8))) : 0;
+    const elo = Number(r.elo || 1000);
+    const wins = Math.max(0, Number(r.wins || 0));
+    const bestStreak = Math.max(0, Number(r.bestWinStreak || r.win_streak || r.winStreak || 0));
+    const pRating = Math.max(0, Math.min(18000, Math.round(12 * (elo - 1000))));
+    const pWins = wins > 0 ? Math.min(9000, Math.round((10800 * wins) / (wins + 180))) : 0;
+    const pStreak = Math.min(3000, Math.round(150 * bestStreak));
+    const pvpScore = Math.min(30000, pRating + pWins + pStreak);
+    const total = Math.max(0, Math.min(120000, Math.round(catsSum + balanceBonus + pvpScore)));
+    return { total, catsSum, balanceBonus, pvpScore, catScores };
+  }
+
+  /* 6. Anti-Farm Match Result Gate (wraps v27ApplyMatchResult) */
+  const _origApplyMatch = window.v27ApplyMatchResult;
+  window.v27ApplyMatchResult = function(res) {
+    if (!res || typeof res !== "object") return;
+    if (!S.ranked || typeof S.ranked !== "object") S.ranked = {};
+    if (!S.ranked.v40Daily || S.ranked.v40Daily.date !== _todayKey()) {
+      S.ranked.v40Daily = { date: _todayKey(), total: 0, pub: 0, priv: 0, solo: 0, cats: {}, opp: {} };
+    }
+    const d = S.ranked.v40Daily;
+    const mode = String(res.mode || (res.isPrivate ? "private" : (res.isPvp || res.eloDelta ? "public" : "solo"))).toLowerCase();
+    const cat = String(res.category || "").toLowerCase();
+    const oppId = String(res.opponentId || res.opponent_id || "").trim();
+
+    let mult = 1;
+    if (mode === "public") {
+      d.pub += 1;
+      mult = d.pub <= 8 ? 1 : (d.pub <= 15 ? 0.5 : 0.1);
+    } else if (mode === "private") {
+      d.priv += 1;
+      mult = d.priv <= 3 ? 1 : (d.priv <= 5 ? 0.25 : 0);
+    } else {
+      d.solo += 1;
+      mult = d.solo <= 5 ? 1 : (d.solo <= 10 ? 0.4 : 0);
+    }
+    if (oppId) {
+      d.opp[oppId] = (d.opp[oppId] || 0) + 1;
+      if (d.opp[oppId] === 2) mult *= 0.25;
+      else if (d.opp[oppId] >= 3) mult = 0;
+    }
+    if (d.total >= 600) mult = 0;
+
+    // Update category raw score with daily per-category diminishing returns (300 100%, 600 50%, 601+ 10%)
+    if (cat && V40_CATS.some(c => c.id === cat)) {
+      const baseRaw = Math.max(0, Math.round((Number(res.score || 0) * 0.25 + Number(res.xp || 0) + (res.won ? 40 : 10)) * mult));
+      const cPrev = Number(d.cats[cat] || 0);
+      let cAdd = 0;
+      if (baseRaw > 0) {
+        if (cPrev < 300) cAdd = Math.min(baseRaw, 300 - cPrev) + Math.round(Math.max(0, baseRaw - (300 - cPrev)) * 0.5);
+        else if (cPrev < 600) cAdd = Math.round(baseRaw * 0.5);
+        else cAdd = Math.round(baseRaw * 0.1);
+        cAdd = Math.min(Math.max(0, 600 - d.total), cAdd);
+      }
+      d.cats[cat] = cPrev + cAdd;
+      d.total += cAdd;
+      if (!S.ranked.paths) S.ranked.paths = {};
+      if (!S.ranked.paths[cat]) S.ranked.paths[cat] = { best: 0, wins: 0, mastery: 0, raw: 0 };
+      S.ranked.paths[cat].raw = Number(S.ranked.paths[cat].raw || 0) + cAdd;
+      S.ranked.paths[cat].mastery = v40CatScoreFromRaw(S.ranked.paths[cat].raw);
+    }
+
+    const gatedRes = Object.assign({}, res, {
+      xp: Math.round(Number(res.xp || 0) * mult),
+      eloDelta: mode === "private" ? 0 : Math.round(Number(res.eloDelta || 0) * mult)
+    });
+    if (typeof _origApplyMatch === "function") _origApplyMatch(gatedRes);
+    if (typeof window.v31RefreshHeaderScore === "function") window.v31RefreshHeaderScore();
+  };
+
+  /* 7. Dual-Track Snapshot & Header Dual Pill */
+  window.v40GetDualSnapshot = function() {
+    const r = (S && S.ranked) ? S.ranked : {};
+    const readScore = v40CalcReadingScore();
+    const gameBreak = v40CalcGamingBreakdown(r);
+    const readInfo = v40GetReadRank(readScore);
+    const gameInfo = v40GetGameRank(gameBreak.total);
+    const readChs = Object.values((S && S.readSet) || {}).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+    return {
+      readScore,
+      gameScore: gameBreak.total,
+      readInfo,
+      gameInfo,
+      gameBreak,
+      readChs,
+      streak: Number((S && S.streak) || 0),
+      wins: Number(r.wins || 0),
+      losses: Number(r.losses || 0),
+      winStreak: Number(r.winStreak || 0),
+      bestWinStreak: Number(r.bestWinStreak || 0),
+      elo: Number(r.elo || 1000)
+    };
+  };
+
+  // Keep eryuaGetMasterySnapshot backward-compatible while exposing dual scores
+  const _origSnap = window.eryuaGetMasterySnapshot;
+  window.eryuaGetMasterySnapshot = function() {
+    const base = typeof _origSnap === "function" ? _origSnap() : {};
+    const d = window.v40GetDualSnapshot();
+    return Object.assign({}, base, {
+      totalScore: d.gameScore,
+      gamingScore: d.gameScore,
+      readingScore: d.readScore,
+      readInfo: d.readInfo,
+      gameInfo: d.gameInfo,
+      gameBreak: d.gameBreak
+    });
+  };
+
+  window.v31RefreshHeaderScore = function() {
+    try {
+      const d = window.v40GetDualSnapshot();
+      const rEl = document.getElementById("p-read-val");
+      const gEl = document.getElementById("p-wisdom-val");
+      if (rEl) rEl.textContent = v40CompactNum(d.readScore);
+      if (gEl) gEl.textContent = v40CompactNum(d.gameScore);
+    } catch (_) {}
+  };
+
+  /* 8. Upgraded Header Dropdown: 2 Stacked Independent Track Cards */
+  window.v31RenderMasteryDropdown = function() {
+    const menu = document.getElementById("p-mastery-menu");
+    if (!menu) return;
+    const d = window.v40GetDualSnapshot();
+    const ri = d.readInfo;
+    const gi = d.gameInfo;
+    menu.innerHTML = `
+      <div class="v40-mm-card is-read">
+        <div class="v40-mm-top">
+          <div>
+            <div style="font-size:10px;color:#93c5fd;font-weight:800;">📖 رنک مطالعه (خواننده برتر)</div>
+            <div style="font-size:16px;font-weight:900;color:#eff6ff;margin-top:2px;">${_toFa(d.readScore)} <span style="font-size:10px;font-weight:600;color:#93c5fd;">امتیاز</span></div>
+          </div>
+          <div>${v40RenderRankBadge(ri)}</div>
+        </div>
+        <div class="v40-mm-bar"><i style="width:${ri.pct}%;background:${ri.rank.color};"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#cbd5e1;margin-top:4px;">
+          <span>${_toFa(d.readChs)} فصل · زنجیره ${_toFa(d.streak)} روز</span>
+          <span>${ri.next ? `تا ${ri.next.title}: ${_toFa(ri.needed)}` : "بالاترین رنک مطالعه"}</span>
+        </div>
+      </div>
+
+      <div class="v40-mm-card is-game">
+        <div class="v40-mm-top">
+          <div>
+            <div style="font-size:10px;color:#fcd34d;font-weight:800;">🎮 رنک گیم (بازیکن برتر)</div>
+            <div style="font-size:16px;font-weight:900;color:#fffbeb;margin-top:2px;">${_toFa(d.gameScore)} <span style="font-size:10px;font-weight:600;color:#fcd34d;">امتیاز</span></div>
+          </div>
+          <div>${v40RenderRankBadge(gi)}</div>
+        </div>
+        <div class="v40-mm-bar"><i style="width:${gi.pct}%;background:${gi.rank.color};"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#fde68a;margin-top:4px;">
+          <span>توازن ۸ دسته: ${_toFa(d.gameBreak.balanceBonus)}</span>
+          <span>${gi.next ? `تا ${gi.next.title}: ${_toFa(gi.needed)}` : "بالاترین رنک گیم"}</span>
+        </div>
+      </div>
+
+      <div class="p-mm-grid">
+        ${V40_CATS.map(c => {
+          const val = d.gameBreak.catScores[c.id] || 0;
+          const pct = Math.min(100, Math.round((val / 10000) * 100));
+          return `<button type="button" class="p-mm-cell" onclick="window.v31CloseMasteryMenu();window.v40OpenTrackLb('gaming','${c.id}');">
+            <div class="p-mm-row"><span>${c.icon} ${c.label}</span><b>${v40CompactNum(val)}</b></div>
+            <div class="p-mm-bar"><i style="width:${pct}%;"></i></div>
+          </button>`;
+        }).join("")}
+      </div>
+
+      <div class="p-mm-foot">
+        <button type="button" class="p-mm-cta" style="border-color:rgba(96,165,250,0.45);color:#bfdbfe;" onclick="window.v31CloseMasteryMenu();window.v40OpenTrackLb('reading','reading');">📖 جدول مطالعه</button>
+        <button type="button" class="p-mm-cta primary" onclick="window.v31CloseMasteryMenu();window.v40OpenTrackLb('gaming','gaming');">🎮 جدول گیم</button>
+      </div>`;
+  };
+
+  /* 9. Dual-Track Leaderboard State & Navigation */
+  window.V40_LB_TRACK = "gaming"; // "gaming" | "reading"
+  window.V40_LB_SUB   = "gaming"; // "gaming" | "duel" | <8 cat ids> | "reading"
+
+  window.v40SetTrack = function(track) {
+    window.V40_LB_TRACK = track === "reading" ? "reading" : "gaming";
+    window.V40_LB_SUB = window.V40_LB_TRACK === "reading" ? "reading" : "gaming";
+    if (typeof renderPortal === "function" && S.tab === "games") renderPortal();
+  };
+  window.v40SetSub = function(sub) {
+    window.V40_LB_SUB = sub;
+    window.V40_LB_TRACK = sub === "reading" ? "reading" : "gaming";
+    const el = document.getElementById("v27-lb-container");
+    if (el && typeof window.v40RenderLeaderboardBody === "function") el.innerHTML = window.v40RenderLeaderboardBody();
+    if (typeof renderPortal === "function" && S.tab === "games") renderPortal();
+  };
+  window.v40OpenTrackLb = function(track, sub) {
+    window.V40_LB_TRACK = track === "reading" ? "reading" : "gaming";
+    window.V40_LB_SUB = sub || window.V40_LB_TRACK;
+    S.tab = "games";
+    if (typeof v28SetGamesSub === "function") v28SetGamesSub("rankings");
+    else if (typeof renderPortal === "function") renderPortal();
+  };
+
+  /* 10. Expose Dual-Track Helpers for Patched Core Renderers */
+  window.V40_READ_RANKS = V40_READ_RANKS;
+  window.V40_GAME_RANKS = V40_GAME_RANKS;
+  window.V40_TOP10_TITLES = V40_TOP10_TITLES;
+  window.V40_CATS = V40_CATS;
+  window.v40GetReadRank = v40GetReadRank;
+  window.v40GetGameRank = v40GetGameRank;
+  window.v40RenderRankBadge = v40RenderRankBadge;
+  window.v40GetTop10Title = v40GetTop10Title;
+  window.v40CalcReadingScore = v40CalcReadingScore;
+  window.v40CalcGamingBreakdown = v40CalcGamingBreakdown;
+  window.v40CatScoreFromRaw = v40CatScoreFromRaw;
+  window.v40CompactNum = v40CompactNum;
+
+  /* Hook V39 self-wipe so S.readRank is also completely zeroed */
+  const _origResetBtn = window.v39SelfResetAccount;
+  if (typeof _origResetBtn === "function") {
+    window.v39SelfResetAccount = async function() {
+      S.readRank = { pts: 0, dailyDate: _todayKey(), dailyPts: 0, verifiedChs: {}, activeMins: 0, streakMilestones: {}, completedBooks: {}, reviewsCount: 0 };
+      return _origResetBtn.apply(this, arguments);
+    };
+  }
+
+  // Initial refresh once DOM is ready
+  setTimeout(() => { try { window.v31RefreshHeaderScore(); } catch(_) {} }, 250);
+})();
+</script>
+
 </body>
 </html>
