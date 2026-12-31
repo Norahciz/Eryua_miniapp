@@ -30,8 +30,8 @@
   "books": [
     {
       "id": "sword-god-in-a-world-of-magic-volume-2-e",
-      "title": "Sword God in a World of Magic - Volume 2 [EryuaNovel]",
-      "author": "EryuaNovel",
+      "title": "خدای شمشیر در دنیای جادو",
+      "author": "نویسنده",
       "coverUrl": "https://norahciz.github.io/eryua-media-1/books/sword-god-in-a-world-of-magic-volume-2-e/cover.jpg",
       "chaptersBaseUrl": "https://norahciz.github.io/eryua-books-1/books/sword-god-in-a-world-of-magic-volume-2-e/chapters",
       "mediaBaseUrl": "https://norahciz.github.io/eryua-media-1/books/sword-god-in-a-world-of-magic-volume-2-e/images",
@@ -199,6 +199,12 @@
           "title": "فصل 32",
           "file": "ch_0032.json"
         }
+      ],
+      "category": "فانتزی تاریک",
+      "origin": "cn",
+      "status": "در حال انتشار",
+      "tags": [
+        "فانتزی تاریک"
       ]
     }
   ]
