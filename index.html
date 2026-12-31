@@ -2052,6 +2052,26 @@ html, body {
 #eryua-portal .v28-empty-box{background:var(--v26-surface);border:1px dashed var(--v26-border-strong);border-radius:16px;padding:22px 16px;text-align:center;color:var(--v26-ink-soft);font-size:12.5px;line-height:1.7}
 </style>
 
+
+<style id="eryua-v29-eight-path-css">
+#eryua-portal .v29-path-strip{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px;margin-bottom:6px}
+#eryua-portal .v29-path-strip::-webkit-scrollbar{display:none}
+#eryua-portal .v29-path-pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;border:1px solid var(--v26-border);background:var(--v26-surface);color:var(--v26-ink-soft);font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;transition:all .15s ease}
+#eryua-portal .v29-path-pill.is-active{background:linear-gradient(135deg,rgba(245,185,66,.22),rgba(139,92,246,.22));border-color:rgba(245,185,66,.55);color:var(--v26-gold-bright)}
+#eryua-portal .v29-champ-banner{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 11px;border-radius:12px;margin-bottom:9px;background:linear-gradient(135deg,rgba(245,185,66,.12),rgba(139,92,246,.12));border:1px solid rgba(245,185,66,.32);font-size:11.5px;color:var(--v26-ink-soft)}
+#eryua-portal .v29-champ-banner b{color:var(--v26-gold-bright)}
+#eryua-portal .v29-dom-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:900;background:rgba(139,92,246,.18);border:1px solid rgba(167,139,250,.45);color:#ddd6fe}
+#eryua-portal .v29-paths-card{background:var(--v26-surface);border:1px solid var(--v26-border);border-radius:16px;padding:12px;margin-bottom:10px}
+#eryua-portal .v29-paths-hd{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+#eryua-portal .v29-paths-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#eryua-portal .v29-path-cell{text-align:right;padding:8px 9px;border-radius:11px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);color:#fff;font-family:inherit;cursor:pointer;transition:border-color .15s ease}
+#eryua-portal .v29-path-cell:hover{border-color:rgba(245,185,66,.42)}
+#eryua-portal .v29-path-cell.is-dom{border-color:rgba(245,185,66,.5);background:rgba(245,185,66,.08)}
+#eryua-portal .v29-path-row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;margin-bottom:5px}
+#eryua-portal .v29-path-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+#eryua-portal .v29-path-bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f5b942,#fde08d)}
+</style>
+
 </head>
 <body>
 
@@ -12433,156 +12453,138 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   // --- 5) ERYUA V27 GAMING ARENA, CROSS-NOVEL DUEL & UNIFIED RANKING ---
   const escAttr = (s) => escHtml(String(s == null ? "" : s)).replace(/'/g, "&#39;");
   window.escAttr = escAttr;
+  const V29_PATHS = [
+    { id: "wisdom", label: "خرد", icon: "🧠", champ: "حکیم برتر" },
+    { id: "power", label: "قدرت", icon: "⚡", champ: "قدرت مطلق" },
+    { id: "luck", label: "شانس", icon: "🎲", champ: "برگزیده بخت" },
+    { id: "refinement", label: "پالایش", icon: "🧪", champ: "استاد کیمیاگر" },
+    { id: "survival", label: "بقا", icon: "🩸", champ: "بازمانده نهایی" },
+    { id: "agility", label: "چابکی", icon: "🗡️", champ: "تیغ سایه" },
+    { id: "cultivation", label: "تهذیب", icon: "🌌", champ: "ارباب قلمرو" },
+    { id: "deception", label: "فریب", icon: "🎭", champ: "مغز متفکر" }
+  ];
+  const V29_PATH_IDS = V29_PATHS.map(p => p.id);
+
+  function v29EmptyPaths() {
+    const out = {};
+    V29_PATH_IDS.forEach(k => { out[k] = { best: 0, wins: 0, mastery: 0 }; });
+    return out;
+  }
+  function v29CalcPathMastery(best, wins) {
+    return Math.min(1000, Math.max(0, Math.round(Number(best || 0) * 0.75 + Number(wins || 0) * 25)));
+  }
+  function v29NormalizePaths(raw, wisdomBest, powerBest) {
+    const base = v29EmptyPaths();
+    if (raw && typeof raw === "object") {
+      V29_PATH_IDS.forEach(k => {
+        const v = raw[k];
+        if (typeof v === "number") {
+          const m = Math.min(1000, Math.max(0, Math.round(v)));
+          base[k] = { best: m, wins: 0, mastery: m };
+        } else if (v && typeof v === "object") {
+          const b = Math.max(0, Math.round(Number(v.best || 0)));
+          const w = Math.max(0, Math.round(Number(v.wins || 0)));
+          const m = Math.min(1000, Math.max(Math.round(Number(v.mastery || 0)), v29CalcPathMastery(b, w)));
+          base[k] = { best: b, wins: w, mastery: m };
+        }
+      });
+    }
+    if (Number(wisdomBest || 0) > base.wisdom.best) {
+      base.wisdom.best = Math.round(Number(wisdomBest));
+      base.wisdom.mastery = Math.max(base.wisdom.mastery, v29CalcPathMastery(base.wisdom.best, base.wisdom.wins));
+    }
+    if (Number(powerBest || 0) > base.power.best) {
+      base.power.best = Math.round(Number(powerBest));
+      base.power.mastery = Math.max(base.power.mastery, v29CalcPathMastery(base.power.best, base.power.wins));
+    }
+    return base;
+  }
+  function v29CompactPaths(paths) {
+    const out = {};
+    V29_PATH_IDS.forEach(k => {
+      const p = (paths && paths[k]) || { best: 0, wins: 0, mastery: 0 };
+      if (p.mastery > 0 || p.best > 0 || p.wins > 0) out[k] = { b: p.best, w: p.wins, m: p.mastery };
+    });
+    return out;
+  }
+  function v29ParsePathsJson(rawStr, wisdomBest, powerBest) {
+    let parsed = null;
+    try {
+      const obj = typeof rawStr === "string" ? JSON.parse(rawStr) : rawStr;
+      if (obj && typeof obj === "object") {
+        parsed = {};
+        V29_PATH_IDS.forEach(k => {
+          const v = obj[k];
+          if (typeof v === "number") parsed[k] = v;
+          else if (v && typeof v === "object") parsed[k] = { best: v.b ?? v.best ?? 0, wins: v.w ?? v.wins ?? 0, mastery: v.m ?? v.mastery ?? 0 };
+        });
+      }
+    } catch (_) {}
+    return v29NormalizePaths(parsed, wisdomBest, powerBest);
+  }
+  function v29SumPathsMastery(paths) {
+    return V29_PATH_IDS.reduce((sum, k) => sum + Number((paths && paths[k] && paths[k].mastery) || 0), 0);
+  }
+  function v29GetDominantPath(paths) {
+    let best = null;
+    V29_PATHS.forEach(p => {
+      const m = Number((paths && paths[p.id] && paths[p.id].mastery) || 0);
+      if (m > 0 && (!best || m > best.mastery)) best = Object.assign({}, p, { mastery: m });
+    });
+    return best;
+  }
+
   const V27_DEFAULT_RANKED = {
     elo: 1000, peakElo: 1000, wins: 0, losses: 0, draws: 0,
     winStreak: 0, bestWinStreak: 0, powerBest: 0, wisdomBest: 0,
     wisdomTrials: 0, tacticalMastery: 0, favFighterId: "", favFighterTitle: "",
-    fighterPicks: {}, updatedAt: 0
+    fighterPicks: {}, paths: v29EmptyPaths(), updatedAt: 0
   };
   const V27_TIERS = [
     { id: "bronze", min: 0, max: 1049, title: "برنز", icon: "🥉", color: "#cd7f32", bg: "rgba(205,127,50,0.16)", border: "rgba(205,127,50,0.45)" },
     { id: "silver", min: 1050, max: 1199, title: "نقره", icon: "🥈", color: "#cbd5e1", bg: "rgba(203,213,225,0.16)", border: "rgba(203,213,225,0.45)" },
-    { id: "gold", min: 1200, max: 1399, title: "طلا", icon: "🥇", color: "#f5b942", bg: "rgba(245,185,66,0.18)", border: "rgba(245,185,66,0.50)" },
-    { id: "diamond", min: 1400, max: 1649, title: "الماس", icon: "💎", color: "#38bdf8", bg: "rgba(56,189,248,0.18)", border: "rgba(56,189,248,0.50)" },
-    { id: "legendary", min: 1650, max: 1899, title: "افسانه‌ای", icon: "👑", color: "#c084fc", bg: "rgba(192,132,252,0.20)", border: "rgba(192,132,252,0.55)" },
-    { id: "transcend", min: 1900, max: Infinity, title: "فراتر از تقدیر", icon: "✦", color: "#fde08d", bg: "linear-gradient(135deg,rgba(245,185,66,0.28),rgba(139,92,246,0.30))", border: "rgba(253,224,141,0.72)" }
+    { id: "gold", min: 1200, max: 1399, title: "طلا", icon: "🥇", color: "#f5b942", bg: "rgba(245,185,66,0.18)", border: "rgba(245,185,66,0.52)" },
+    { id: "diamond", min: 1400, max: 1649, title: "الماس", icon: "💎", color: "#38bdf8", bg: "rgba(56,189,248,0.18)", border: "rgba(56,189,248,0.48)" },
+    { id: "legendary", min: 1650, max: 1899, title: "افسانه‌ای", icon: "👑", color: "#c084fc", bg: "rgba(192,132,252,0.20)", border: "rgba(192,132,252,0.52)" },
+    { id: "transcend", min: 1900, max: Infinity, title: "فراتر از تقدیر", icon: "✦", color: "#fde08d", bg: "linear-gradient(135deg,rgba(245,185,66,0.28),rgba(225,70,88,0.28))", border: "rgba(253,224,141,0.72)" }
   ];
-
-  const V27_FIGHTERS = [
-    {
-      id: "klein-moretti", name: "کلاین مورتی", title: "احمق", novel: "ارباب رازها", novelSlug: "lord-of-the-mysteries",
-      role: "خرد", color: "#6D4AFF", emoji: "🃏", hp: 900, power: 60, wisdom: 92, speed: 73,
-      passiveName: "نخ‌های کالبد روحی", passiveDesc: "مهارت‌ها آسیب خرد را +۶٪ بالا می‌برند",
-      skills: [
-        { id: "air-bullet", name: "گلوله هوا", cost: 0, gain: 2, scale: "wisdom", base: 64, ratio: 0.72, desc: "ضربه سریع خرد (+۲ انرژی)" },
-        { id: "paper-swap", name: "عروسک کاغذی", cost: 2, gain: 0, scale: "wisdom", type: "shield", base: 145, ratio: 0.7, desc: "سپر قوی + پاکسازی اثر منفی" },
-        { id: "hist-proj", name: "بازتاب تاریخی", cost: 2, gain: 0, scale: "wisdom", base: 112, ratio: 0.92, status: "stun", desc: "آسیب خرد + شانس گیجی حریف" },
-        { id: "fool-graft", name: "پیوند حماقت کور", cost: 4, gain: 0, scale: "wisdom", base: 195, ratio: 1.15, status: "stun", isUlt: true, desc: "انفجار مه خاکستری + گیجی" }
-      ]
-    },
-    {
-      id: "amon", name: "آمون", title: "خطای زمان", novel: "ارباب رازها", novelSlug: "lord-of-the-mysteries",
-      role: "سرعت", color: "#1E90FF", emoji: "🧐", hp: 850, power: 64, wisdom: 74, speed: 90,
-      passiveName: "انگل تک‌شیشه", passiveDesc: "در صورت سرعت بیشتر، ۱ انرژی از حریف می‌دزدد",
-      skills: [
-        { id: "time-slash", name: "سرقت لحظه", cost: 0, gain: 2, scale: "speed", base: 60, ratio: 0.74, desc: "ضربه سریع (+۲ انرژی)" },
-        { id: "concept-theft", name: "دزدی قابلیت", cost: 2, gain: 0, scale: "wisdom", type: "steal", base: 92, ratio: 0.75, status: "power_up", desc: "آسیب + تقویت قدرت خودی" },
-        { id: "avatar-decoy", name: "بدل آواتار", cost: 2, gain: 0, scale: "speed", type: "evade", base: 85, ratio: 0.65, status: "shadow", desc: "گریز سایه‌ای + ضربه متقابل" },
-        { id: "time-error", name: "خطای بزرگ زمان", cost: 4, gain: 0, scale: "speed", base: 185, ratio: 1.12, status: "stun", isUlt: true, desc: "سرقت نوبت حریف با آسیب بالا" }
-      ]
-    },
-    {
-      id: "kim-dokja", name: "کیم دوکجا", title: "پادشاه اهریمن نجات", novel: "دیدگاه خواننده دانای کل", novelSlug: "omniscient-readers-viewpoint",
-      role: "خرد", color: "#cbd5e1", emoji: "📖", hp: 920, power: 58, wisdom: 94, speed: 73,
-      passiveName: "دیوار چهارم", passiveDesc: "کاهش آسیب ضربات سنگین و مصونیت از گیجی",
-      skills: [
-        { id: "unbroken-faith", name: "ایمان شکست‌ناپذیر", cost: 0, gain: 2, scale: "wisdom", base: 62, ratio: 0.72, desc: "برش اثیری (+۲ انرژی)" },
-        { id: "bookmark", name: "نشانک مهارت", cost: 2, gain: 0, scale: "wisdom", type: "wall", base: 120, ratio: 0.6, status: "fourth_wall", desc: "دیوار چهارم + بازیابی جان" },
-        { id: "electrify", name: "برق‌رسانی", cost: 2, gain: 0, scale: "wisdom", base: 118, ratio: 0.9, status: "dot", desc: "صاعقه سفید + آسیب مستمر" },
-        { id: "orv-ult", name: "دیدگاه دانای کل", cost: 4, gain: 0, scale: "wisdom", base: 200, ratio: 1.14, pierce: true, isUlt: true, desc: "ضربه قطعی با عبور از سپر" }
-      ]
-    },
-    {
-      id: "yoo-joonghyuk", name: "یو جونگهیوک", title: "پادشاه بازگشتی", novel: "دیدگاه خواننده دانای کل", novelSlug: "omniscient-readers-viewpoint",
-      role: "تعادل", color: "#64748b", emoji: "⚔️", hp: 980, power: 80, wisdom: 70, speed: 77,
-      passiveName: "اراده بازگشت", passiveDesc: "در جان زیر ۳۰٪ یک بار ۱۶۰ جان بازیابی می‌کند",
-      skills: [
-        { id: "sage-sword", name: "شمشیر حکیم", cost: 0, gain: 2, scale: "power", base: 66, ratio: 0.75, desc: "ضربه دقیق شمشیر (+۲ انرژی)" },
-        { id: "sages-eye", name: "چشم حکیم", cost: 2, gain: 0, scale: "power", type: "buff", base: 85, ratio: 0.65, status: "power_up", desc: "تقویت قدرت +۲۵٪ و ضربه" },
-        { id: "sky-break", name: "شکافنده آسمان", cost: 2, gain: 0, scale: "power", base: 126, ratio: 0.95, pierce: true, desc: "شکستن سپر با آسیب فیزیکی" },
-        { id: "sky-meteor", name: "ضربه آخرالزمان", cost: 4, gain: 0, scale: "power", base: 205, ratio: 1.18, isUlt: true, desc: "تمام‌کننده مهیب روی جان پایین" }
-      ]
-    },
-    {
-      id: "sunny", name: "سانی", title: "سان‌لس، گمشده در روشنایی", novel: "شدو اسلیو", novelSlug: "shadow-slave",
-      role: "سرعت", color: "#7c3aed", emoji: "🗡️", hp: 860, power: 68, wisdom: 65, speed: 92,
-      passiveName: "تقویت سایه", passiveDesc: "پس از گام سایه، ضربه بعدی +۲۵٪ قوی‌تر است",
-      skills: [
-        { id: "shadow-cut", name: "تیغه سایه", cost: 0, gain: 2, scale: "speed", base: 60, ratio: 0.76, status: "dot", desc: "برش سریع با خونریزی (+۲ انرژی)" },
-        { id: "shadow-step", name: "گام در سایه", cost: 2, gain: 0, scale: "speed", type: "evade", base: 70, ratio: 0.6, status: "shadow", desc: "سایه/گریز + تقویت ضربه بعدی" },
-        { id: "shadow-dance", name: "رقص سایه", cost: 2, gain: 0, scale: "speed", base: 122, ratio: 0.94, desc: "۳ ضربه پیاپی سریع" },
-        { id: "shadow-exec", name: "اعدام از تاریکی", cost: 4, gain: 0, scale: "speed", base: 196, ratio: 1.16, pierce: true, isUlt: true, desc: "حمله مرگبار با عبور از سپر" }
-      ]
-    },
-    {
-      id: "nephis", name: "نفیس", title: "شعله جاودان", novel: "شدو اسلیو", novelSlug: "shadow-slave",
-      role: "قدرت", color: "#FF6A2B", emoji: "🔥", hp: 960, power: 93, wisdom: 64, speed: 68,
-      passiveName: "شعله روح", passiveDesc: "حملات سوختگی سفید می‌گذارند و جان بازیابی می‌کنند",
-      skills: [
-        { id: "white-flame", name: "شعله سفید", cost: 0, gain: 2, scale: "power", base: 66, ratio: 0.78, status: "dot", desc: "ضربه آتشین + سوختگی (+۲ انرژی)" },
-        { id: "immortal-heal", name: "جریان جاودان", cost: 2, gain: 0, scale: "power", type: "heal", base: 155, ratio: 0.65, desc: "درمان شعله سفید + پاکسازی" },
-        { id: "incandescent", name: "شکاف فروزان", cost: 2, gain: 0, scale: "power", base: 132, ratio: 0.95, status: "dot", desc: "انفجار آتشین در خط مستقیم" },
-        { id: "star-ruin", name: "ستاره ویرانی", cost: 4, gain: 0, scale: "power", base: 220, ratio: 1.2, isUlt: true, desc: "انفجار نهایی تمام سوختگی‌ها" }
-      ]
-    },
-    {
-      id: "fang-yuan", name: "فنگ یوان", title: "استاد اعظم تصفیه", novel: "جنون مقدس", novelSlug: "reverend-insanity",
-      role: "تعادل", color: "#e11d48", emoji: "🪲", hp: 950, power: 74, wisdom: 80, speed: 73,
-      passiveName: "تصفیه بی‌رحمانه", passiveDesc: "در هر ۳ نوبت ۱ انرژی اضافه ذخیره می‌کند",
-      skills: [
-        { id: "blood-moon", name: "تیغ ماه خونین", cost: 0, gain: 2, scale: "power", base: 64, ratio: 0.74, status: "dot", desc: "برش خونین (+۲ انرژی)" },
-        { id: "ref-cauldron", name: "دیگ تصفیه", cost: 2, gain: 0, scale: "wisdom", type: "shield", base: 135, ratio: 0.72, status: "power_up", desc: "سپر + تقویت قدرت و خرد" },
-        { id: "myriad-self", name: "خویشتن بی‌شمار", cost: 2, gain: 0, scale: "power", base: 124, ratio: 0.92, desc: "موج بدل‌های قدرتمند" },
-        { id: "cicada-ult", name: "جیرجیرک بهار و پاییز", cost: 4, gain: 0, scale: "wisdom", base: 195, ratio: 1.15, type: "drain", isUlt: true, desc: "آسیب مهیب + بازیابی ۱۱۰ جان" }
-      ]
-    },
-    {
-      id: "duke-long", name: "دوک لانگ", title: "جد اژدهاانسان‌ها", novel: "جنون مقدس", novelSlug: "reverend-insanity",
-      role: "قدرت", color: "#d97706", emoji: "🐉", hp: 1060, power: 92, wisdom: 66, speed: 67,
-      passiveName: "دیوار چی", passiveDesc: "شروع نبرد با ۱۳۰ سپر چی و مقاومت بالا",
-      skills: [
-        { id: "dragon-claw", name: "پنجه اژدها", cost: 0, gain: 2, scale: "power", base: 68, ratio: 0.76, desc: "ضربه سنگین چی (+۲ انرژی)" },
-        { id: "qi-wall", name: "دیوار چی باستانی", cost: 2, gain: 0, scale: "power", type: "shield", base: 165, ratio: 0.7, desc: "سپر عظیم دفاعی" },
-        { id: "triple-qi", name: "انفجار سه‌گانه چی", cost: 2, gain: 0, scale: "power", base: 130, ratio: 0.94, status: "stun", desc: "موج شوک با شانس گیجی" },
-        { id: "last-stand", name: "آخرین ایستادگی اژدها", cost: 4, gain: 0, scale: "power", base: 225, ratio: 1.22, isUlt: true, desc: "ضربه ویرانگر نهایی اژدها" }
-      ]
-    }
-  ];
-
-  const V27_RELICS = [
-    { id: "none", name: "بدون یادگار ترکیبی", novelSlug: "", icon: "✨", desc: "مبارزه خالص با قدرت اصلی مبارز", bonus: {} },
-    { id: "fourth-wall", name: "دیوار چهارم", novelSlug: "omniscient-readers-viewpoint", icon: "🧱", desc: "شروع نبرد با دیوار چهارم (کاهش ۴۰٪ آسیب خرد)", bonus: { wisdom: 8, startStatus: "fourth_wall" } },
-    { id: "shadow-chain", name: "زنجیر سایه", novelSlug: "shadow-slave", icon: "⛓️", desc: "+۱۰ سرعت و شروع با سایه/گریز", bonus: { speed: 10, startStatus: "shadow" } },
-    { id: "spring-cicada", name: "جیرجیرک بهار و پاییز", novelSlug: "reverend-insanity", icon: "🪲", desc: "+۸۰ جان و +۱ انرژی در شروع نبرد", bonus: { hp: 80, startEn: 1 } },
-    { id: "fool-coin", name: "سکه احمق", novelSlug: "lord-of-the-mysteries", icon: "🪙", desc: "+۱۲ خرد و +۱۰٪ شانس ضربه بحرانی", bonus: { wisdom: 12, critBonus: 0.1 } },
-    { id: "immortal-ember", name: "شعله جاودان", novelSlug: "shadow-slave", icon: "🔥", desc: "+۱۲ قدرت و شروع با تقویت قدرت", bonus: { power: 12, startStatus: "power_up" } },
-    { id: "harmony-seal", name: "نشان هم‌ترازی", novelSlug: "lord-of-the-mysteries", icon: "⚖️", desc: "+۶ به همه آمارها و +۹۰ سپر اولیه", bonus: { power: 6, wisdom: 6, speed: 6, startShield: 90 } }
-  ];
-
-  const _v27TablesOk = { scores: true, rooms: true };
-  let _v27LbCache = { ts: 0, rows: [], source: "local" };
 
   function v27GetRanked() {
     if (!S.ranked || typeof S.ranked !== "object") S.ranked = Object.assign({}, V27_DEFAULT_RANKED);
-    else S.ranked = Object.assign({}, V27_DEFAULT_RANKED, S.ranked);
+    else {
+      for (const k in V27_DEFAULT_RANKED) {
+        if (S.ranked[k] === undefined) S.ranked[k] = typeof V27_DEFAULT_RANKED[k] === "object" ? Object.assign({}, V27_DEFAULT_RANKED[k]) : V27_DEFAULT_RANKED[k];
+      }
+    }
+    S.ranked.paths = v29NormalizePaths(S.ranked.paths, S.ranked.wisdomBest, S.ranked.powerBest);
     return S.ranked;
   }
-
   function v27GetTier(elo) {
     const e = Number(elo || 1000);
-    let idx = 0;
-    for (let i = 0; i < V27_TIERS.length; i++) {
-      if (e >= V27_TIERS[i].min) idx = i;
-    }
-    const tier = V27_TIERS[idx];
-    const next = V27_TIERS[idx + 1] || null;
-    const pct = next ? Math.max(0, Math.min(100, Math.round(((e - tier.min) / (next.min - tier.min)) * 100))) : 100;
-    return { tier, next, pct, needed: next ? Math.max(0, next.min - e) : 0 };
+    const idx = V27_TIERS.findIndex(t => e >= t.min && e <= t.max);
+    const cur = V27_TIERS[idx >= 0 ? idx : 0];
+    const next = idx >= 0 && idx + 1 < V27_TIERS.length ? V27_TIERS[idx + 1] : null;
+    const pct = next ? Math.max(0, Math.min(100, Math.round(((e - cur.min) / Math.max(1, next.min - cur.min)) * 100))) : 100;
+    return { tier: cur, next, pct, needed: next ? Math.max(0, next.min - e) : 0 };
   }
-
   function v27RenderTierBadge(elo) {
-    const t = v27GetTier(elo).tier;
-    return `<span class="v27-tier-badge" style="color:${t.color};background:${t.bg};border-color:${t.border};">${t.icon} ${t.title}</span>`;
+    const { tier } = v27GetTier(elo);
+    return `<span class="v27-tier" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.border};">${tier.icon} ${tier.title}</span>`;
   }
-
-  function v27CalcTotalScore(r, readChs, streak, wisdomTotal) {
-    const readXp = (Number(readChs || 0) * 20) + (Number(streak || 0) * 15);
-    return Math.round(Number(r.elo || 1000) + readXp * 0.5 + Number(r.wisdomBest || 0) * 0.8 + Number(r.powerBest || 0) * 0.6 + Number(wisdomTotal || 0) * 0.25);
+  function v27CalcTotalScore(r, readChs, streak, wisdomXp) {
+    const paths = v29NormalizePaths(r && r.paths, r && r.wisdomBest, r && r.powerBest);
+    const pathsSum = v29SumPathsMastery(paths);
+    const duelScore = Math.round((Number((r && r.elo) || 1000) - 1000) * 1.5);
+    const readScore = Number(readChs || 0) * 20 + Number(streak || 0) * 15 + Math.round(Number(wisdomXp || 0) * 0.25);
+    return Math.max(0, Math.round(pathsSum + duelScore + readScore));
   }
-
   function v27GetAccName(acc) {
-    return (acc && (acc.displayName || acc.name)) || "خواننده اریوآ";
+    if (!acc) return "خواننده اریوآ";
+    return String(acc.displayName || acc.name || (acc.username ? "@" + acc.username : "") || "خواننده اریوآ").trim();
   }
+
+  let _v27TablesOk = { scores: true, rooms: true, pathsCol: true };
+  let _v27LbCache = { ts: 0, rows: [], source: "local" };
 
   function v27RowsPath(tableId) {
     const db = (typeof ERYUA_APPWRITE_CONFIG !== "undefined" && ERYUA_APPWRITE_CONFIG.databaseId) || "eryua_db";
@@ -12597,7 +12599,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       const r = v27GetRanked();
       const readChs = Object.values(S.readSet || {}).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
       const totalScore = v27CalcTotalScore(r, readChs, S.streak || 0, S.wisdom || 0);
-      const payload = {
+      const basePayload = {
         user_id: uid,
         display_name: v27GetAccName(acc).slice(0, 120),
         game_id: "overall",
@@ -12612,17 +12614,31 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         fav_fighter: String(r.favFighterTitle || "").slice(0, 64),
         updated_at: new Date().toISOString()
       };
+      const sendPayload = _v27TablesOk.pathsCol
+        ? Object.assign({}, basePayload, { paths_json: JSON.stringify(v29CompactPaths(r.paths)).slice(0, 1020) })
+        : basePayload;
       const rowId = makeAppwriteRowId("u_" + uid);
-      try {
-        await appwriteFetch(`${v27RowsPath("eryua_game_scores")}/${encodeURIComponent(rowId)}`, { method: "PATCH", body: JSON.stringify({ data: payload }) });
-      } catch (e1) {
-        if (e1 && e1.status === 404) {
-          try {
-            await appwriteFetch(v27RowsPath("eryua_game_scores"), { method: "POST", body: JSON.stringify({ rowId, data: payload }) });
-          } catch (e2) {
-            if (e2 && (e2.status === 404 || e2.status === 400)) _v27TablesOk.scores = false;
+
+      async function upsert(pl) {
+        try {
+          await appwriteFetch(`${v27RowsPath("eryua_game_scores")}/${encodeURIComponent(rowId)}`, { method: "PATCH", body: JSON.stringify({ data: pl }) });
+        } catch (e1) {
+          if (e1 && e1.status === 404) {
+            await appwriteFetch(v27RowsPath("eryua_game_scores"), { method: "POST", body: JSON.stringify({ rowId, data: pl }) });
+          } else {
+            throw e1;
           }
-        } else if (e1 && e1.status === 400) {
+        }
+      }
+
+      try {
+        await upsert(sendPayload);
+      } catch (err) {
+        if (err && err.status === 400 && _v27TablesOk.pathsCol) {
+          // Graceful fallback if optional paths_json column hasn't been added in Appwrite yet
+          _v27TablesOk.pathsCol = false;
+          try { await upsert(basePayload); } catch (e2) { if (e2 && (e2.status === 404 || e2.status === 400)) _v27TablesOk.scores = false; }
+        } else if (err && (err.status === 404 || err.status === 400)) {
           _v27TablesOk.scores = false;
         }
       }
@@ -12635,8 +12651,9 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     const xp = Math.max(0, Math.min(300, Math.round(Number(res.xp || 0))));
     const eloDelta = Math.max(-60, Math.min(60, Math.round(Number(res.eloDelta || 0))));
     const score = Math.max(0, Math.round(Number(res.score || 0)));
-    const wDelta = Math.max(0, Math.min(500, Math.round(Number(res.wisdomDelta || res.wisdom_score || 0))));
+    const wDelta = Math.max(0, Math.min(1000, Math.round(Number(res.wisdomDelta || res.wisdom_score || 0))));
     const pDelta = Math.max(0, Math.min(2000, Math.round(Number(res.powerDelta || res.power_score || 0))));
+    const cat = String(res.category || "").toLowerCase();
 
     if (eloDelta !== 0 || typeof res.won === "boolean") {
       r.elo = Math.max(800, Math.min(3500, r.elo + eloDelta));
@@ -12648,17 +12665,35 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       } else if (res.won === false) {
         r.losses += 1;
         r.winStreak = 0;
+      } else {
+        r.draws += 1;
       }
     }
     if (wDelta > 0) {
       r.wisdomBest = Math.max(r.wisdomBest, wDelta);
       r.wisdomTrials += 1;
-      const tot = r.wins + r.losses + r.wisdomTrials;
-      r.tacticalMastery = Math.min(100, Math.round(((r.wins + r.wisdomTrials * 0.7) / Math.max(1, tot)) * 100));
+      r.tacticalMastery = Math.min(100, Math.round((r.tacticalMastery * 0.7) + (Math.min(100, wDelta / 5) * 0.3)));
     }
     if (pDelta > 0) {
       r.powerBest = Math.max(r.powerBest, pDelta);
     }
+
+    // Update 8-Path Mastery cleanly for ANY of the 8 categories
+    function bumpPath(pid, pts, wonFlag) {
+      if (!V29_PATH_IDS.includes(pid)) return;
+      const cur = r.paths[pid] || { best: 0, wins: 0, mastery: 0 };
+      if (pts > cur.best) cur.best = pts;
+      if (wonFlag === true) cur.wins += 1;
+      cur.mastery = Math.min(1000, Math.max(cur.mastery, v29CalcPathMastery(cur.best, cur.wins)));
+      r.paths[pid] = cur;
+    }
+    if (wDelta > 0) bumpPath("wisdom", wDelta, res.won === true || wDelta >= 120);
+    if (pDelta > 0) bumpPath("power", pDelta, res.won === true || pDelta >= 150);
+    if (V29_PATH_IDS.includes(cat)) {
+      const pts = score || (cat === "wisdom" ? wDelta : cat === "power" ? pDelta : xp * 4);
+      bumpPath(cat, pts, res.won === true);
+    }
+
     if (res.fighterId) {
       const f = V27_FIGHTERS.find(x => x.id === res.fighterId);
       r.fighterPicks = r.fighterPicks || {};
@@ -12682,7 +12717,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     _v27LbCache.ts = 0;
     v27SyncScoreRow();
     if (typeof renderPortal === "function" && (S.tab === "games" || S.tab === "arena" || S.tab === "profile")) renderPortal();
-    if (typeof showToast === "function" && (xp > 0 || eloDelta !== 0)) {
+    if (typeof showToast === "function" && (xp > 0 || eloDelta !== 0 || score > 0)) {
       const eStr = eloDelta ? ` · ELO ${eloDelta > 0 ? "+" + toFa(eloDelta) : toFa(eloDelta)}` : "";
       showToast(`🏆 +${toFa(xp)} امتیاز${eStr}${score ? " · رکورد " + toFa(score) : ""}`);
     }
@@ -12705,6 +12740,9 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       power_best: r.powerBest,
       wisdom_best: r.wisdomBest,
       tactical_mastery: r.tacticalMastery,
+      paths: r.paths,
+      paths_sum: v29SumPathsMastery(r.paths),
+      dom_path: v29GetDominantPath(r.paths),
       read_chs: readChs,
       reading_xp: readXp,
       streak: Number(S.streak || 0),
@@ -12726,29 +12764,34 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           const rawRows = (res && (res.rows || res.documents)) || [];
           if (rawRows.length) {
             source = "appwrite";
-            rows = rawRows.map(d => ({
-              user_id: String(d.user_id || d.$id || ""),
-              display_name: String(d.display_name || "خواننده اریوآ"),
-              elo: Number(d.elo || 1000),
-              wins: Number(d.wins || 0),
-              losses: Number(d.losses || 0),
-              win_streak: Number(d.win_streak || 0),
-              power_best: Number(d.power_best || 0),
-              wisdom_best: Number(d.wisdom_best || 0),
-              tactical_mastery: Number(d.tactical_mastery || 0),
-              read_chs: Number(d.read_chs || 0),
-              reading_xp: Number(d.read_chs || 0) * 20,
-              streak: Number(d.streak || 0),
-              total_score: Number(d.total_score || d.elo || 1000),
-              fav_fighter: String(d.fav_fighter || ""),
-              isMe: false
-            }));
+            rows = rawRows.map(d => {
+              const pObj = v29ParsePathsJson(d.paths_json, d.wisdom_best, d.power_best);
+              return {
+                user_id: String(d.user_id || d.$id || ""),
+                display_name: String(d.display_name || "خواننده اریوآ"),
+                elo: Number(d.elo || 1000),
+                wins: Number(d.wins || 0),
+                losses: Number(d.losses || 0),
+                win_streak: Number(d.win_streak || 0),
+                power_best: Number(d.power_best || 0),
+                wisdom_best: Number(d.wisdom_best || 0),
+                tactical_mastery: Number(d.tactical_mastery || 0),
+                paths: pObj,
+                paths_sum: v29SumPathsMastery(pObj),
+                dom_path: v29GetDominantPath(pObj),
+                read_chs: Number(d.read_chs || 0),
+                reading_xp: Number(d.read_chs || 0) * 20,
+                streak: Number(d.streak || 0),
+                total_score: Number(d.total_score || d.elo || 1000),
+                fav_fighter: String(d.fav_fighter || ""),
+                isMe: false
+              };
+            });
           }
         } catch (err) {
           if (err && (err.status === 404 || err.status === 400)) _v27TablesOk.scores = false;
         }
       }
-      // Graceful fallback to eryua_users if eryua_game_scores is not created yet
       if (!rows.length) {
         try {
           const resU = await appwriteFetch(`${v27RowsPath("eryua_users")}?queries[]=${encodeURIComponent(JSON.stringify({ method: "limit", values: [40] }))}`, { method: "GET" });
@@ -12759,6 +12802,8 @@ input[type="range"].v25-range::-webkit-slider-thumb {
               let ps = {};
               try { ps = typeof d.portal_state === "string" ? JSON.parse(d.portal_state) : (d.portal_state || {}); } catch (_) {}
               const rk = Object.assign({}, V27_DEFAULT_RANKED, ps.ranked || {});
+              const pObj = v29NormalizePaths(rk.paths, rk.wisdomBest, rk.powerBest);
+              rk.paths = pObj;
               const rc = Object.values(ps.readSet || {}).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0);
               const stk = Number(ps.streak || 0);
               return {
@@ -12771,6 +12816,9 @@ input[type="range"].v25-range::-webkit-slider-thumb {
                 power_best: Number(rk.powerBest || 0),
                 wisdom_best: Number(rk.wisdomBest || 0),
                 tactical_mastery: Number(rk.tacticalMastery || 0),
+                paths: pObj,
+                paths_sum: v29SumPathsMastery(pObj),
+                dom_path: v29GetDominantPath(pObj),
                 read_chs: rc,
                 reading_xp: rc * 20 + stk * 15,
                 streak: stk,
@@ -12783,7 +12831,6 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         } catch (_) {}
       }
     }
-    // Deduplicate & merge current user so live local updates show immediately
     const idxMe = rows.findIndex(x => x.user_id === selfRow.user_id);
     if (idxMe >= 0) rows[idxMe] = selfRow;
     else rows.push(selfRow);
@@ -13529,28 +13576,46 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
   function v28RenderLeaderboardInner() {
     const rows = (_v27LbCache.rows.length ? _v27LbCache.rows : [v27BuildSelfRow()]).slice();
-    if (V27_LB_TAB === "overall") rows.sort((a, b) => b.total_score - a.total_score);
-    else if (V27_LB_TAB === "duel") rows.sort((a, b) => (b.elo - a.elo) || (b.power_best - a.power_best));
-    else if (V27_LB_TAB === "wisdom") rows.sort((a, b) => (b.wisdom_best - a.wisdom_best) || (b.tactical_mastery - a.tactical_mastery));
-    else rows.sort((a, b) => (b.reading_xp - a.reading_xp) || (b.read_chs - a.read_chs));
+    const activePath = V29_PATHS.find(p => p.id === V27_LB_TAB) || null;
+    if (V27_LB_TAB === "overall") rows.sort((a, b) => (b.total_score - a.total_score) || (b.paths_sum - a.paths_sum));
+    else if (V27_LB_TAB === "duel") rows.sort((a, b) => (b.elo - a.elo) || (b.wins - a.wins));
+    else if (V27_LB_TAB === "reading") rows.sort((a, b) => (b.reading_xp - a.reading_xp) || (b.read_chs - a.read_chs));
+    else if (activePath) {
+      const pk = activePath.id;
+      rows.sort((a, b) => {
+        const pa = (a.paths && a.paths[pk]) || { mastery: 0, best: 0 };
+        const pb = (b.paths && b.paths[pk]) || { mastery: 0, best: 0 };
+        return (pb.mastery - pa.mastery) || (pb.best - pa.best) || (b.total_score - a.total_score);
+      });
+    }
 
     const myIdx = rows.findIndex(x => x.isMe);
     const me = myIdx >= 0 ? rows[myIdx] : v27BuildSelfRow();
     const metricOf = u => {
-      if (V27_LB_TAB === "overall") return { main: toFa(u.total_score) + " امتیاز", sub: `ELO ${toFa(u.elo)} · 🧠 ${toFa(u.wisdom_best)} · ⚡ ${toFa(u.power_best)}` };
-      if (V27_LB_TAB === "duel") return { main: "ELO " + toFa(u.elo), sub: `${toFa(u.wins)} برد / ${toFa(u.losses)} باخت · ⚡ ${toFa(u.power_best)}` };
-      if (V27_LB_TAB === "wisdom") return { main: toFa(u.wisdom_best) + " خرد", sub: `تسلط تاکتیکی ${toFa(u.tactical_mastery)}٪` };
-      return { main: toFa(u.reading_xp) + " XP", sub: `${toFa(u.read_chs)} فصل · زنجیره ${toFa(u.streak)} روز` };
+      if (V27_LB_TAB === "overall") {
+        const dp = u.dom_path ? `${u.dom_path.icon} ${u.dom_path.champ}` : `ELO ${toFa(u.elo)}`;
+        return { main: toFa(u.total_score) + " امتیاز", sub: `۸ مسیر: ${toFa(u.paths_sum || 0)} · ${dp}` };
+      }
+      if (V27_LB_TAB === "duel") return { main: "ELO " + toFa(u.elo), sub: `${toFa(u.wins)} برد / ${toFa(u.losses)} باخت · زنجیره ${toFa(u.win_streak || 0)}` };
+      if (V27_LB_TAB === "reading") return { main: toFa(u.reading_xp) + " XP", sub: `${toFa(u.read_chs)} فصل · زنجیره ${toFa(u.streak)} روز` };
+      const p = (u.paths && activePath && u.paths[activePath.id]) || { mastery: 0, best: 0, wins: 0 };
+      return { main: `${toFa(p.mastery)} تسلط`, sub: `بهترین رکورد: ${toFa(p.best)} · ${toFa(p.wins)} پیروزی` };
     };
     const myM = metricOf(me);
+    const pathBanner = activePath
+      ? `<div class="v29-champ-banner"><span>${activePath.icon} رده‌بندی اختصاصی <b>${activePath.label}</b></span><span>لقب نفر اول: <b>${activePath.champ}</b></span></div>`
+      : (V27_LB_TAB === "overall"
+        ? `<div class="v29-champ-banner"><span>🏆 جمع <b>۸ مسیر + دوئل آنلاین + مطالعه</b></span><span>سقف هر مسیر: ۱۰۰۰</span></div>`
+        : "");
     const notice = rows.length <= 1 ? `<div style="font-size:11px;color:var(--v26-ink-muted);text-align:center;margin-top:8px;">${_v27LbCache.source === "local" ? "اتصال به تالار زنده برقرار نشد — نمایش امتیاز محلی شما" : "هنوز رقیب دیگری در این بخش ثبت نشده است — اولین نفر باش!"}</div>` : "";
     return `
+      ${pathBanner}
       <div class="v27-lb-row is-me" style="margin-bottom:10px;" onclick="S.tab='profile';renderPortal();">
         <div class="v27-rank-num r${myIdx < 3 ? myIdx + 1 : 0}">#${toFa(myIdx >= 0 ? myIdx + 1 : 1)}</div>
         <div style="flex:1;min-width:0;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <b style="font-size:12.5px;">${escHtml(me.display_name)} (شما)</b>
-            ${v27RenderTierBadge(me.elo)}
+            ${activePath && myIdx === 0 && ((me.paths && me.paths[activePath.id] && me.paths[activePath.id].mastery) || 0) > 0 ? `<span class="v29-dom-badge">${activePath.icon} ${activePath.champ}</span>` : v27RenderTierBadge(me.elo)}
           </div>
           <div style="font-size:10.5px;color:var(--v26-ink-soft);margin-top:2px;">${myM.sub}</div>
         </div>
@@ -13559,12 +13624,13 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       <div class="v27-lb-list">
         ${rows.slice(0, 25).map((u, idx) => {
           const m = metricOf(u);
+          const showPathChamp = activePath && idx === 0 && ((u.paths && u.paths[activePath.id] && u.paths[activePath.id].mastery) || 0) > 0;
           return `<div class="v27-lb-row ${u.isMe ? "is-me" : ""}">
             <div class="v27-rank-num r${idx < 3 ? idx + 1 : 0}">${idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + toFa(idx + 1)}</div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                 <b style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:155px;">${escHtml(u.display_name)}</b>
-                ${v27RenderTierBadge(u.elo)}
+                ${showPathChamp ? `<span class="v29-dom-badge">${activePath.icon} ${activePath.champ}</span>` : (V27_LB_TAB === "overall" && u.dom_path ? `<span class="v29-dom-badge">${u.dom_path.icon} ${u.dom_path.champ}</span>` : v27RenderTierBadge(u.elo))}
               </div>
               <div style="font-size:10px;color:var(--v26-ink-muted);margin-top:2px;">${m.sub}</div>
             </div>
@@ -13573,6 +13639,8 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         }).join("")}
       </div>${notice}`;
   }
+
+  window.v29OpenPathRank = function (pid) { S.tab = 'games'; V28_GAMES_SUB = 'rankings'; V27_LB_TAB = pid || 'overall'; renderPortal(); };
 
   window.renderGamesTab = function () {
     loadRemoteMiniGames(false);
@@ -13589,14 +13657,17 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     </div>`;
 
     if (V28_GAMES_SUB === "rankings") {
-      const lbTabs = [
-        ["overall", "🏆 کل امتیاز"], ["duel", "⚔️ دوئل و قدرت"], ["wisdom", "🧠 خرد"], ["reading", "📖 مطالعه"]
+      const mainTabs = [
+        ["overall", "🏆 کل اپ"], ["duel", "⚔️ دوئل آنلاین"], ["reading", "📖 مطالعه"]
       ];
       return `<div class="gm-lobby">
         ${topSeg}
         <div class="v27-lb-tabs">
-          ${lbTabs.map(([k, lbl]) => `<button type="button" class="v27-lb-tab ${V27_LB_TAB === k ? "is-active" : ""}" onclick="v27SetLbTab('${k}')">${lbl}</button>`).join("")}
+          ${mainTabs.map(([k, lbl]) => `<button type="button" class="v27-lb-tab ${V27_LB_TAB === k ? "is-active" : ""}" onclick="v27SetLbTab('${k}')">${lbl}</button>`).join("")}
           <button type="button" class="v27-lb-tab" onclick="v27RefreshLb()">🔄</button>
+        </div>
+        <div class="v29-path-strip">
+          ${V29_PATHS.map(p => `<button type="button" class="v29-path-pill ${V27_LB_TAB === p.id ? "is-active" : ""}" onclick="v27SetLbTab('${p.id}')">${p.icon} ${p.label}</button>`).join("")}
         </div>
         <div id="v27-lb-container">${v28RenderLeaderboardInner()}</div>
       </div>`;
@@ -14008,6 +14079,32 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         <div class="v27-fighter-badge">
           <span>مبارز محبوب: <b>${r.favFighterTitle ? escHtml(r.favFighterTitle) : "هنوز انتخاب نشده"}</b></span>
           <button type="button" class="gm27-champs-link" onclick="S.tab='games';renderPortal();">ورود به دوئل ←</button>
+        </div>
+      </div>
+      <div class="v29-paths-card">
+        <div class="v29-paths-hd">
+          <b style="font-size:13px;">✦ ۸ مسیر تسلط من</b>
+          ${(() => {
+            const dom = v29GetDominantPath(r.paths);
+            const sum = v29SumPathsMastery(r.paths);
+            return dom
+              ? `<span class="v29-dom-badge">${dom.icon} ${dom.champ} · مجموع ${toFa(sum)}</span>`
+              : `<span style="font-size:11px;color:var(--v26-ink-muted);">مجموع ۸ مسیر: ${toFa(sum)}</span>`;
+          })()}
+        </div>
+        <div class="v29-paths-grid">
+          ${(() => {
+            const dom = v29GetDominantPath(r.paths);
+            return V29_PATHS.map(p => {
+              const st = (r.paths && r.paths[p.id]) || { best: 0, wins: 0, mastery: 0 };
+              const pctP = Math.min(100, Math.round((st.mastery / 1000) * 100));
+              const isDom = dom && dom.id === p.id;
+              return `<button type="button" class="v29-path-cell ${isDom ? "is-dom" : ""}" onclick="v29OpenPathRank('${p.id}')">
+                <div class="v29-path-row"><span>${p.icon} ${p.label}</span><span style="color:var(--v26-gold-bright);">${toFa(st.mastery)}</span></div>
+                <div class="v29-path-bar"><i style="width:${pctP}%;"></i></div>
+              </button>`;
+            }).join("");
+          })()}
         </div>
       </div>
       <button type="button" class="v26-lib-cta" onclick="openMyLibrarySheet('reading')">
