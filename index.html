@@ -13399,8 +13399,79 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   function v27SyncScoreRow() { v33ScheduleScoreSync(false); }
   window.v33FlushScoreSyncNow = () => v27SyncScoreRowNow();
 
+  function v47GetBestAvatarUrl(acc) {
+    try {
+      const custom = (window.S && typeof S.profileAvatar === "string") ? S.profileAvatar.trim() : "";
+      if (custom && /^(https?:\/\/|data:image\/)/i.test(custom)) return custom;
+    } catch (_) {}
+    const fromAcc = acc && (acc.photoUrl || acc.photo_url || acc.avatar_url || acc.avatar);
+    if (fromAcc && /^(https?:\/\/|data:image\/)/i.test(String(fromAcc).trim())) return String(fromAcc).trim();
+    try {
+      const tgU = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+      if (tgU && tgU.photo_url && /^https?:\/\//i.test(String(tgU.photo_url).trim())) return String(tgU.photo_url).trim();
+    } catch (_) {}
+    return "";
+  }
+  window.v47GetBestAvatarUrl = v47GetBestAvatarUrl;
+
+  window.v48IsAdminHiddenSelf = function () {
+    try {
+      const isAdm = (typeof window.isAdminNow === "function" && window.isAdminNow()) ||
+                    (typeof window.v37IsOwnerOnly === "function" && window.v37IsOwnerOnly());
+      if (!isAdm) return false;
+      if (window.S && S.adminHideInfo === true) return true;
+      return localStorage.getItem("eryua_admin_hide_info") === "1";
+    } catch (_) { return false; }
+  };
+
+  window.v48ToggleAdminPrivacy = async function () {
+    const nextHidden = !window.v48IsAdminHiddenSelf();
+    try {
+      if (window.S) S.adminHideInfo = nextHidden;
+      if (nextHidden) localStorage.setItem("eryua_admin_hide_info", "1");
+      else localStorage.removeItem("eryua_admin_hide_info");
+      localStorage.removeItem("eryua_v32_lb_cache");
+      localStorage.removeItem("eryua_v32_score_hash");
+      if (typeof saveState === "function") saveState();
+    } catch (_) {}
+
+    if (nextHidden) {
+      // Remove or hide own score row from server so other users do not see it
+      try {
+        const acc = typeof getActiveAccount === "function" ? getActiveAccount() : null;
+        const uid = acc && typeof makeAppwriteRowId === "function" ? makeAppwriteRowId(acc.userId || "guest") : "";
+        if (uid) {
+          const rowId = makeAppwriteRowId("u_" + uid);
+          const db = (typeof ERYUA_APPWRITE_CONFIG !== "undefined" && ERYUA_APPWRITE_CONFIG.databaseId) || "eryua_db";
+          const url = `/tablesdb/${encodeURIComponent(db)}/tables/eryua_game_scores/rows/${encodeURIComponent(rowId)}`;
+          if (typeof appwriteFetch === "function") {
+            try {
+              await appwriteFetch(url, { method: "DELETE" });
+            } catch (_) {
+              try {
+                await appwriteFetch(url, { method: "PATCH", body: JSON.stringify({ data: { paths_json: JSON.stringify({ _hidden: 1 }) } }) });
+              } catch (__) {}
+            }
+          }
+          if (typeof window.v43D1UpsertScore === "function" && typeof window.v43GetActiveDbMode === "function" && window.v43GetActiveDbMode() === "d1") {
+            try { await window.v43D1UpsertScore(rowId, { user_id: uid, display_name: "کاربر", paths_json: JSON.stringify({ _hidden: 1 }), total_score: 0, read_chs: 0 }); } catch (_) {}
+          }
+        }
+      } catch (_) {}
+      if (typeof showToast === "function") showToast("🕶️ اطلاعات و رتبه شما از رده‌بندی عمومی مخفی شد.");
+    } else {
+      try { await v27SyncScoreRowNow(); } catch (_) {}
+      if (typeof showToast === "function") showToast("👁️ نمایش اطلاعات شما در رده‌بندی عمومی فعال شد.");
+    }
+
+    try {
+      _v27LbCache = { ts: 0, rows: [], source: "local" };
+      if (typeof renderPortal === "function") renderPortal();
+    } catch (_) {}
+  };
+
   async function v27SyncScoreRowNow() {
-    if (typeof window.v36IsCurrentUserExcludedAdmin === "function" && window.v36IsCurrentUserExcludedAdmin()) return;
+    if (typeof window.v48IsAdminHiddenSelf === "function" && window.v48IsAdminHiddenSelf()) return;
     if (!_v27TablesOk.scores || typeof appwriteFetch !== "function" || typeof getActiveAccount !== "function") return;
     try {
       const acc = getActiveAccount();
@@ -13425,7 +13496,8 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       };
       const _v40ReadSc = typeof window.v40CalcReadingScore === "function" ? window.v40CalcReadingScore() : (Math.round(readChs) * 15);
       const _v40Meta = { _r: Math.round(_v40ReadSc), _g: Math.round(totalScore) };
-      if (acc && acc.photoUrl) _v40Meta._av = String(acc.photoUrl).slice(0, 300);
+      const _bestAv = v47GetBestAvatarUrl(acc);
+      if (_bestAv && /^https?:\/\//i.test(_bestAv)) _v40Meta._av = _bestAv.slice(0, 360);
       const sendPayload = _v27TablesOk.pathsCol
         ? Object.assign({}, basePayload, { paths_json: JSON.stringify(Object.assign(v29CompactPaths(r.paths), _v40Meta)).slice(0, 1020) })
         : basePayload;
@@ -13560,7 +13632,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     return {
       user_id: uid,
       display_name: v27GetAccName(acc),
-      avatar_url: String((acc && acc.photoUrl) || ""),
+      avatar_url: v47GetBestAvatarUrl(acc),
       elo: r.elo,
       wins: r.wins,
       losses: r.losses,
@@ -13698,13 +13770,15 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           if (rawP._g !== undefined) _gSc = Math.max(0, Math.round(Number(rawP._g || 0)));
         }
       } catch(_) {}
-      const _dnRaw = String(d.display_name || "کاربر اریوآ").trim();
-      const _dnClean = (_dnRaw === "__BANNED__" || _dnRaw.startsWith("@")) ? (_dnRaw === "__BANNED__" ? "__BANNED__" : "کاربر اریوآ") : _dnRaw;
+      const _dnRaw = String(d.display_name || "").trim();
+      const _isLegacyGeneric = !_dnRaw || _dnRaw === "خواننده اریوآ" || _dnRaw === "کاربر اریوآ" || _dnRaw.startsWith("@");
+      const _dnClean = _dnRaw === "__BANNED__" ? "__BANNED__" : (_isLegacyGeneric ? "کاربر" : _dnRaw);
       return {
         user_id: String(d.user_id || d.$id || ""),
         display_name: _dnClean,
         avatar_url: _av,
-        banned: _dnRaw === "__BANNED__", 
+        banned: _dnRaw === "__BANNED__",
+        hidden: Boolean((() => { try { const p = typeof d.paths_json === "string" ? JSON.parse(d.paths_json) : d.paths_json; return p && p._hidden; } catch(_) { return false; } })()), 
         elo: Number(d.elo || 1000),
         wins: Number(d.wins || 0),
         losses: Number(d.losses || 0),
@@ -13802,8 +13876,15 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         } catch (_) {}
       }
     }
-    rows = rows.filter(x => x && !x.banned && x.display_name !== "__BANNED__" && !(typeof window.v36IsExcludedAdminRow === "function" && window.v36IsExcludedAdminRow(x)));
-    if (!(typeof window.v36IsCurrentUserExcludedAdmin === "function" && window.v36IsCurrentUserExcludedAdmin())) {
+    const _selfHidden = (typeof window.v48IsAdminHiddenSelf === "function" && window.v48IsAdminHiddenSelf());
+    rows = rows.filter(x => {
+      if (!x || x.banned || x.hidden || x.display_name === "__BANNED__") return false;
+      if (_selfHidden && x.user_id === selfRow.user_id) return false;
+      const uidStr = String(x.user_id || "");
+      const isGhostGuest = /^(guest|local_)/i.test(uidStr) && Number(x.total_score || 0) === 0 && Number(x.read_chs || 0) === 0;
+      return !isGhostGuest;
+    });
+    if (!_selfHidden) {
       const idxMe = rows.findIndex(x => x.user_id === selfRow.user_id);
       if (idxMe >= 0) rows[idxMe] = selfRow;
       else rows.push(selfRow);
@@ -14027,11 +14108,11 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           : `<div class="v29-champ-banner"><span>🎮 رده‌بندی مستقل <b>بازیکن برتر</b></span><span>۸ دسته + توازن + دوئل</span></div>`));
 
     const notice = rows.length <= 1 ? `<div style="font-size:11px;color:var(--v26-ink-muted);text-align:center;margin-top:8px;">${_v27LbCache.source === "local" ? "نمایش امتیاز محلی شما" : "هنوز رقیب دیگری در این بخش ثبت نشده است — اولین نفر باش!"}</div>` : "";
-    const isExcluded = (typeof window.v36IsCurrentUserExcludedAdmin === "function" && window.v36IsCurrentUserExcludedAdmin());
+    const isExcluded = (typeof window.v48IsAdminHiddenSelf === "function" && window.v48IsAdminHiddenSelf());
 
     return `
       ${banner}
-      ${isExcluded ? `<div style="margin-bottom:10px;padding:8px 11px;border-radius:11px;background:rgba(245,185,66,0.08);border:1px dashed rgba(245,185,66,0.32);font-size:11px;color:#fde68a;text-align:center;">🛡️ حساب مدیریت فعلاً از جدول رده‌بندی عمومی مخفی است</div>` : `<div class="v27-lb-row is-me" style="margin-bottom:10px;" onclick="S.tab='profile';renderPortal();">
+      ${isExcluded ? `<div onclick="window.v48ToggleAdminPrivacy()" style="cursor:pointer;margin-bottom:10px;padding:8px 11px;border-radius:11px;background:rgba(245,185,66,0.08);border:1px dashed rgba(245,185,66,0.36);font-size:11px;color:#fde68a;text-align:center;">🕶️ اطلاعات شما در رده‌بندی مخفی است · <b style="text-decoration:underline;">برای نمایش کلیک کن</b></div>` : `<div class="v27-lb-row is-me" style="margin-bottom:10px;" onclick="S.tab='profile';renderPortal();">
         <div class="v27-rank-num r${myIdx < 3 ? myIdx + 1 : 0}" dir="ltr">#${toFa(myIdx >= 0 ? myIdx + 1 : 1)}</div>
         ${typeof window.v37RenderAvatar === "function" ? window.v37RenderAvatar(me.avatar_url, me.display_name) : ""}
         <div style="flex:1;min-width:0;">
@@ -14659,6 +14740,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           <button type="button" class="v31-admin-btn" onclick="v38OpenReaderStatsModal()">📊 آمار بازدید و خوانندگان</button>
           <button type="button" class="v31-admin-btn" onclick="openAdminSection('reports')">⚑ گزارش‌های خرابی</button>
           <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(200,138,91,0.50);background:rgba(200,138,91,0.14);color:#e0b089;" onclick="window.v42OpenOwnerSupportersModal()">☕ مدیریت حامیان و ثبت حمایت جدید</button>
+          <button type="button" class="v31-admin-btn" style="grid-column:1/-1;${(typeof window.v48IsAdminHiddenSelf === "function" && window.v48IsAdminHiddenSelf()) ? "border-color:rgba(245,185,66,0.55);background:rgba(245,185,66,0.16);color:#fde68a;" : "border-color:rgba(52,211,153,0.45);background:rgba(16,185,129,0.12);color:#a7f3d0;"}" onclick="window.v48ToggleAdminPrivacy()">${(typeof window.v48IsAdminHiddenSelf === "function" && window.v48IsAdminHiddenSelf()) ? "🕶️ مخفی‌سازی اطلاعات من در رده‌بندی: فعال (کلیک برای نمایش)" : "👁️ مخفی‌سازی اطلاعات من در رده‌بندی: غیرفعال (کلیک برای مخفی‌سازی)"}</button>
           ${(typeof window.v37IsOwnerOnly === "function" && window.v37IsOwnerOnly()) ? `
           <button type="button" class="v31-admin-btn" style="grid-column:1/-1;border-color:rgba(99,102,241,0.52);background:linear-gradient(135deg,rgba(99,102,241,0.22),rgba(139,92,246,0.12));color:#e0e7ff;" onclick="v38OpenOwnerServerMonitor()">👑 وضعیت سرورها، حجم ۳ سرور و لیمیت ماهانه</button>
           <button type="button" class="v31-admin-btn" onclick="openAdminSection('team')">👥 مدیریت ادمین‌ها</button>
@@ -15244,14 +15326,26 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
   window.v37RenderAvatar = function(url, name) {
     const cleanName = String(name || "ک").trim();
-    const initial = (cleanName.startsWith("@") ? "ک" : cleanName.charAt(0)) || "ک";
+    const chars = Array.from(cleanName);
+    const firstCh = chars.length ? chars[0] : "ک";
+    const initial = (cleanName.startsWith("@") ? "ک" : firstCh) || "ک";
     const safeInit = typeof escHtml === "function" ? escHtml(initial) : initial;
-    if (url && /^https?:\/\//i.test(String(url).trim())) {
-      const safeUrl = typeof escAttr === "function" ? escAttr(String(url).trim()) : String(url).trim().replace(/"/g, "&quot;");
-      return `<div class="v37-av"><img src="${safeUrl}" alt="" loading="lazy" onerror="this.parentNode.textContent='${safeInit}'" /></div>`;
+    const rawUrl = String(url || "").trim();
+    if (rawUrl && /^(https?:\/\/|data:image\/)/i.test(rawUrl)) {
+      const safeUrl = typeof escAttr === "function" ? escAttr(rawUrl) : rawUrl.replace(/"/g, "&quot;");
+      return `<div class="v37-av"><img src="${safeUrl}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent='${safeInit}'" /></div>`;
     }
     return `<div class="v37-av">${safeInit}</div>`;
   };
+
+  /* V47 one-time cache & score-hash reset so admin + real Telegram avatars & names sync immediately */
+  try {
+    if (!localStorage.getItem("eryua_v47_lb_refresh")) {
+      localStorage.removeItem("eryua_v32_lb_cache");
+      localStorage.removeItem("eryua_v32_score_hash");
+      localStorage.setItem("eryua_v47_lb_refresh", "1");
+    }
+  } catch (_) {}
 
   function rowsUrl(tableId, rowId) {
     const db = (typeof ERYUA_APPWRITE_CONFIG !== "undefined" && ERYUA_APPWRITE_CONFIG.databaseId) || "eryua_db";
