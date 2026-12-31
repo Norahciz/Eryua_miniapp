@@ -17501,6 +17501,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 </script>
 
 
+
 <!-- V50_FS_GAME_START -->
 <style id="v50-fullscreen-game-css">
   .v50-fs-game-overlay {
@@ -17510,6 +17511,10 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
     background: #07080e !important; z-index: 2147483640 !important;
     display: flex !important; flex-direction: column !important; overflow: hidden !important;
+  }
+  .v50-fs-game-overlay > div:has(iframe) {
+    flex: 1 1 auto !important; display: flex !important; flex-direction: column !important;
+    min-height: 0 !important; width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important;
   }
   .v50-fs-game-header {
     display: flex !important; align-items: center !important; justify-content: space-between !important;
@@ -17530,6 +17535,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 </style>
 <script id="v50-fullscreen-game-js">
 (function(){
+  var timer = null;
   function promoteGameIframes(){
     var hasOpenGame = false;
     document.querySelectorAll('iframe').forEach(function(ifr){
@@ -17543,15 +17549,12 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       var cs = window.getComputedStyle(wrap);
       if (cs.display === 'none' || cs.visibility === 'hidden') return;
       hasOpenGame = true;
-      wrap.classList.add('v50-fs-game-overlay');
-      ifr.classList.add('v50-fs-game-iframe');
-      if (ifr.parentElement && ifr.parentElement !== wrap) {
-        ifr.parentElement.style.cssText = 'flex:1 1 auto;display:flex;flex-direction:column;min-height:0;width:100%;height:100%;margin:0;padding:0;';
-      }
+      if (!wrap.classList.contains('v50-fs-game-overlay')) wrap.classList.add('v50-fs-game-overlay');
+      if (!ifr.classList.contains('v50-fs-game-iframe')) ifr.classList.add('v50-fs-game-iframe');
       var closeBtn = Array.from(wrap.querySelectorAll('button')).find(function(b){
         return /بستن|خروج|close|×|✕/i.test(b.textContent || '');
       });
-      if (closeBtn && closeBtn.parentElement && closeBtn.parentElement !== wrap) {
+      if (closeBtn && closeBtn.parentElement && closeBtn.parentElement !== wrap && !closeBtn.parentElement.classList.contains('v50-fs-game-header')) {
         closeBtn.parentElement.classList.add('v50-fs-game-header');
       }
       if (window.Telegram && Telegram.WebApp && Telegram.WebApp.BackButton && closeBtn && !wrap.dataset.v50BackWired) {
@@ -17566,10 +17569,15 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         } catch(_) {}
       }
     });
-    document.documentElement.style.overflow = hasOpenGame ? 'hidden' : '';
+    var wantOv = hasOpenGame ? 'hidden' : '';
+    if (document.documentElement.style.overflow !== wantOv) document.documentElement.style.overflow = wantOv;
   }
-  new MutationObserver(promoteGameIframes).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'src'] });
-  window.addEventListener('load', promoteGameIframes);
+  function schedule(){
+    if (timer) return;
+    timer = setTimeout(function(){ timer = null; promoteGameIframes(); }, 120);
+  }
+  document.addEventListener('click', schedule, true);
+  window.addEventListener('load', schedule);
 })();
 </script>
 <!-- V50_FS_GAME_END -->
