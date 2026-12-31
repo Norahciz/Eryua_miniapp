@@ -2072,6 +2072,18 @@ html, body {
 #eryua-portal .v29-path-bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f5b942,#fde08d)}
 </style>
 
+
+<style id="eryua-v30-clean-prod-css">
+#eryua-portal .v30-sub-seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px}
+#eryua-portal .v30-sub-btn{border:1px solid var(--v26-border);border-radius:11px;padding:8px 10px;background:var(--v26-surface);color:var(--v26-ink-soft);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:all .15s ease}
+#eryua-portal .v30-sub-btn.is-active{border-color:rgba(245,185,66,.52);background:rgba(245,185,66,.14);color:var(--v26-gold-bright)}
+#eryua-portal .v30-book-disc-card{display:flex;align-items:center;gap:11px;width:100%;text-align:right;padding:11px;border-radius:14px;border:1px solid var(--v26-border);background:var(--v26-surface);color:#fff;font-family:inherit;cursor:pointer;margin-bottom:8px;transition:border-color .15s ease}
+#eryua-portal .v30-book-disc-card:hover{border-color:rgba(245,185,66,.45)}
+#eryua-portal .v30-book-thumb{width:46px;height:62px;border-radius:9px;object-fit:cover;background:rgba(255,255,255,.06);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden}
+#eryua-portal .v30-hub-banner{border-radius:16px;padding:13px 14px;background:linear-gradient(135deg,rgba(245,185,66,.14),rgba(19,21,32,.96) 58%,rgba(139,92,246,.16));border:1px solid rgba(245,185,66,.35);margin-bottom:10px}
+#eryua-portal .v30-hub-stats{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+</style>
+
 </head>
 <body>
 
@@ -2427,25 +2439,7 @@ const ARENA_MCQS = [
   { id:"m18", novel:"rtoc", ch:1, q:"ویژگی برجسته سو اون‌هیون در آغاز چرخه‌های RToC چیست؟", opts:["استعداد الهی","نداشتن استعداد و تکیه بر صبوری","ثروت بی‌کران","شمشیر افسانه‌ای"], ans:1, exp:"او بدون استعداد ذاتی و تنها با تکرار چرخه‌ها و اراده پیش می‌رود." }
 ];
 
-const INITIAL_OPEN_QA = [
-  {
-    id:"oq1", novel:"ri", ch:1, author:"رادین",
-    title:"چرا فانگ یوآن در فصل ۱ هنگام بازگشت به گذشته این‌همه خونسرد بود؟",
-    body:"برخلاف بیشتر قهرمان‌های بازگشته در زمان که شوکه می‌شوند، او حتی لحظه‌ای هیجان‌زده نشد. دلیلش فقط ۵۰۰ سال تجربه است یا [sp:15]آمادگی ذهنی کامل برای مرگ در کوه چینگ مائو[/sp]؟",
-    answers:[
-      { id:"a1", author:"کیارش", text:"به نظرم چون مرگ برایش شکست نبود؛ هدفش خودِ مسیر جاودانگی بود. حتی در [sp:5]افسانه رن زو[/sp] هم همین نگاه سرد را می‌بینیم.", upvotes:7, voted:false },
-      { id:"a2", author:"مهسا", text:"پانصد سال زندگی بی‌رحمانه احساسات آنی او را صیقل داده بود و از همان ثانیه اول فقط به بهینه‌سازی منابع فکر می‌کرد.", upvotes:4, voted:false }
-    ]
-  },
-  {
-    id:"oq2", novel:"lotm", ch:3, author:"سارا",
-    title:"در نخستین نشست محفل تاروت چه چیزی آدری و الجر را قانع کرد که «ابله» موجودی باستانی است؟",
-    body:"کلین خودش هیچ قدرت رزمی نداشت، اما فضا و [sp:10]تسلطش بر مه خاکستری[/sp] باعث شد آن‌ها او را هم‌تراز خدایان ببینند.",
-    answers:[
-      { id:"a3", author:"آرش", text:"این‌که بدون هیچ آیین ظاهری روح دو نفر از دو نقطه دور دنیا را به تالار کشید و لحن خونسرد و مرموزش را حفظ کرد.", upvotes:9, voted:false }
-    ]
-  }
-];
+const INITIAL_OPEN_QA = [];
 
 const WEEKLY_QUESTS = [
   { novelId:"botns", tag:"شاهکار ادبی · کمتر خوانده‌شده", hook:"سفر شکنجه‌گری تبعیدی زیر نور خورشید روبه‌مرگ." },
@@ -12839,11 +12833,24 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   }
 
   // --- V27 MINI-GAMES REGISTRY (Old V26 starter games completely removed) ---
-  const ERYUA_MINIGAMES = [
-    { id: "crossover-duel", title: "دوئل کراس‌اور", subtitle: "نبرد نوبتی شخصیت‌های ارباب رازها، ORV، شدو اسلیو و جنون مقدس با قدرت ترکیبی", icon: "⚔️", category: "duel", type: "builtin", runner: "crossoverDuel", rewardWisdom: 35, difficulty: "رقابتی · PvP" },
-    { id: "wisdom-trial", title: "آزمون تصفیه و استنتاج", subtitle: "توازن سه‌گانه ثبات، قدرت و تمرکز در ۵ دور آزمون استنتاج", icon: "🧠", category: "wisdom", type: "builtin", runner: "wisdomTrial", rewardWisdom: 30, difficulty: "استراتژیک" },
-    { id: "power-clash", title: "برخورد نهایی قدرت", subtitle: "واکنش سریع، دفاع کامل و انفجار نهایی مقابل ۴ باس کراس‌اور", icon: "⚡", category: "power", type: "builtin", runner: "powerClash", rewardWisdom: 25, difficulty: "اکشن سرعتی" }
-  ];
+  // Purge legacy fake seeded discussions (oq1/oq2) from cached local state cleanly
+  (function v30PurgeFakeSeedQa() {
+    try {
+      if (Array.isArray(S.openQa)) {
+        const before = S.openQa.length;
+        S.openQa = S.openQa.filter(q => {
+          if (!q) return false;
+          if (q.id === "oq1" || q.id === "oq2") return false;
+          if ((q.author === "رادین" || q.author === "سارا") && !q._userCreated) return false;
+          return true;
+        });
+        if (S.openQa.length !== before && typeof saveState === "function") saveState();
+      }
+    } catch (_) {}
+  })();
+
+  // --- 5) V30 LIVE MINI-GAME HUB (ZERO FAKE GAMES — ONLY LIVE GAMES FROM REMOTE CATALOG) ---
+  const ERYUA_MINIGAMES = [];
   let ERYUA_GAME_FILTER = "all";
   let ERYUA_REMOTE_GAMES_LOADED = false;
   let _activeGameCleanup = null;
@@ -12858,27 +12865,32 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         if (!res.ok) continue;
         const data = await res.json();
         const list = Array.isArray(data) ? data : (Array.isArray(data && data.games) ? data.games : []);
+        const fresh = [];
         list.forEach(g => {
-          if (!g || !g.id || ERYUA_MINIGAMES.some(x => x.id === g.id)) return;
+          if (!g || !g.id) return;
+          // Strictly show ONLY live games — never show coming_soon / draft placeholders
+          const st = String(g.status || "live").toLowerCase();
+          if (st !== "live") return;
           const relUrl = g.url || (g.path ? (baseUrl.replace(/games\.json.*$/, "") + String(g.path).replace(/^\//, "")) : "");
           if (!relUrl) return;
-          ERYUA_MINIGAMES.push({
+          fresh.push({
             id: String(g.id),
             title: String(g.title || g.id),
             subtitle: String(g.description || g.subtitle || ""),
             icon: String(g.icon || "🎮"),
-            category: String(g.category || "server"),
-            source: "server",
+            category: String(g.category || "power").toLowerCase(),
             novels: Array.isArray(g.novels) ? g.novels : (g.novelTitle ? [g.novelTitle] : []),
             multiplayer: String(g.multiplayer || "solo"),
-            status: String(g.status || "live"),
+            featured: Boolean(g.featured),
             type: "external",
             url: relUrl,
             cover: String(g.cover || ""),
             rewardWisdom: Number(g.xpReward || g.rewardWisdom || 25),
-            difficulty: g.multiplayer === "pvp" ? "آنلاین PvP" : (g.badge || "سرور بازی")
+            difficulty: g.multiplayer === "pvp" ? "آنلاین" : (g.badge || "رقابتی")
           });
         });
+        ERYUA_MINIGAMES.length = 0;
+        fresh.forEach(item => ERYUA_MINIGAMES.push(item));
         if (S.tab === "games") renderPortal();
         return;
       } catch (_) {}
@@ -12893,660 +12905,37 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   }
   window.closeGameModal = closeGameModal;
 
-  // --- BUILT-IN GAME 1: CROSS-NOVEL CROSSOVER DUEL (8 Fighters + 6 Hybrid Relics + AI + Online 4-digit Room) ---
-  function mountCrossoverDuel(stage, opts) {
-    let phase = (opts && opts.mode === "online") ? "room" : "select";
-    let selFighter = V27_FIGHTERS[0].id;
-    let selRelic = "none";
-    let roomCode = "";
-    let roomDocId = "";
-    let roomRole = "";
-    let roomPoll = null;
-    let st = null;
-
-    function stopRoomPoll() { if (roomPoll) { clearInterval(roomPoll); roomPoll = null; } }
-    _activeGameCleanup = stopRoomPoll;
-
-    function makeUnit(fId, rId) {
-      const f = V27_FIGHTERS.find(x => x.id === fId) || V27_FIGHTERS[0];
-      const rel = V27_RELICS.find(x => x.id === rId) || V27_RELICS[0];
-      const b = rel.bonus || {};
-      const maxHp = f.hp + (b.hp || 0);
-      const u = {
-        f, rel, maxHp, hp: maxHp,
-        power: f.power + (b.power || 0),
-        wisdom: f.wisdom + (b.wisdom || 0),
-        speed: f.speed + (b.speed || 0),
-        en: 2 + (b.startEn || 0),
-        maxEn: 6,
-        shield: (f.id === "duke-long" ? 130 : 0) + (b.startShield || 0),
-        critBonus: b.critBonus || 0,
-        secondWindUsed: false,
-        statuses: {}
-      };
-      if (b.startStatus) u.statuses[b.startStatus] = 2;
-      return u;
-    }
-
-    function startDuelMatch(enemyId, enemyRelic, isOnline) {
-      stopRoomPoll();
-      const pool = V27_FIGHTERS.filter(x => x.id !== selFighter);
-      const aiF = enemyId || pool[Math.floor(Math.random() * pool.length)].id;
-      const validRels = V27_RELICS.filter(x => x.id !== "none" && x.novelSlug !== (V27_FIGHTERS.find(f => f.id === aiF) || {}).novelSlug);
-      const aiR = enemyRelic || validRels[Math.floor(Math.random() * validRels.length)].id;
-      st = {
-        turn: 1,
-        isOnline: !!isOnline,
-        p: makeUnit(selFighter, selRelic),
-        e: makeUnit(aiF, aiR),
-        logs: ["⚔️ دوئل کراس‌اور آغاز شد! مهارت اولت را انتخاب کن."],
-        busy: false,
-        done: false
-      };
-      phase = "battle";
-      draw();
-    }
-
-    function applyTurnTick(u, label) {
-      if (u.statuses.dot > 0) {
-        const dotDmg = 34;
-        u.hp = Math.max(0, u.hp - dotDmg);
-        st.logs.unshift(`🔥 ${label} از سوختگی/خونریزی ${toFa(dotDmg)} آسیب خورد.`);
-      }
-      Object.keys(u.statuses).forEach(k => {
-        u.statuses[k] -= 1;
-        if (u.statuses[k] <= 0) delete u.statuses[k];
-      });
-      u.en = Math.min(u.maxEn, u.en + 1);
-      if (u.f.id === "fang-yuan" && st.turn % 3 === 0) u.en = Math.min(u.maxEn, u.en + 1);
-    }
-
-    function resolveSkill(att, def, sk, attName, defName) {
-      att.en = Math.max(0, Math.min(att.maxEn, att.en - sk.cost + (sk.gain || 0)));
-      if (sk.type === "heal") {
-        const h = Math.round(sk.base + att[sk.scale] * sk.ratio);
-        att.hp = Math.min(att.maxHp, att.hp + h);
-        delete att.statuses.dot; delete att.statuses.stun;
-        st.logs.unshift(`💚 ${attName} با «${sk.name}» ${toFa(h)} جان بازیابی کرد.`);
-        return;
-      }
-      if (sk.type === "shield") {
-        const sh = Math.round(sk.base + att[sk.scale] * sk.ratio);
-        att.shield = Math.min(Math.round(att.maxHp * 0.45), att.shield + sh);
-        if (sk.status) att.statuses[sk.status] = 2;
-        delete att.statuses.dot;
-        st.logs.unshift(`🛡️ ${attName} با «${sk.name}» سپر ${toFa(sh)} ساخت.`);
-        return;
-      }
-      if (sk.type === "wall") {
-        const h = Math.round(sk.base + att.wisdom * 0.45);
-        att.hp = Math.min(att.maxHp, att.hp + h);
-        att.statuses.fourth_wall = 2;
-        st.logs.unshift(`🧱 ${attName} «دیوار چهارم» را فعال کرد و ${toFa(h)} جان گرفت.`);
-        return;
-      }
-      // Check dodge if defender has shadow
-      if (!sk.pierce && def.statuses.shadow && Math.random() < 0.38) {
-        delete def.statuses.shadow;
-        st.logs.unshift(`💨 ${defName} در سایه محو شد و از «${sk.name}» جاخالی داد!`);
-        return;
-      }
-      const statVal = att[sk.scale] || att.power;
-      let dmg = Math.round(sk.base + statVal * sk.ratio);
-      if (att.statuses.power_up) dmg = Math.round(dmg * 1.24);
-      if (def.statuses.fourth_wall && sk.scale === "wisdom") {
-        dmg = Math.round(dmg * 0.62);
-        const refl = Math.round(dmg * 0.22);
-        att.hp = Math.max(1, att.hp - refl);
-        st.logs.unshift(`🧱 بازتاب دیوار چهارم ${toFa(refl)} آسیب به ${attName} برگرداند!`);
-      }
-      if (def.f.id === "kim-dokja" && dmg > def.maxHp * 0.18) dmg = Math.round(dmg * 0.78);
-      const isCrit = Math.random() < (0.12 + att.critBonus + (att.wisdom - def.wisdom) * 0.002);
-      if (isCrit) dmg = Math.round(dmg * 1.45);
-      let rem = dmg;
-      if (!sk.pierce && def.shield > 0) {
-        const ab = Math.min(def.shield, rem);
-        def.shield -= ab;
-        rem -= ab;
-      }
-      def.hp = Math.max(0, def.hp - rem);
-      if (att.f.id === "nephis" || sk.type === "drain") {
-        const lh = sk.type === "drain" ? 110 : Math.round(dmg * 0.08);
-        att.hp = Math.min(att.maxHp, att.hp + lh);
-      }
-      if (sk.status === "dot") def.statuses.dot = 2;
-      if (sk.status === "stun" && def.f.id !== "kim-dokja" && Math.random() < 0.55) def.statuses.stun = 1;
-      if (sk.status === "power_up" || sk.status === "shadow") att.statuses[sk.status] = 2;
-      if (def.f.id === "yoo-joonghyuk" && !def.secondWindUsed && def.hp > 0 && def.hp < def.maxHp * 0.3) {
-        def.secondWindUsed = true;
-        def.hp = Math.min(def.maxHp, def.hp + 160);
-        def.statuses.power_up = 2;
-        st.logs.unshift(`⚔️ اراده بازگشت ${defName} فعال شد (+۱۶۰ جان)!`);
-      }
-      st.logs.unshift(`${isCrit ? "💥 ضربه بحرانی! " : "⚡ "}${attName} با «${sk.name}» ${toFa(dmg)} آسیب زد.`);
-    }
-
-    function pickAiSkill(ai, pl) {
-      const legal = ai.f.skills.filter(s => ai.en >= s.cost);
-      let best = legal[0], bestScore = -999;
-      legal.forEach(s => {
-        let sc = s.base + (s.isUlt ? 110 : 0);
-        if ((s.type === "heal" || s.type === "shield" || s.type === "wall") && ai.hp < ai.maxHp * 0.45) sc += 140;
-        else if (s.type === "heal" && ai.hp > ai.maxHp * 0.8) sc -= 90;
-        if (s.cost === 0 && ai.en <= 1) sc += 45;
-        if (sc > bestScore) { bestScore = sc; best = s; }
-      });
-      return best;
-    }
-
-    function finishMatch(won) {
-      st.done = true;
-      const r = v27GetRanked();
-      const eloDelta = won ? (18 + Math.min(6, r.winStreak * 2)) : -12;
-      const xp = won ? 55 : 22;
-      st.result = { won, eloDelta, xp };
-      v27ApplyMatchResult({ gameId: "crossover-duel", won, eloDelta, xp, score: Math.max(100, st.p.hp), fighterId: st.p.f.id, powerDelta: won ? 180 : 60 });
-      draw();
-    }
-
-    function playerAct(skIdx) {
-      if (!st || st.busy || st.done) return;
-      const sk = st.p.f.skills[skIdx];
-      if (!sk || st.p.en < sk.cost) return;
-      st.busy = true;
-      if (st.p.statuses.stun) {
-        delete st.p.statuses.stun;
-        st.logs.unshift("💫 شما گیج بودید و این نوبت را از دست دادید!");
-      } else {
-        resolveSkill(st.p, st.e, sk, st.p.f.name, st.e.f.name);
-      }
-      if (st.e.hp <= 0) { finishMatch(true); return; }
-      draw();
-      setTimeout(() => {
-        if (!st || st.done) return;
-        if (st.e.statuses.stun) {
-          delete st.e.statuses.stun;
-          st.logs.unshift(`💫 ${st.e.f.name} گیج شد و نوبتش سوخت!`);
-        } else {
-          const aiSk = pickAiSkill(st.e, st.p);
-          resolveSkill(st.e, st.p, aiSk, st.e.f.name, st.p.f.name);
-        }
-        if (st.p.hp <= 0) { finishMatch(false); return; }
-        st.turn += 1;
-        applyTurnTick(st.p, st.p.f.name);
-        applyTurnTick(st.e, st.e.f.name);
-        if (st.e.hp <= 0) { finishMatch(true); return; }
-        if (st.p.hp <= 0) { finishMatch(false); return; }
-        st.busy = false;
-        draw();
-      }, 420);
-    }
-
-    async function createOnlineRoom() {
-      roomCode = String(1000 + Math.floor(Math.random() * 9000));
-      roomRole = "host";
-      const acc = typeof getActiveAccount === "function" ? getActiveAccount() : {};
-      if (_v27TablesOk.rooms && typeof appwriteFetch === "function") {
-        try {
-          const res = await appwriteFetch(v27RowsPath("eryua_game_rooms"), {
-            method: "POST",
-            body: JSON.stringify({
-              rowId: makeAppwriteRowId("rm_" + roomCode),
-              data: {
-                room_code: roomCode, game_id: "crossover-duel", status: "waiting",
-                host_id: makeAppwriteRowId(acc.userId || "guest"),
-                host_name: v27GetAccName(acc).slice(0, 100),
-                state_json: JSON.stringify({ hostFighter: selFighter, hostRelic: selRelic }),
-                expires_at: new Date(Date.now() + 900000).toISOString()
-              }
-            })
-          });
-          roomDocId = (res && res.$id) || ("rm_" + roomCode);
-          roomPoll = setInterval(async () => {
-            try {
-              const d = await appwriteFetch(`${v27RowsPath("eryua_game_rooms")}/${encodeURIComponent(roomDocId)}`, { method: "GET" });
-              if (d && d.status === "active" && d.guest_id) {
-                let ps = {}; try { ps = JSON.parse(d.state_json || "{}"); } catch (_) {}
-                startDuelMatch(ps.guestFighter, ps.guestRelic, true);
-              }
-            } catch (_) {}
-          }, 3000);
-        } catch (err) {
-          if (err && (err.status === 404 || err.status === 400)) _v27TablesOk.rooms = false;
-        }
-      }
-      draw();
-    }
-
-    async function joinOnlineRoom(codeInput) {
-      const code = String(codeInput || "").replace(/\D/g, "").slice(0, 4);
-      if (code.length !== 4) { if (typeof showToast === "function") showToast("کد ۴ رقمی معتبر وارد کن"); return; }
-      roomCode = code;
-      if (_v27TablesOk.rooms && typeof appwriteFetch === "function") {
-        try {
-          const rid = makeAppwriteRowId("rm_" + code);
-          const d = await appwriteFetch(`${v27RowsPath("eryua_game_rooms")}/${encodeURIComponent(rid)}`, { method: "GET" });
-          if (d && d.status === "waiting") {
-            let ps = {}; try { ps = JSON.parse(d.state_json || "{}"); } catch (_) {}
-            const acc = typeof getActiveAccount === "function" ? getActiveAccount() : {};
-            ps.guestFighter = selFighter; ps.guestRelic = selRelic;
-            await appwriteFetch(`${v27RowsPath("eryua_game_rooms")}/${encodeURIComponent(rid)}`, {
-              method: "PATCH",
-              body: JSON.stringify({ data: { status: "active", guest_id: makeAppwriteRowId(acc.userId || "guest"), guest_name: v27GetAccName(acc).slice(0, 100), state_json: JSON.stringify(ps) } })
-            });
-            startDuelMatch(ps.hostFighter, ps.hostRelic, true);
-            return;
-          }
-        } catch (err) {
-          if (err && (err.status === 404 || err.status === 400)) _v27TablesOk.rooms = false;
-        }
-      }
-      if (typeof showToast === "function") showToast("اتاق فعال پیدا نشد — ورود سریع مقابل حریف هوشمند");
-      startDuelMatch(null, null, false);
-    }
-
-    function draw() {
-      const curF = V27_FIGHTERS.find(x => x.id === selFighter) || V27_FIGHTERS[0];
-      if (phase === "select") {
-        const compatRelics = V27_RELICS.filter(r => r.id === "none" || r.novelSlug !== curF.novelSlug);
-        if (!compatRelics.some(r => r.id === selRelic)) selRelic = "none";
-        stage.innerHTML = `<div class="v27g-wrap">
-          <div class="v27g-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <b>۱. انتخاب مبارز</b>
-              <span class="v27g-chip">${curF.novel}</span>
-            </div>
-            <div class="v27g-grid2">
-              ${V27_FIGHTERS.map(f => `<button type="button" class="v27g-fcard ${f.id === selFighter ? "is-sel" : ""}" data-fid="${f.id}">
-                <div style="display:flex;justify-content:space-between;align-items:center;"><b>${f.emoji} ${f.name}</b><span style="font-size:10px;color:${f.color};font-weight:800;">${f.role}</span></div>
-                <div style="font-size:10px;color:#9aa8c7;margin:2px 0 4px;">${f.novel}</div>
-                <div style="font-size:10px;color:#cbd5e1;">❤️ ${toFa(f.hp)} · ⚔️ ${toFa(f.power)} · 🧠 ${toFa(f.wisdom)} · ⚡ ${toFa(f.speed)}</div>
-              </button>`).join("")}
-            </div>
-          </div>
-          <div class="v27g-card">
-            <div style="font-size:12px;font-weight:800;margin-bottom:6px;">۲. قدرت ترکیبی از عالم دیگر (اختیاری)</div>
-            <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;">
-              ${compatRelics.map(r => `<button type="button" class="v27g-fcard ${r.id === selRelic ? "is-sel" : ""}" data-rid="${r.id}" style="min-width:136px;flex:0 0 auto;">
-                <b style="font-size:11.5px;">${r.icon} ${r.name}</b>
-                <div style="font-size:10px;color:#9aa8c7;margin-top:3px;">${r.desc}</div>
-              </button>`).join("")}
-            </div>
-          </div>
-          <div class="v27g-grid2">
-            <button type="button" class="v27g-btn" id="v27-start-ai">⚔️ شروع دوئل</button>
-            <button type="button" class="v27g-btn gold" id="v27-go-room">🌐 اتاق آنلاین ۴ رقمی</button>
-          </div>
-        </div>`;
-        stage.querySelectorAll("[data-fid]").forEach(b => b.onclick = () => { selFighter = b.dataset.fid; draw(); });
-        stage.querySelectorAll("[data-rid]").forEach(b => b.onclick = () => { selRelic = b.dataset.rid; draw(); });
-        stage.querySelector("#v27-start-ai").onclick = () => startDuelMatch(null, null, false);
-        stage.querySelector("#v27-go-room").onclick = () => { phase = "room"; draw(); };
-        return;
-      }
-      if (phase === "room") {
-        stage.innerHTML = `<div class="v27g-wrap">
-          <div class="v27g-card" style="text-align:center;">
-            <div style="font-size:15px;font-weight:900;margin-bottom:6px;">🌐 اتاق دوئل آنلاین</div>
-            <div style="font-size:11.5px;color:#9aa8c7;margin-bottom:10px;">مبارز انتخابی: <b>${curF.emoji} ${curF.name}</b></div>
-            ${roomCode ? `<div style="padding:12px;border-radius:12px;background:rgba(245,185,66,.12);border:1px solid rgba(245,185,66,.45);margin-bottom:10px;">
-              <div style="font-size:11px;color:#fde08d;">کد دعوت ۴ رقمی اتاق شما:</div>
-              <div style="font-size:28px;font-weight:900;letter-spacing:6px;margin:4px 0;">${roomCode}</div>
-              <div style="font-size:10.5px;color:#cbd5e1;">${_v27TablesOk.rooms ? "در انتظار ورود حریف..." : "جدول اتاق روی Appwrite هنوز ساخته نشده — می‌توانی سریع مقابل هوش مصنوعی بازی کنی"}</div>
-              <button type="button" class="v27g-btn ghost" id="v27-copy-inv" style="margin-top:8px;">📋 کپی متن دعوت تلگرام</button>
-            </div>` : `<button type="button" class="v27g-btn gold" id="v27-mk-room" style="margin-bottom:10px;">✨ ساخت اتاق جدید با کد ۴ رقمی</button>`}
-            <div style="display:flex;gap:6px;margin-bottom:10px;">
-              <input id="v27-code-in" maxlength="4" placeholder="کد ۴ رقمی حریف" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#0b0d15;color:#fff;text-align:center;font-size:15px;letter-spacing:4px;" />
-              <button type="button" class="v27g-btn" id="v27-join-btn" style="width:auto;padding:10px 16px;">ورود</button>
-            </div>
-            <div class="v27g-grid2">
-              <button type="button" class="v27g-btn ghost" id="v27-back-sel">تغییر مبارز</button>
-              <button type="button" class="v27g-btn" id="v27-quick-ai">شروع سریع با AI</button>
-            </div>
-          </div>
-        </div>`;
-        const mk = stage.querySelector("#v27-mk-room"); if (mk) mk.onclick = createOnlineRoom;
-        const cp = stage.querySelector("#v27-copy-inv");
-        if (cp) cp.onclick = () => {
-          const txt = `⚔️ دعوت به دوئل کراس‌اور اریوآ!\nکد اتاق من: ${roomCode}\nبیا ببینیم مبارز کدام داستان پیروز می‌شود.`;
-          try { navigator.clipboard.writeText(txt); } catch (_) {}
-          if (typeof showToast === "function") showToast("متن دعوت کپی شد!");
-        };
-        stage.querySelector("#v27-join-btn").onclick = () => joinOnlineRoom(stage.querySelector("#v27-code-in").value);
-        stage.querySelector("#v27-back-sel").onclick = () => { stopRoomPoll(); phase = "select"; draw(); };
-        stage.querySelector("#v27-quick-ai").onclick = () => startDuelMatch(null, null, false);
-        return;
-      }
-      // Battle Phase
-      const statusLabels = { dot: "🔥 سوختگی", stun: "💫 گیجی", shadow: "💨 سایه", power_up: "⚡ تقویت", fourth_wall: "🧱 دیوار چهارم" };
-      const unitCard = (u, isEnemy) => {
-        const hpPct = Math.max(0, Math.round((u.hp / u.maxHp) * 100));
-        const stChips = Object.keys(u.statuses).map(k => `<span class="v27g-chip">${statusLabels[k] || k} (${toFa(u.statuses[k])})</span>`).join("");
-        return `<div class="v27g-card" style="border-color:${isEnemy ? "rgba(225,70,88,.35)" : "rgba(245,185,66,.38)"};padding:9px 11px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <b>${u.f.emoji} ${u.f.name} <small style="color:#9aa8c7;font-weight:600;">(${u.f.novel})</small></b>
-            <span class="v27g-chip" style="color:#fde08d;">⚡ ${toFa(u.en)}/${toFa(u.maxEn)}</span>
-          </div>
-          <div class="v27g-bar"><i style="width:${hpPct}%;background:${isEnemy ? "#e14658" : "#10b981"};"></i></div>
-          <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#cbd5e1;">
-            <span>❤️ ${toFa(u.hp)} / ${toFa(u.maxHp)}${u.shield ? ` · 🛡️ ${toFa(u.shield)}` : ""}</span>
-            <span>${u.rel.id !== "none" ? `${u.rel.icon} ${u.rel.name}` : ""}</span>
-          </div>
-          ${stChips ? `<div style="margin-top:4px;">${stChips}</div>` : ""}
-        </div>`;
-      };
-      stage.innerHTML = `<div class="v27g-wrap">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:11.5px;">
-          <span class="v27g-chip">${st.isOnline ? "🌐 PvP آنلاین" : "🤖 حریف تاکتیکی"}</span>
-          <b>نوبت ${toFa(st.turn)}</b>
-          <span class="v27g-chip" style="color:#fde08d;">ELO ${toFa(v27GetRanked().elo)}</span>
-        </div>
-        ${unitCard(st.e, true)}
-        ${unitCard(st.p, false)}
-        <div class="v27g-log">${st.logs.slice(0, 6).map((l, i) => `<div style="${i === 0 ? "color:#fde08d;font-weight:800;" : ""}">${l}</div>`).join("")}</div>
-        ${st.done ? `<div class="v27g-card" style="text-align:center;border-color:${st.result.won ? "#34d399" : "#e14658"};">
-          <div style="font-size:18px;font-weight:900;margin-bottom:4px;">${st.result.won ? "🏆 پیروزی در دوئل کراس‌اور!" : "⚔️ شکست در این دوئل"}</div>
-          <div style="font-size:12px;color:#fde08d;margin-bottom:10px;">ELO ${st.result.eloDelta > 0 ? "+" + toFa(st.result.eloDelta) : toFa(st.result.eloDelta)} · +${toFa(st.result.xp)} امتیاز تجربه</div>
-          <div class="v27g-grid2">
-            <button type="button" class="v27g-btn" id="v27-rematch">دوئل دوباره</button>
-            <button type="button" class="v27g-btn ghost" id="v27-chg-f">تغییر مبارز</button>
-          </div>
-        </div>` : `<div class="v27g-grid2">
-          ${st.p.f.skills.map((sk, idx) => `<button type="button" class="v27g-skill ${sk.isUlt ? "is-ult" : ""}" data-sk="${idx}" ${st.busy || st.p.en < sk.cost ? "disabled" : ""}>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:900;">
-              <span>${sk.isUlt ? "🌟 " : ""}${sk.name}</span>
-              <span style="font-size:10px;color:#fde08d;">${sk.cost ? "⚡" + toFa(sk.cost) : "+۲⚡"}</span>
-            </div>
-            <div style="font-size:10px;color:#9aa8c7;margin-top:3px;">${sk.desc}</div>
-          </button>`).join("")}
-        </div>`}
-      </div>`;
-      if (st.done) {
-        stage.querySelector("#v27-rematch").onclick = () => startDuelMatch(null, null, false);
-        stage.querySelector("#v27-chg-f").onclick = () => { phase = "select"; draw(); };
-      } else {
-        stage.querySelectorAll("[data-sk]").forEach(b => b.onclick = () => playerAct(Number(b.dataset.sk)));
-      }
-    }
-    draw();
-  }
-
-  // --- BUILT-IN GAME 2: WISDOM & STRATEGY TRIAL (5-Round Cross-Novel Refinement & Deduction) ---
-  function mountWisdomTrial(stage) {
-    const cl = v => Math.max(0, Math.min(100, v)), ig = v => v >= 45 && v <= 80, sg = n => n > 0 ? "+" + toFa(n) : toFa(n);
-    const M = [["s", "ثبات", "#38bdf8"], ["p", "قدرت", "#f59e0b"], ["f", "تمرکز", "#a78bfa"]];
-    const P = [
-      ["اکسیر سکانس (ارباب رازها)", "معجون سرد می‌لرزد؛ ثبات شکننده است.", "شرط: ثبات نباید زیر ۴۰ برود.", v => v.s < 40, [
-        ["استنتاج امن", "هضم تدریجی", [12, -6, 10], 0, 14],
-        ["ریسک حساب‌شده", "تنظیم ریتم", [6, 10, 8], 1, 24],
-        ["قمار آیین", "بلع یک‌جای رسوب", [-14, 22, -8], 2, 38]
-      ]],
-      ["پالایش گو (جنون مقدس)", "شعله زرد شد؛ قدرت سرریز می‌شود.", "شرط: قدرت نباید بالای ۸۵ برود.", v => v.p > 85, [
-        ["استنتاج امن", "تخلیه بخار", [10, -16, 8], 0, 14],
-        ["ریسک حساب‌شده", "هدایت موج به هسته", [4, -8, 14], 1, 24],
-        ["قمار آیین", "تزریق کاتالیزور", [-14, 18, 12], 2, 40]
-      ]],
-      ["بافت سرنوشت (شدو اسلیو)", "نخ‌های روح گره خورده‌اند.", "شرط: تمرکز نباید زیر ۳۵ برود.", v => v.f < 35, [
-        ["استنتاج امن", "بازبینی گره‌ها", [8, -6, 14], 0, 15],
-        ["ریسک حساب‌شده", "دوخت معکوس", [10, 6, 10], 1, 26],
-        ["قمار آیین", "بافت دوباره روح", [-12, 18, 18], 2, 42]
-      ]],
-      ["سناریوی احتمال (ORV)", "شکاف قانون در حال گسترش است.", "شرط: اختلاف بیشترین و کمترین معیار ≤ ۳۵ باشد.", v => Math.max(v.s, v.p, v.f) - Math.min(v.s, v.p, v.f) > 35, [
-        ["استنتاج امن", "خوانش آرام متن", [10, -8, 6], 0, 15],
-        ["ریسک حساب‌شده", "بهره از شکاف", [-4, 10, 8], 1, 26],
-        ["قمار آیین", "بازنویسی شرط شکست", [-16, 20, -10], 2, 44]
-      ]],
-      ["مهر همگرایی نهایی", "لحظه همگرایی نهایی رسیده است.", "شرط: هر سه معیار در بازه ۲۵ تا ۹۰ بماند.", v => v.s < 25 || v.p < 25 || v.f < 25 || v.s > 90 || v.p > 90 || v.f > 90, [
-        ["استنتاج امن", "قفل‌کردن دایره", [8, -8, 8], 0, 18],
-        ["ریسک حساب‌شده", "تراز دقیق طلایی", [5, 4, 5], 1, 30],
-        ["قمار آیین", "صعود اجباری", [-14, 18, -8], 2, 48]
-      ]]
-    ];
-    let st;
-    function init() { st = { r: 0, s: 56, p: 62, f: 54, sc: 0, c: 0, b: 0, g: 0, log: "هر سه معیار را در ناحیه طلایی (۴۵ تا ۸۰) نگه دار", bad: 0 }; draw(); }
-    function pick(i) {
-      const q = P[st.r], [nm, , d, rk, pt] = q[4][i];
-      st.s = cl(st.s + d[0]); st.p = cl(st.p + d[1]); st.f = cl(st.f + d[2]);
-      const fl = st.s <= 0 || st.p <= 0 || st.f <= 0 || st.s >= 100 || st.p >= 100 || st.f >= 100 || q[3](st);
-      let g = pt;
-      if (fl) { st.b++; st.c += 30; g = Math.max(0, pt - 18); st.log = "پس‌زنی آیین! آلودگی +۳۰٪"; st.bad = 1; }
-      else {
-        if (ig(st.s) && ig(st.p) && ig(st.f)) { g += 15; st.g++; st.log = "✨ همگرایی طلایی! +۱۵ پاداش خرد"; }
-        else st.log = nm + " با موفقیت اجرا شد";
-        if (rk === 2 && st.c >= 20) { g += 10; st.c -= 10; }
-        st.bad = 0;
-      }
-      st.sc += g; st.r++;
-      if (st.r >= 5 || st.c >= 100) end(); else draw();
-    }
-    function end() {
-      const ok = st.c < 100 && !st.b;
-      const wScore = Math.max(25, st.sc + (ok ? 25 : 0) + st.g * 8 - st.c);
-      const xp = Math.min(80, Math.round(wScore * 0.35) + (ok ? 20 : 8));
-      v27ApplyMatchResult({ gameId: "wisdom-trial", category: "wisdom", xp, score: wScore, wisdomDelta: wScore });
-      stage.innerHTML = `<div class="v27g-wrap"><div class="v27g-card" style="text-align:center;">
-        <div style="font-size:17px;font-weight:900;margin-bottom:4px;">${ok ? "🧠 تصفیه و استنتاج کامل!" : "⚠️ آیین ناپایدار شد"}</div>
-        <div style="font-size:12px;color:#9aa8c7;margin-bottom:10px;">همگرایی طلایی: ${toFa(st.g)}/۵ · پس‌زنی: ${toFa(st.b)} · آلودگی: ${toFa(st.c)}٪</div>
-        <div class="v27g-grid2" style="margin-bottom:12px;">
-          <div class="v27g-card" style="margin:0;"><b style="font-size:20px;color:#fde08d;">${toFa(wScore)}</b><div style="font-size:10.5px;color:#9aa8c7;">امتیاز خرد</div></div>
-          <div class="v27g-card" style="margin:0;"><b style="font-size:20px;color:#34d399;">+${toFa(xp)}</b><div style="font-size:10.5px;color:#9aa8c7;">امتیاز تجربه</div></div>
-        </div>
-        <button type="button" class="v27g-btn gold" id="wz-re">آزمون دوباره</button>
-      </div></div>`;
-      stage.querySelector("#wz-re").onclick = init;
-    }
-    function draw() {
-      const q = P[st.r];
-      stage.innerHTML = `<div class="v27g-wrap">
-        <div class="v27g-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <b>🧠 آزمون تصفیه و استنتاج</b>
-            <span class="v27g-chip">دور ${toFa(st.r + 1)}/۵ · آلودگی ${toFa(st.c)}٪</span>
-          </div>
-          ${M.map(([k, l, col]) => `<div style="display:grid;grid-template-columns:46px 1fr 28px;align-items:center;gap:7px;font-size:11.5px;margin-bottom:6px;">
-            <span>${l}</span><div class="wz-track"><em></em><div style="height:100%;width:${st[k]}%;background:${col};border-radius:99px;transition:width .2s;"></div></div><b>${toFa(st[k])}</b>
-          </div>`).join("")}
-        </div>
-        <div class="v27g-card">
-          <div style="font-size:11px;color:#f5b942;font-weight:800;margin-bottom:3px;">${q[0]}</div>
-          <div style="font-size:13px;font-weight:800;margin-bottom:3px;">${q[1]}</div>
-          <div style="font-size:11px;color:#9aa8c7;">${q[2]}</div>
-        </div>
-        <div>
-          ${q[4].map((a, i) => `<button type="button" class="wz-act k${a[3]}" data-i="${i}">
-            <b style="font-size:12.5px;">${a[0]}</b> — <span style="font-size:12px;">${a[1]}</span>
-            <small style="display:block;font-size:10.5px;color:#9aa8c7;margin-top:3px;">ثبات ${sg(a[2][0])} | قدرت ${sg(a[2][1])} | تمرکز ${sg(a[2][2])}</small>
-          </button>`).join("")}
-        </div>
-        <div style="font-size:11.5px;text-align:center;color:${st.bad ? "#fb7185" : "#34d399"};min-height:18px;">${st.log}</div>
-      </div>`;
-      stage.querySelectorAll(".wz-act").forEach(b => b.onclick = () => pick(Number(b.dataset.i)));
-    }
-    init();
-  }
-
-  // --- BUILT-IN GAME 3: POWER & REFLEX CLASH (4 Cross-Novel Bosses, Pure Visual+Haptic, Zero Synthetic Audio) ---
-  function mountPowerClash(stage) {
-    const B = [
-      ["forgotten_shadow", "سایه فراموش‌شده", 120, 18, 72, 16, 34, 100, "🌑"],
-      ["gray_fog_warden", "نگهبان مه خاکستری", 220, 20, 92, 13, 28, 200, "🌫️"],
-      ["fifth_scenario_beast", "هیولای سناریوی پنجم", 360, 22, 112, 10.5, 23, 350, "👹"],
-      ["ancient_dragon", "اژدهای باستانی", 560, 25, 132, 8.5, 19, 600, "🐉"]
-    ];
-    let bi = 0, hp = 0, t = 0, p = 0, d = 1, cz = 50, cw = 16, pw = 34, cb = 0, mc = 0, sc = 0, bu = 0, ct = 0, pa = 0, dm = 0, rn = 0, fr = 0, rf = 0, ls = 0;
-    stage.innerHTML = `<div class="v27g-wrap"><div id="uc-box" class="v27g-card uc-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <div><b id="uc-bn" style="font-size:14.5px;"></b><div id="uc-bt" style="font-size:10.5px;color:#9aa8c7;"></div></div>
-        <div style="display:flex;gap:5px;font-size:11px;font-weight:800;">
-          <span class="v27g-chip" id="uc-tm" style="color:#fca5a5;"></span>
-          <span class="v27g-chip" id="uc-cb" style="color:#fde08d;"></span>
-          <span class="v27g-chip" id="uc-sc"></span>
-        </div>
-      </div>
-      <div class="v27g-bar" style="height:14px;"><i id="uc-hp" style="background:#e14658;"></i></div>
-      <div id="uc-ht" style="text-align:center;font-size:10.5px;color:#cbd5e1;margin-bottom:6px;"></div>
-      <div style="text-align:center;padding:8px 0;">
-        <div id="uc-ob" style="width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle,#7c3aed,#1e1b4b);box-shadow:0 0 18px rgba(124,58,237,.6);"></div>
-        <div id="uc-pp" style="font-size:12.5px;font-weight:900;min-height:18px;margin-top:6px;"></div>
-      </div>
-      <div id="uc-br" class="uc-bar"><i id="uc-pr" class="uc-z uc-pr"></i><i id="uc-cr" class="uc-z uc-cr"></i><i id="uc-cu" class="uc-cu"></i></div>
-      <div style="display:flex;justify-content:center;gap:14px;font-size:10.5px;margin-bottom:8px;"><span style="color:#f5c542;">● ضربه بحرانی</span><span style="color:#ff3b5c;">● دفاع کامل</span></div>
-      <div class="v27g-bar" style="height:12px;"><i id="uc-bu" style="background:linear-gradient(90deg,#6366f1,#f5c542);width:0%;"></i></div>
-      <div id="uc-ut" style="text-align:center;font-size:10.5px;color:#fde08d;margin-bottom:8px;"></div>
-      <div class="v27g-grid2">
-        <button type="button" id="uc-hb" class="v27g-btn">⚡ ضربه!</button>
-        <button type="button" id="uc-ub" class="v27g-btn gold" disabled>💥 انفجار نهایی</button>
-      </div>
-      <div id="uc-ms" style="text-align:center;font-size:11px;color:#cbd5e1;margin-top:8px;min-height:16px;"></div>
-    </div></div>`;
-    const $ = id => stage.querySelector("#" + id), rt = $("uc-box");
-    const pz = () => {
-      const b = B[bi], s = Math.min(cb * 0.45, 5);
-      cw = Math.max(6, b[5] - s); pw = Math.max(cw + 8, b[6] - s * 1.1); cz = 22 + Math.random() * 56;
-      $("uc-cr").style.cssText = `left:${cz - cw / 2}%;width:${cw}%`;
-      $("uc-pr").style.cssText = `left:${Math.max(0, cz - pw / 2)}%;width:${Math.min(100, pw)}%`;
-    };
-    const fx = c => { rt.classList.remove(c); void rt.offsetWidth; rt.classList.add(c); setTimeout(() => rt.classList.remove(c), 180); };
-    const ui = () => {
-      const b = B[bi];
-      $("uc-bn").textContent = b[1]; $("uc-bt").textContent = `مرحله ${toFa(bi + 1)}/۴`; $("uc-ob").textContent = b[8];
-      $("uc-tm").textContent = Math.max(0, t).toFixed(1) + "s"; $("uc-cb").textContent = "x" + Math.max(1, cb); $("uc-sc").textContent = toFa(sc);
-      $("uc-hp").style.width = Math.max(0, (hp / b[2]) * 100) + "%"; $("uc-ht").textContent = `جان باس: ${toFa(Math.ceil(Math.max(0, hp)))} / ${toFa(b[2])}`;
-      $("uc-bu").style.width = bu + "%"; $("uc-ut").textContent = `انفجار نهایی: ${toFa(Math.floor(bu))}٪`;
-      $("uc-ub").disabled = bu < 100 || !rn; $("uc-cu").style.left = p + "%";
-    };
-    const end = w => {
-      rn = 0; cancelAnimationFrame(rf);
-      const b = B[bi];
-      sc += w ? Math.round(b[7] + t * 15 + mc * 12) : Math.round(dm * 0.4);
-      const xp = Math.min(75, Math.round((w ? b[7] * 0.14 : 10) + ct * 3 + pa * 2));
-      $("uc-ms").textContent = w ? `🏆 پیروزی! +${toFa(sc)} قدرت | +${toFa(xp)} XP` : `⏱️ پایان زمان! ${toFa(sc)} قدرت | +${toFa(xp)} XP`;
-      $("uc-hb").textContent = w && bi < 3 ? "باس بعدی ▶" : "شروع مجدد";
-      v27ApplyMatchResult({ gameId: "power-clash", category: "power", xp, score: sc, powerDelta: sc });
-      ui();
-    };
-    const hit = () => {
-      if (!rn) return start($("uc-hb").textContent.includes("بعدی") ? bi + 1 : 0);
-      const x = Math.abs(p - cz);
-      if (x <= cw / 2) {
-        cb++; mc = Math.max(mc, cb); ct++;
-        const g = Math.round((28 + bi * 6) * (1 + Math.min(cb, 12) * 0.18));
-        hp -= g; dm += g; sc += Math.round(g * 2.2); bu = Math.min(100, bu + 28); fr = 0.05;
-        if (navigator.vibrate) navigator.vibrate(30);
-        $("uc-pp").style.color = "#f5c542"; $("uc-pp").textContent = `💥 ضربه بحرانی! -${toFa(g)}`; fx("fl"); pz();
-      } else if (x <= pw / 2) {
-        cb++; mc = Math.max(mc, cb); pa++;
-        const g = Math.round((14 + bi * 3) * (1 + Math.min(cb, 10) * 0.1));
-        hp -= g; dm += g; t += 0.9; sc += Math.round(g * 1.4); bu = Math.min(100, bu + 18);
-        if (navigator.vibrate) navigator.vibrate(15);
-        $("uc-pp").style.color = "#ff6b81"; $("uc-pp").textContent = "🛡️ دفاع کامل! +۰.۹ ثانیه"; pz();
-      } else {
-        cb = 0; t -= 1; fr = 0.03;
-        $("uc-pp").style.color = "#f87171"; $("uc-pp").textContent = "خطا! -۱ ثانیه"; fx("sh");
-      }
-      if (hp <= 0) end(1); else if (t <= 0) end(0); else ui();
-    };
-    const ult = () => {
-      if (!rn || bu < 100) return;
-      const g = 90 + cb * 12 + bi * 25;
-      bu = 0; hp -= g; dm += g; sc += 150 + g * 2; t += 1.2; fr = 0.09;
-      $("uc-pp").style.color = "#fde08d"; $("uc-pp").textContent = `🌟 انفجار نهایی! -${toFa(g)}`; fx("fl"); fx("sh");
-      if (hp <= 0) end(1); else ui();
-    };
-    const tk = n => {
-      if (!rn) return;
-      const e = Math.min(0.05, (n - ls) / 1000); ls = n;
-      if (fr > 0) fr -= e;
-      else {
-        t -= e; p += d * B[bi][4] * e * (1 + Math.min(cb * 0.03, 0.35));
-        if (p >= 100) { p = 100; d = -1; } if (p <= 0) { p = 0; d = 1; }
-      }
-      if (t <= 0) return end(0);
-      ui(); rf = requestAnimationFrame(tk);
-    };
-    const start = i => {
-      bi = i % 4; const b = B[bi];
-      hp = b[2]; t = b[3]; p = 0; d = 1; cb = mc = sc = bu = ct = pa = dm = fr = 0; rn = 1;
-      $("uc-hb").textContent = "⚡ ضربه!"; $("uc-ms").textContent = "روی ناحیه طلایی یا زرشکی ضربه بزن!"; $("uc-pp").textContent = "";
-      pz(); ui(); ls = performance.now(); cancelAnimationFrame(rf); rf = requestAnimationFrame(tk);
-    };
-    $("uc-hb").onpointerdown = e => { e.preventDefault(); hit(); };
-    $("uc-br").onpointerdown = e => { e.preventDefault(); hit(); };
-    $("uc-ub").onpointerdown = e => { e.preventDefault(); ult(); };
-    _activeGameCleanup = () => { rn = 0; cancelAnimationFrame(rf); };
-    start(0);
-  }
-
-  function openGameModal(gameId, opts) {
+  function openGameModal(gameId) {
     const g = ERYUA_MINIGAMES.find(x => x.id === gameId);
-    if (!g) return;
-    if (g.status === "coming_soon") { if (typeof showToast === "function") showToast("این بازی به زودی روی سرور فعال می‌شود!"); return; }
+    if (!g || !g.url) { if (typeof showToast === "function") showToast("این بازی در حال حاضر در دسترس نیست."); return; }
     closeGameModal();
-    const m = document.createElement("div");
-    m.id = "gm-modal";
-    m.className = "gm-overlay";
-    m.innerHTML = `<div class="gm-topbar"><b>${g.icon} ${escHtml(g.title)}</b><button type="button" class="gm-close" onclick="closeGameModal()">✕ بستن</button></div><div class="gm-stage" id="gm-stage"></div>`;
-    document.body.appendChild(m);
-    if (typeof syncTelegramBackButton === "function") syncTelegramBackButton();
+    const modal = document.createElement("div");
+    modal.id = "gm-modal";
+    modal.className = "gm-modal";
+    modal.innerHTML = `
+      <div class="gm-modal-hd">
+        <div class="gm-modal-title">${g.icon} ${escHtml(g.title)}</div>
+        <button type="button" class="gm-close" onclick="closeGameModal()">✕ بستن</button>
+      </div>
+      <div class="gm-stage" id="gm-stage"></div>`;
+    document.body.appendChild(modal);
     const stage = document.getElementById("gm-stage");
-    if (g.type === "external" && g.url) {
-      const acc = typeof getActiveAccount === "function" ? getActiveAccount() : {};
-      const r = v27GetRanked();
-      const qs = new URLSearchParams({ uid: acc.userId || "guest", name: v27GetAccName(acc), elo: String(r.elo) });
-      const sep = g.url.includes("?") ? "&" : "?";
-      const ifr = document.createElement("iframe");
-      ifr.className = "gm-iframe";
-      ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock");
-      ifr.src = g.url + sep + qs.toString();
-      const targetOrigin = (() => { try { return new URL(g.url).origin; } catch (_) { return "*"; } })();
-      const pushInit = () => {
-        try {
-          const payload = {
-            type: "ERYUA_GAME_INIT", source: "eryua-v27",
-            uid: acc.userId || "guest", name: v27GetAccName(acc), elo: r.elo,
-            rankTier: v27GetTier(r.elo).tier.title, xp: S.wisdom || 0,
-            appwriteConfig: typeof ERYUA_APPWRITE_CONFIG !== "undefined" ? { endpoint: ERYUA_APPWRITE_CONFIG.endpoint, projectId: ERYUA_APPWRITE_CONFIG.projectId, databaseId: ERYUA_APPWRITE_CONFIG.databaseId } : {}
-          };
-          ifr.contentWindow.postMessage(payload, targetOrigin);
-          ifr.contentWindow.postMessage({ source: "eryua-v27", type: "ERYUA_PLAYER", uid: payload.uid, name: payload.name, elo: payload.elo }, targetOrigin);
-        } catch (_) {}
-      };
-      ifr.onload = pushInit;
-      stage.style.padding = "0";
-      stage.appendChild(ifr);
-      const onMsg = ev => {
-        if (ev.source !== ifr.contentWindow) return;
-        const d = ev.data;
-        if (!d || typeof d !== "object") return;
-        if (d.type === "ERYUA_GAME_READY" || d.type === "ERYUA_READY") { pushInit(); return; }
-        if (d.type === "ERYUA_GAME_RESULT" || d.type === "ERYUA_RESULT" || d.type === "ERYUA_GAME_XP" || d.type === "eryua:game:reward") {
-          v27ApplyMatchResult({
-            gameId: d.gameId || g.id, category: d.category || g.category,
-            xp: d.xp || d.pts || g.rewardWisdom, score: d.score || 0,
-            eloDelta: d.eloDelta || 0, won: typeof d.won === "boolean" ? d.won : undefined,
-            fighterId: d.fighterId || "", wisdomDelta: d.wisdomDelta || 0, powerDelta: d.powerDelta || 0
-          });
-        }
-      };
-      window.addEventListener("message", onMsg);
-      _activeGameCleanup = () => window.removeEventListener("message", onMsg);
-    } else if (g.runner === "crossoverDuel") {
-      mountCrossoverDuel(stage, opts);
-    } else if (g.runner === "wisdomTrial") {
-      mountWisdomTrial(stage);
-    } else if (g.runner === "powerClash") {
-      mountPowerClash(stage);
-    }
+    const acc = typeof getActiveAccount === "function" ? getActiveAccount() : {};
+    const r = v27GetRanked();
+    const sep = g.url.includes("?") ? "&" : "?";
+    const srcUrl = `${g.url}${sep}uid=${encodeURIComponent(acc.userId || "guest")}&name=${encodeURIComponent(v27GetAccName(acc))}&elo=${encodeURIComponent(r.elo)}&cat=${encodeURIComponent(g.category || "power")}`;
+    stage.innerHTML = `<iframe src="${escAttr(srcUrl)}" style="width:100%;height:78vh;border:0;border-radius:14px;background:#0b0c12;" allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>`;
+    if (typeof syncTelegramBackButton === "function") syncTelegramBackButton();
   }
   window.openGameModal = openGameModal;
 
-  // --- 5B) V28 MINI-GAME HUB (ALL GAMES + 8 CATEGORIES + COMPETITIVE RANKINGS) ---
+  // --- 5B) V30 MINI-GAME HUB (8 PATH CATEGORIES + COMPETITIVE RANKINGS) ---
   let V28_GAMES_SUB = "hub"; // "hub" | "rankings"
-  let V27_LB_TAB = "overall"; // "overall" | "duel" | "wisdom" | "reading"
+  let V27_LB_TAB = "overall"; // "overall" | "duel" | "reading" | any of 8 path IDs
 
   const V28_GAME_CATS = [
     { id: "all", label: "همه", icon: "✨", hint: "" },
-    { id: "duel", label: "دوئل", icon: "⚔️", hint: "نبرد کراس‌اور شخصیت‌های داستان‌ها" },
+    { id: "duel", label: "دوئل", icon: "⚔️", hint: "نبرد کراس‌اور و رقابت‌های رو در رو" },
     { id: "wisdom", label: "خرد", icon: "🧠", hint: "استنتاج، توازن آیین و چالش‌های فکری" },
     { id: "power", label: "قدرت", icon: "⚡", hint: "برخورد نهایی، کومبو و شکستن سدها" },
     { id: "luck", label: "شانس", icon: "🎲", hint: "گنجینه ریسک و فرار و تاس سرنوشت" },
@@ -13554,20 +12943,22 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     { id: "survival", label: "بقا", icon: "🩸", hint: "سناریوهای بقا با جان و عقلانیت محدود" },
     { id: "agility", label: "چابکی", icon: "🗡️", hint: "ضدحمله طلایی و فرار از تله‌ها" },
     { id: "cultivation", label: "تهذیب", icon: "🌌", hint: "صعود از تنگنا و مدیریت قلمرو" },
-    { id: "deception", label: "فریب", icon: "🎭", hint: "کشف خائن محفل و دوئل بلوف" },
-    { id: "server", label: "سرور", icon: "🌐", hint: "بازی‌های متصل به مخزن eryua-games-1" }
+    { id: "deception", label: "فریب", icon: "🎭", hint: "کشف خائن محفل و دوئل بلوف" }
   ];
 
   window.v27OpenArenaDuelRank = function () {
     S.tab = "games";
     V28_GAMES_SUB = "rankings";
-    V27_LB_TAB = "duel";
+    V27_LB_TAB = "overall";
     renderPortal();
   };
-  window.v28SetGamesSub = function (sub) {
-    V28_GAMES_SUB = sub;
+  window.v29OpenPathRank = function (pid) {
+    S.tab = "games";
+    V28_GAMES_SUB = "rankings";
+    V27_LB_TAB = pid || "overall";
     renderPortal();
   };
+  window.v28SetGamesSub = function (sub) { V28_GAMES_SUB = sub; renderPortal(); };
   window.v27SetLbTab = function (t) { V27_LB_TAB = t; renderPortal(); };
   window.v27RefreshLb = function () {
     v27FetchLeaderboard(true).then(() => renderPortal());
@@ -13607,14 +12998,14 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       : (V27_LB_TAB === "overall"
         ? `<div class="v29-champ-banner"><span>🏆 جمع <b>۸ مسیر + دوئل آنلاین + مطالعه</b></span><span>سقف هر مسیر: ۱۰۰۰</span></div>`
         : "");
-    const notice = rows.length <= 1 ? `<div style="font-size:11px;color:var(--v26-ink-muted);text-align:center;margin-top:8px;">${_v27LbCache.source === "local" ? "اتصال به تالار زنده برقرار نشد — نمایش امتیاز محلی شما" : "هنوز رقیب دیگری در این بخش ثبت نشده است — اولین نفر باش!"}</div>` : "";
+    const notice = rows.length <= 1 ? `<div style="font-size:11px;color:var(--v26-ink-muted);text-align:center;margin-top:8px;">${_v27LbCache.source === "local" ? "نمایش امتیاز محلی شما" : "هنوز رقیب دیگری در این بخش ثبت نشده است — اولین نفر باش!"}</div>` : "";
     return `
       ${pathBanner}
       <div class="v27-lb-row is-me" style="margin-bottom:10px;" onclick="S.tab='profile';renderPortal();">
         <div class="v27-rank-num r${myIdx < 3 ? myIdx + 1 : 0}">#${toFa(myIdx >= 0 ? myIdx + 1 : 1)}</div>
         <div style="flex:1;min-width:0;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <b style="font-size:12.5px;">${escHtml(me.display_name)} (شما)</b>
+            <b style="font-size:12.5px;">رتبه فعلی شما · ${escHtml(me.display_name)}</b>
             ${activePath && myIdx === 0 && ((me.paths && me.paths[activePath.id] && me.paths[activePath.id].mastery) || 0) > 0 ? `<span class="v29-dom-badge">${activePath.icon} ${activePath.champ}</span>` : v27RenderTierBadge(me.elo)}
           </div>
           <div style="font-size:10.5px;color:var(--v26-ink-soft);margin-top:2px;">${myM.sub}</div>
@@ -13640,8 +13031,6 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       </div>${notice}`;
   }
 
-  window.v29OpenPathRank = function (pid) { S.tab = 'games'; V28_GAMES_SUB = 'rankings'; V27_LB_TAB = pid || 'overall'; renderPortal(); };
-
   window.renderGamesTab = function () {
     loadRemoteMiniGames(false);
     v27FetchLeaderboard(false).then(() => {
@@ -13652,7 +13041,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     });
 
     const topSeg = `<div class="v28-seg">
-      <button type="button" class="v28-seg-btn ${V28_GAMES_SUB === "hub" ? "is-active" : ""}" onclick="v28SetGamesSub('hub')">🎮 بازی‌ها و دوئل</button>
+      <button type="button" class="v28-seg-btn ${V28_GAMES_SUB === "hub" ? "is-active" : ""}" onclick="v28SetGamesSub('hub')">🎮 بازی‌ها</button>
       <button type="button" class="v28-seg-btn ${V28_GAMES_SUB === "rankings" ? "is-active" : ""}" onclick="v28SetGamesSub('rankings')">🏆 رده‌بندی برتر</button>
     </div>`;
 
@@ -13675,44 +13064,37 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
     const r = v27GetRanked();
     const tierInfo = v27GetTier(r.elo);
-    const countForCat = (cid) => {
-      if (cid === "all") return ERYUA_MINIGAMES.length;
-      if (cid === "server") return ERYUA_MINIGAMES.filter(g => g.type === "external").length;
-      return ERYUA_MINIGAMES.filter(g => g.category === cid).length;
-    };
-    const list = ERYUA_MINIGAMES.filter(g => {
-      if (ERYUA_GAME_FILTER === "all") return g.id !== "crossover-duel";
-      if (ERYUA_GAME_FILTER === "server") return g.type === "external";
-      return g.category === ERYUA_GAME_FILTER;
-    });
+    const readChs = Object.values(S.readSet || {}).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+    const totalScore = v27CalcTotalScore(r, readChs, S.streak || 0, S.wisdom || 0);
+    const domPath = v29GetDominantPath(r.paths);
+    const countForCat = (cid) => cid === "all" ? ERYUA_MINIGAMES.length : ERYUA_MINIGAMES.filter(g => g.category === cid).length;
+    const list = ERYUA_MINIGAMES.filter(g => ERYUA_GAME_FILTER === "all" ? true : g.category === ERYUA_GAME_FILTER);
     const activeCatObj = V28_GAME_CATS.find(c => c.id === ERYUA_GAME_FILTER) || V28_GAME_CATS[0];
 
     function renderTop3ChampsInner() {
-      const sorted = (_v27LbCache.rows.length ? _v27LbCache.rows : [v27BuildSelfRow()]).slice().sort((a, b) => (b.elo - a.elo) || (b.power_best - a.power_best)).slice(0, 3);
+      const sorted = (_v27LbCache.rows.length ? _v27LbCache.rows : [v27BuildSelfRow()]).slice().sort((a, b) => (b.total_score - a.total_score) || (b.elo - a.elo)).slice(0, 3);
       return sorted.map((u, idx) => `<div class="gm27-champ-item">
         <div class="v27-rank-num r${idx + 1}" style="margin:0 auto 4px;width:22px;height:22px;font-size:10px;">${idx === 0 ? "🥇" : idx === 1 ? "🥈" : "🥉"}</div>
         <div class="gm27-champ-name">${escHtml(u.display_name)}</div>
-        <div class="gm27-champ-elo">ELO ${toFa(u.elo)}</div>
+        <div class="gm27-champ-elo">${toFa(u.total_score)} امتیاز</div>
       </div>`).join("");
     }
 
     return `<div class="gm-lobby">
       ${topSeg}
-      <div class="gm27-hero">
-        <div class="gm27-hero-top">
-          <span class="gm-pill gold">🔥 نبرد کراس‌اور</span>
+      <div class="v30-hub-banner">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <b style="font-size:14.5px;color:#fff;">🎮 تالار بازی‌های اریوآ</b>
           <span class="gm27-elo-pill">${tierInfo.tier.icon} ${tierInfo.tier.title} · ELO ${toFa(r.elo)}</span>
         </div>
-        <h2 class="gm27-hero-title">⚔️ دوئل کراس‌اور</h2>
-        <p class="gm27-hero-sub">شخصیت‌های ارباب رازها، دیدگاه خواننده دانای کل، شدو اسلیو و جنون مقدس را با قدرت‌های ترکیبی به میدان بفرست و رتبه بگیر!</p>
-        <div class="gm27-hero-actions">
-          <button type="button" class="gm27-btn-duel" onclick="openGameModal('crossover-duel',{mode:'solo'})">⚔️ شروع دوئل</button>
-          <button type="button" class="gm27-btn-room" onclick="openGameModal('crossover-duel',{mode:'online'})">🌐 اتاق آنلاین</button>
+        <div class="v30-hub-stats">
+          <span style="font-size:11.5px;color:var(--v26-ink-soft);">امتیاز کل شما: <b style="color:var(--v26-gold-bright);">${toFa(totalScore)}</b>${domPath ? ` · ${domPath.icon} ${domPath.champ}` : ""}</span>
+          <button type="button" class="gm27-champs-link" onclick="window.reloadServerGames()">🔄 بروزرسانی بازی‌ها</button>
         </div>
       </div>
       <div class="gm27-champs">
         <div class="gm27-champs-hd">
-          <span>🏆 ۳ قهرمان برتر دوئل و قدرت</span>
+          <span>🏆 ۳ بازیکن برتر کل اپ</span>
           <button type="button" class="gm27-champs-link" onclick="v27OpenArenaDuelRank()">مشاهده رده‌بندی ←</button>
         </div>
         <div class="gm27-champs-row" id="gm27-champs-body">${renderTop3ChampsInner()}</div>
@@ -13735,23 +13117,24 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           </div>
           <div class="gm-card-foot">
             <span class="gm-pill">${escHtml(g.difficulty)}</span>
-            <span class="gm-pill">${g.type === "external" ? "🌐 سرور" : "آفلاین + رنک"}</span>
+            <span class="gm-pill">بازی آنلاین</span>
           </div>
         </button>`).join("") : `<div class="gm27-server-empty">
           <div style="font-size:26px;margin-bottom:6px;">${activeCatObj.icon}</div>
-          <div style="font-weight:900;color:#fff;margin-bottom:4px;">دسته «${activeCatObj.label}» آماده بازی جدید</div>
-          <div style="font-size:11.5px;color:var(--v26-ink-soft);">${activeCatObj.hint || "بازی‌های جدید از مخزن eryua-games-1 به صورت خودکار اینجا اضافه می‌شوند."}</div>
-          <button type="button" class="v26-btn-sec" style="margin-top:10px;padding:7px 14px;" onclick="window.reloadServerGames()">🔄 بررسی سرور بازی‌ها</button>
+          <div style="font-weight:900;color:#fff;margin-bottom:4px;">${ERYUA_GAME_FILTER === "all" ? "بازی‌های جدید به زودی منتشر می‌شوند" : `هنوز بازی فعالی در دسته «${activeCatObj.label}» منتشر نشده است`}</div>
+          <div style="font-size:11.5px;color:var(--v26-ink-soft);">${activeCatObj.hint || "با انتشار هر بازی جدید، مستقیم اینجا نمایش داده می‌شود و امتیاز آن در رده‌بندی ثبت می‌گردد."}</div>
+          <button type="button" class="v26-btn-sec" style="margin-top:10px;padding:7px 14px;" onclick="window.reloadServerGames()">🔄 بررسی بازی‌های جدید</button>
         </div>`}
       </div>
     </div>`;
   };
   window.setGameFilter = function (cat) { ERYUA_GAME_FILTER = cat; renderPortal(); };
-  window.reloadServerGames = function () { loadRemoteMiniGames(true); if (typeof showToast === "function") showToast("در حال بررسی مخزن eryua-games-1..."); };
+  window.reloadServerGames = function () { loadRemoteMiniGames(true); if (typeof showToast === "function") showToast("در حال بررسی بازی‌های جدید..."); };
 
-  // --- 6) TAB 4: بحث و تبادل نظر + دانشنامه + سوالات (NO DUEL HERE!) ---
+  // --- 6) TAB 4: بحث و تبادل نظر (عمومی + مخصوص هر کتاب) + دانشنامه + سوالات ---
   let V28_COMM_MODE = "discussions"; // "discussions" | "codex" | "questions"
-  let V28_DISC_FILTER = "all";
+  let V30_DISC_SCOPE = "general"; // "general" | "books"
+  let V30_SELECTED_BOOK_ID = ""; // "" = list of books, or novel.id
   let V28_OPEN_REPLIES = {};
 
   function v28FormatRichText(raw, maxCh) {
@@ -13762,6 +13145,47 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     return escHtml(txt).replace(/\[sp:(\d+)\]([\s\S]*?)\[\/sp\]/g, (_, ch, inner) =>
       `<span class="v16-spoiler-blur" onclick="this.classList.toggle('revealed')" title="برای نمایش اسپویلر لمس کن">${inner}</span>`
     );
+  }
+
+  function v30RenderDiscussionCards(items) {
+    if (!items.length) {
+      return `<div class="v28-empty-box">هنوز بحثی در این بخش ثبت نشده است. اولین موضوع را با دکمه «＋ بحث جدید» شروع کن!</div>`;
+    }
+    return items.map((q, qi) => {
+      const qid = String(q.id || ("qa_" + qi));
+      const author = q.author || "کاربر اریوآ";
+      const nTitle = q.novelTitle || "عمومی";
+      const ansList = Array.isArray(q.answers) ? q.answers : [];
+      const likes = Number(q.likes || 0);
+      const liked = Boolean(q._liked);
+      const isOpen = Boolean(V28_OPEN_REPLIES[qid]);
+      const maxCh = (q.novelId && S.maxRead && S.maxRead[q.novelId]) ? S.maxRead[q.novelId] : 0;
+      return `<article class="v28-disc-card">
+        <div class="v28-disc-top">
+          <div class="v28-author-wrap">
+            <div class="v28-av">${escHtml(author.slice(0, 1))}</div>
+            <div class="v28-author">${escHtml(author)}</div>
+          </div>
+          <span class="v28-tag">${escHtml(nTitle)}</span>
+        </div>
+        <div class="v28-disc-title">${v28FormatRichText(q.question || q.title || "", maxCh)}</div>
+        ${q.body ? `<div class="v28-disc-body">${v28FormatRichText(q.body, maxCh)}</div>` : ""}
+        <div class="v28-disc-foot">
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="v28-act-pill ${liked ? "is-liked" : ""}" onclick="v28LikeDisc('${escAttr(qid)}')">${liked ? "❤️" : "🤍"} ${toFa(likes)}</button>
+            <button type="button" class="v28-act-pill" onclick="v28ToggleReplies('${escAttr(qid)}')">💬 ${toFa(ansList.length)} پاسخ</button>
+          </div>
+          <button type="button" class="v28-act-pill" onclick="v28ToggleReplies('${escAttr(qid)}',true)">پاسخ دادن ←</button>
+        </div>
+        ${isOpen ? `<div class="v28-replies">
+          ${ansList.length ? ansList.map(a => `<div class="v28-reply-item"><b>${escHtml(a.author || "کاربر")}:</b>${v28FormatRichText(a.text || a.body || "", maxCh)}</div>`).join("") : `<div style="font-size:11.5px;color:var(--v26-ink-muted);">هنوز پاسخی ثبت نشده؛ اولین نظر را بنویس!</div>`}
+          <div class="v28-reply-form">
+            <input id="v28-rep-${escAttr(qid)}" class="v28-reply-in" placeholder="پاسخ خودت را بنویس..." onkeydown="if(event.key==='Enter')v28SendReply('${escAttr(qid)}')" />
+            <button type="button" class="v28-reply-send" onclick="v28SendReply('${escAttr(qid)}')">ارسال</button>
+          </div>
+        </div>` : ""}
+      </article>`;
+    }).join("");
   }
 
   function v28RenderCodexSection() {
@@ -13801,15 +13225,11 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       </div>`}`;
   }
 
-  window.v28OpenCodexBook = function (nid) {
-    S.codexNovel = nid;
-    S.codexReturn = { tab: "arena" };
-    renderPortal();
-  };
-  window.v28ExitCodexBook = function () {
-    S.codexNovel = "";
-    renderPortal();
-  };
+  window.v28OpenCodexBook = function (nid) { S.codexNovel = nid; S.codexReturn = { tab: "arena" }; renderPortal(); };
+  window.v28ExitCodexBook = function () { S.codexNovel = ""; renderPortal(); };
+  window.v30SetDiscScope = function (sc) { V30_DISC_SCOPE = sc; V30_SELECTED_BOOK_ID = ""; renderPortal(); };
+  window.v30OpenBookDisc = function (nid) { V30_DISC_SCOPE = "books"; V30_SELECTED_BOOK_ID = nid; renderPortal(); };
+  window.v30BackToBookDiscs = function () { V30_SELECTED_BOOK_ID = ""; renderPortal(); };
 
   window.renderArenaTab = function () {
     const modeTabs = `<div class="v28-seg cols-3">
@@ -13824,56 +13244,75 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
     if (V28_COMM_MODE === "discussions") {
       const allQa = Array.isArray(S.openQa) ? S.openQa : [];
-      const novelTags = Array.from(new Set(allQa.map(q => q.novelTitle || "عمومی")));
-      const filtered = V28_DISC_FILTER === "all" ? allQa : allQa.filter(q => (q.novelTitle || "عمومی") === V28_DISC_FILTER);
+      const novelsList = (typeof NOVELS !== "undefined" && Array.isArray(NOVELS)) ? NOVELS : [];
+      const generalQa = allQa.filter(q => !q.novelId || q.novelId === "general");
+      const bookQa = allQa.filter(q => q.novelId && q.novelId !== "general");
+
+      const scopeBar = `<div class="v30-sub-seg">
+        <button type="button" class="v30-sub-btn ${V30_DISC_SCOPE === "general" ? "is-active" : ""}" onclick="v30SetDiscScope('general')">🌐 بحث عمومی (${toFa(generalQa.length)})</button>
+        <button type="button" class="v30-sub-btn ${V30_DISC_SCOPE === "books" ? "is-active" : ""}" onclick="v30SetDiscScope('books')">📚 بحث کتاب‌ها (${toFa(bookQa.length)})</button>
+      </div>`;
+
+      if (V30_DISC_SCOPE === "general") {
+        return `<div class="v26-stack">
+          ${modeTabs}
+          ${scopeBar}
+          <div class="v28-hd-bar">
+            <div>
+              <h3 class="v28-hd-title">🌐 بحث و تبادل نظر عمومی</h3>
+              <div class="v28-hd-sub">گفتگوی آزاد، پیشنهاد رمان و تئوری‌های عمومی</div>
+            </div>
+            <button type="button" class="v28-cta-btn" onclick="v26OpenAskModal('discussion','general')">＋ بحث جدید</button>
+          </div>
+          ${v30RenderDiscussionCards(generalQa)}
+        </div>`;
+      }
+
+      // Per-Book Discussions (dynamically reflects every live book in NOVELS!)
+      if (V30_SELECTED_BOOK_ID) {
+        const book = novelsList.find(n => n.id === V30_SELECTED_BOOK_ID);
+        const bTitle = book ? (book.title || book.faTitle || book.id) : V30_SELECTED_BOOK_ID;
+        const bItems = bookQa.filter(q => q.novelId === V30_SELECTED_BOOK_ID || q.novelTitle === bTitle);
+        return `<div class="v26-stack">
+          ${modeTabs}
+          ${scopeBar}
+          <div style="margin-bottom:8px;">
+            <button type="button" class="v28-act-pill" onclick="v30BackToBookDiscs()">← بازگشت به فهرست کتاب‌ها</button>
+          </div>
+          <div class="v28-hd-bar">
+            <div style="min-width:0;">
+              <h3 class="v28-hd-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📚 ${escHtml(bTitle)}</h3>
+              <div class="v28-hd-sub">تالار بحث اختصاصی این کتاب (${toFa(bItems.length)} بحث)</div>
+            </div>
+            <button type="button" class="v28-cta-btn" onclick="v26OpenAskModal('discussion','${escAttr(V30_SELECTED_BOOK_ID)}')">＋ بحث جدید</button>
+          </div>
+          ${v30RenderDiscussionCards(bItems)}
+        </div>`;
+      }
+
       return `<div class="v26-stack">
         ${modeTabs}
+        ${scopeBar}
         <div class="v28-hd-bar">
           <div>
-            <h3 class="v28-hd-title">💬 بحث و تبادل نظر</h3>
-            <div class="v28-hd-sub">تئوری‌ها، تحلیل فصل‌ها و گفتگوی خوانندگان</div>
+            <h3 class="v28-hd-title">📚 تالار بحث اختصاصی کتاب‌ها</h3>
+            <div class="v28-hd-sub">روی هر کتاب بزن تا وارد بحث‌های همان کتاب شوی</div>
           </div>
-          <button type="button" class="v28-cta-btn" onclick="v26OpenAskModal('discussion')">＋ بحث جدید</button>
+          <button type="button" class="v28-cta-btn" onclick="v26OpenAskModal('discussion','')">＋ بحث کتاب</button>
         </div>
-        ${novelTags.length > 1 ? `<div class="v28-cat-bar">
-          <button type="button" class="v28-cat-chip ${V28_DISC_FILTER === "all" ? "is-active" : ""}" onclick="v28SetDiscFilter('all')">همه</button>
-          ${novelTags.map(nt => `<button type="button" class="v28-cat-chip ${V28_DISC_FILTER === nt ? "is-active" : ""}" onclick="v28SetDiscFilter('${escAttr(nt)}')">${escHtml(nt)}</button>`).join("")}
-        </div>` : ""}
-        ${filtered.length ? filtered.map((q, qi) => {
-          const qid = String(q.id || ("qa_" + qi));
-          const author = q.author || "کاربر اریوآ";
-          const nTitle = q.novelTitle || "عمومی";
-          const ansList = Array.isArray(q.answers) ? q.answers : [];
-          const likes = Number(q.likes || 0);
-          const liked = Boolean(q._liked);
-          const isOpen = Boolean(V28_OPEN_REPLIES[qid]);
-          const maxCh = (q.novelId && S.maxRead && S.maxRead[q.novelId]) ? S.maxRead[q.novelId] : 0;
-          return `<article class="v28-disc-card">
-            <div class="v28-disc-top">
-              <div class="v28-author-wrap">
-                <div class="v28-av">${escHtml(author.slice(0, 1))}</div>
-                <div class="v28-author">${escHtml(author)}</div>
-              </div>
-              <span class="v28-tag">${escHtml(nTitle)}</span>
+        ${novelsList.length ? novelsList.map(n => {
+          const title = n.title || n.faTitle || n.id;
+          const cnt = bookQa.filter(q => q.novelId === n.id || q.novelTitle === title).length;
+          const cov = n.cover || n.coverUrl || "";
+          return `<button type="button" class="v30-book-disc-card" onclick="v30OpenBookDisc('${escAttr(n.id)}')">
+            <div class="v30-book-thumb">${cov ? `<img src="${escAttr(cov)}" alt="${escAttr(title)}" style="width:100%;height:100%;object-fit:cover;" />` : "📘"}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(title)}</div>
+              <div style="font-size:11px;color:var(--v26-ink-soft);margin-top:3px;">${cnt ? `${toFa(cnt)} بحث فعال` : "هنوز بحثی ثبت نشده — اولین نفر باش"}</div>
             </div>
-            <div class="v28-disc-title">${v28FormatRichText(q.question || q.title || "", maxCh)}</div>
-            ${q.body ? `<div class="v28-disc-body">${v28FormatRichText(q.body, maxCh)}</div>` : ""}
-            <div class="v28-disc-foot">
-              <div style="display:flex;gap:6px;">
-                <button type="button" class="v28-act-pill ${liked ? "is-liked" : ""}" onclick="v28LikeDisc('${escAttr(qid)}')">${liked ? "❤️" : "🤍"} ${toFa(likes)}</button>
-                <button type="button" class="v28-act-pill" onclick="v28ToggleReplies('${escAttr(qid)}')">💬 ${toFa(ansList.length)} پاسخ</button>
-              </div>
-              <button type="button" class="v28-act-pill" onclick="v28ToggleReplies('${escAttr(qid)}',true)">پاسخ دادن ←</button>
-            </div>
-            ${isOpen ? `<div class="v28-replies">
-              ${ansList.length ? ansList.map(a => `<div class="v28-reply-item"><b>${escHtml(a.author || "کاربر")}:</b>${v28FormatRichText(a.text || a.body || "", maxCh)}</div>`).join("") : `<div style="font-size:11.5px;color:var(--v26-ink-muted);">هنوز پاسخی ثبت نشده؛ اولین نظر را بنویس!</div>`}
-              <div class="v28-reply-form">
-                <input id="v28-rep-${escAttr(qid)}" class="v28-reply-in" placeholder="پاسخ خودت را بنویس..." onkeydown="if(event.key==='Enter')v28SendReply('${escAttr(qid)}')" />
-                <button type="button" class="v28-reply-send" onclick="v28SendReply('${escAttr(qid)}')">ارسال</button>
-              </div>
-            </div>` : ""}
-          </article>`;
-        }).join("") : `<div class="v28-empty-box">هنوز بحثی ثبت نشده است. اولین موضوع را با دکمه «＋ بحث جدید» شروع کن!</div>`}
+            <span class="v28-tag">ورود ←</span>
+          </button>`;
+        }).join("") : `<div class="v28-empty-box">هنوز کتابی در کتابخانه ثبت نشده است. با افزودن هر کتاب جدید، تالار بحث آن خودکار اینجا ساخته می‌شود.</div>`}
       </div>`;
     }
 
@@ -13885,7 +13324,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           <h3 class="v28-hd-title">❓ سوالات و چالش‌های خوانندگان</h3>
           <div class="v28-hd-sub">پرسش‌های چهارگزینه‌ای و نکته‌های داستانی</div>
         </div>
-        <button type="button" class="v28-cta-btn" onclick="v26OpenAskModal('question')">＋ پرسش جدید</button>
+        <button type="button" class="v28-cta-btn" onclick="v26OpenAskModal('question','')">＋ پرسش جدید</button>
       </div>
       ${userMcqs.length ? userMcqs.map((m, idx) => `<article class="v28-disc-card" id="v28-mcq-${idx}">
         <div class="v28-disc-top">
@@ -13906,7 +13345,6 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     renderPortal();
   };
   window.v26SetArenaSub = window.v27SetArenaMode;
-  window.v28SetDiscFilter = function (f) { V28_DISC_FILTER = f; renderPortal(); };
   window.v28ToggleReplies = function (qid, focusInput) {
     V28_OPEN_REPLIES[qid] = focusInput ? true : !V28_OPEN_REPLIES[qid];
     renderPortal();
@@ -13946,11 +13384,15 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     else if (typeof showToast === "function") showToast("پاسخ نادرست بود");
   };
 
-  // Native polished dark-gold composer inside #p-sheet (never duplicates!)
-  window.v26OpenAskModal = function (mode) {
+  // Native polished dark-gold composer inside #p-sheet (supports General + Any Live Book!)
+  window.v26OpenAskModal = function (mode, preBookId) {
     const isDisc = mode === "discussion";
-    const novelOpts = (typeof NOVELS !== "undefined" && Array.isArray(NOVELS) ? NOVELS : [])
-      .map(n => `<option value="${escAttr(n.title || n.faTitle || "")}">${escHtml(n.title || n.faTitle || "")}</option>`).join("");
+    const novelsList = (typeof NOVELS !== "undefined" && Array.isArray(NOVELS)) ? NOVELS : [];
+    const chosenId = preBookId || (V30_DISC_SCOPE === "books" && V30_SELECTED_BOOK_ID ? V30_SELECTED_BOOK_ID : "general");
+    const novelOpts = novelsList.map(n => {
+      const title = n.title || n.faTitle || n.id;
+      return `<option value="${escAttr(n.id)}" ${chosenId === n.id ? "selected" : ""}>📚 ${escHtml(title)}</option>`;
+    }).join("");
     const sheetHtml = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <h3 style="margin:0;font-size:15px;font-weight:900;color:#fff;">${isDisc ? "💬 ایجاد بحث و تبادل نظر" : "❓ طرح پرسش جدید"}</h3>
@@ -13958,15 +13400,15 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       </div>
       <div class="v28-sheet-form">
         <div>
-          <label class="v28-field-lbl">مربوط به کدام رمان؟</label>
+          <label class="v28-field-lbl">بخش بحث (عمومی یا کتاب خاص)</label>
           <select id="v28-ask-novel" class="v28-sel">
-            <option value="عمومی">عمومی / همه داستان‌ها</option>
+            <option value="general" ${chosenId === "general" ? "selected" : ""}>🌐 بحث عمومی</option>
             ${novelOpts}
           </select>
         </div>
         <div>
           <label class="v28-field-lbl">${isDisc ? "عنوان بحث یا تئوری" : "متن سوال"}</label>
-          <input id="v28-ask-title" class="v28-in" placeholder="${isDisc ? "مثلا: تئوری درباره پایان جلد سوم..." : "سوال خود را بنویس..."}" />
+          <input id="v28-ask-title" class="v28-in" placeholder="${isDisc ? "مثلا: تحلیل فصل جدید..." : "سوال خود را بنویس..."}" />
         </div>
         ${isDisc ? `
         <div>
@@ -13993,17 +13435,32 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   window.v26SubmitAsk = function (mode) {
     const t = (document.getElementById("v28-ask-title")?.value || "").trim();
     const b = (document.getElementById("v28-ask-body")?.value || "").trim();
-    const nv = (document.getElementById("v28-ask-novel")?.value || "عمومی").trim();
+    const selId = (document.getElementById("v28-ask-novel")?.value || "general").trim();
     if (!t) { if (typeof showToast === "function") showToast("عنوان را وارد کن"); return; }
+    const novelsList = (typeof NOVELS !== "undefined" && Array.isArray(NOVELS)) ? NOVELS : [];
+    const matched = novelsList.find(n => n.id === selId);
+    const nTitle = matched ? (matched.title || matched.faTitle || matched.id) : "عمومی";
     const acc = typeof getActiveAccount === "function" ? getActiveAccount() : {};
     if (mode === "discussion") {
       S.openQa = Array.isArray(S.openQa) ? S.openQa : [];
-      S.openQa.unshift({ id: "qa_" + Date.now(), author: v27GetAccName(acc), novelTitle: nv, question: t, body: b, likes: 0, answers: [] });
+      S.openQa.unshift({
+        id: "qa_" + Date.now(),
+        _userCreated: true,
+        author: v27GetAccName(acc),
+        novelId: matched ? matched.id : "general",
+        novelTitle: nTitle,
+        question: t,
+        body: b,
+        likes: 0,
+        answers: []
+      });
       V28_COMM_MODE = "discussions";
+      if (matched) { V30_DISC_SCOPE = "books"; V30_SELECTED_BOOK_ID = matched.id; }
+      else { V30_DISC_SCOPE = "general"; V30_SELECTED_BOOK_ID = ""; }
     } else {
       const opts = b.split("\n").map(x => x.trim()).filter(Boolean);
       S.userMcqs = Array.isArray(S.userMcqs) ? S.userMcqs : [];
-      S.userMcqs.unshift({ id: "q_" + Date.now(), novelTitle: nv, by: v27GetAccName(acc), ch: 1, q: t, opts: opts.length ? opts : ["بله", "خیر"], ans: 0 });
+      S.userMcqs.unshift({ id: "q_" + Date.now(), novelId: matched ? matched.id : "general", novelTitle: nTitle, by: v27GetAccName(acc), ch: 1, q: t, opts: opts.length ? opts : ["بله", "خیر"], ans: 0 });
       V28_COMM_MODE = "questions";
     }
     saveState();
