@@ -2618,7 +2618,7 @@ const V7_SCENIC_THEMES = [
 ];
 
 const V7_VEIL_TINTS = [
-  { id:"none",       name:"بدون حجاب",   color:"transparent" },
+  { id:"none",       name:"بدون لایه",   color:"transparent" },
   { id:"light_mist", name:"مه روشن",     color:"#F6F7F4" },
   { id:"sepia",      name:"سپیا ملایم",  color:"#F4EAD8" },
   { id:"glacial",    name:"یخی شفاف",    color:"#EEF4F8" },
@@ -5755,12 +5755,12 @@ function openV7AppearanceStudio(tabIdx) {
         </div>
       </div>
       <div>
-        <div class="r-sec-title"><span>حجاب رنگی خوانایی (۵ پریست Veil Tint)</span><span>${toFa(Math.round(r.veilOpacity*100))}٪</span></div>
+        <div class="r-sec-title"><span>لایه محافظ خوانایی (۶ حالت)</span><span>${r.veilTint==="none"?"خاموش":toFa(Math.round(r.veilOpacity*100))+"٪"}</span></div>
         <div class="r-chip-wrap">
           ${V7_VEIL_TINTS.map(v => `<button type="button" class="r-chip ${r.veilTint===v.id?"is-active":""}" onclick="S.reader.veilTint='${v.id}';saveState();applyV7ReaderStyles();openV7AppearanceStudio(0);">${v.name}</button>`).join("")}
         </div>
         <div class="r-slider-row" style="margin-top:8px;">
-          <span>شدت حجاب</span>
+          <span>شدت لایه</span>
           <input type="range" min="0" max="0.65" step="0.05" value="${r.veilOpacity}" oninput="S.reader.veilOpacity=Number(this.value);saveState();applyV7ReaderStyles();">
           <span>${toFa(Math.round(r.veilOpacity*100))}٪</span>
         </div>
@@ -6689,7 +6689,7 @@ function syncLivingWorldAudio() {
 /* Telegram WebApp SDK & Deep-Link Router */
 /* ==========================================================================
    ERYUA WEB V9 — UNIFIED PRODUCTION INDEX.HTML CORE
-   - Unified Tab 0 (4 Subpills: پالت‌ها | مناظر زنده | شبانه‌روز و فصل | حجاب و افکت)
+   - Unified Tab 0 (4 Subpills: پالت‌ها | مناظر زنده | شبانه‌روز و فصل | لایه و افکت)
    - Active-Drag Peek (see live sky & text contrast while scrubbing)
    - Hysteresis Circadian WCAG Contrast (05:58 / 18:08, zero flicker)
    - Smooth Web Audio Auto-Sync + visibilitychange Auto-Suspend
@@ -6795,7 +6795,7 @@ function openV9AppearanceStudio(tabIdx, subKey) {
     { id:"palettes",  label:"پالت‌ها (۲۱)" },
     { id:"living",    label:"مناظر زنده (۶)" },
     { id:"circadian", label:"شبانه‌روز و فصل" },
-    { id:"veil",      label:"حجاب و افکت" }
+    { id:"veil",      label:"لایه و افکت" }
   ];
 
   let subHtml = "";
@@ -6874,12 +6874,12 @@ function openV9AppearanceStudio(tabIdx, subKey) {
   } else {
     subHtml = `
       <div>
-        <div class="r-sec-title"><span>حجاب محافظ خوانایی (۵ پریست Veil Tint)</span><span>${toFa(Math.round(r.veilOpacity*100))}٪</span></div>
+        <div class="r-sec-title"><span>لایه محافظ خوانایی (۶ حالت)</span><span>${r.veilTint==="none"?"خاموش":toFa(Math.round(r.veilOpacity*100))+"٪"}</span></div>
         <div class="r-chip-wrap">
           ${V7_VEIL_TINTS.map(v => `<button type="button" class="r-chip ${r.veilTint===v.id?"is-active":""}" onclick="S.reader.veilTint='${v.id}';saveState();applyV7ReaderStyles();openV9AppearanceStudio(0,'veil');">${v.name}</button>`).join("")}
         </div>
         <div class="r-slider-row" style="margin-top:8px;">
-          <span>شدت حجاب</span>
+          <span>شدت لایه</span>
           <input type="range" min="0" max="0.75" step="0.05" value="${r.veilOpacity}" onpointerdown="startPeekDrag()" oninput="S.reader.veilOpacity=Number(this.value);saveState();applyV7ReaderStyles();this.nextElementSibling.textContent=toFa(Math.round(this.value*100))+'٪';">
           <span>${toFa(Math.round(r.veilOpacity*100))}٪</span>
         </div>
@@ -12074,6 +12074,40 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 #eryua-portal .v26-pill-tab { border: 1px solid transparent; background: transparent; color: var(--v26-ink-soft); border-radius: 999px; padding: 7px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
 #eryua-portal .v26-pill-tab.is-active { background: linear-gradient(135deg, rgba(245,185,66,0.20), rgba(139,92,246,0.22)); border-color: rgba(245,185,66,0.44); color: var(--v26-gold-bright); }
 #eryua-portal .v26-disc-card, #eryua-portal .v26-uq-card { background: var(--v26-surface); border: 1px solid var(--v26-border); border-radius: 14px; padding: 11px 12px; margin-bottom: 9px; }
+
+/* === V34: True Edge-to-Edge Fullscreen Zen Mode + Enforced Reader Font === */
+#eryua-reader-world.is-zen .r-topbar,
+#eryua-reader-world.is-zen .r-botbar,
+#eryua-reader-world.is-zen .r-pro-banners,
+#eryua-reader-world.is-zen .r-mini-audio {
+  display: none !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#eryua-reader-world.is-zen .r-scroll {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  padding: 14px var(--r-mx, 20px) 28px !important;
+  margin: 0 !important;
+}
+#eryua-reader-world.is-zen .r-article {
+  padding-top: 8px !important;
+  padding-bottom: 36px !important;
+}
+#eryua-reader-world .r-article,
+#eryua-reader-world .r-article p,
+#eryua-reader-world .r-article .r-para-wrap,
+#eryua-reader-world .r-article .r-para-wrap p {
+  font-family: var(--r-font) !important;
+}
 </style>
 
 
@@ -13052,7 +13086,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     v27SyncScoreRow();
     if (typeof renderPortal === "function" && (S.tab === "games" || S.tab === "arena" || S.tab === "profile")) renderPortal();
     if (typeof showToast === "function" && (xp > 0 || eloDelta !== 0 || score > 0)) {
-      const eStr = eloDelta ? ` · قدرت نبرد ${eloDelta > 0 ? "+" + toFa(eloDelta) : toFa(eloDelta)}` : "";
+      const eStr = eloDelta ? ` · امتیاز کلی ${eloDelta > 0 ? "+" + toFa(eloDelta) : toFa(eloDelta)}` : "";
       showToast(`🏆 +${toFa(xp)} امتیاز${eStr}${score ? " · رکورد " + toFa(score) : ""}`);
     }
   }
@@ -13121,7 +13155,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         </div>
         <div style="text-align:left;">
           <div>${v27RenderTierBadge(snap.elo)}</div>
-          <div style="font-size:10.5px;color:var(--v26-ink-soft);margin-top:3px;">قدرت نبرد: <b>${toFa(snap.elo)}</b></div>
+          <div style="font-size:10.5px;color:var(--v26-ink-soft);margin-top:3px;">امتیاز کلی: <b>${toFa(snap.elo)}</b></div>
         </div>
       </div>
       <div class="p-mm-dom">
@@ -13383,7 +13417,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     const r = v27GetRanked();
     const sep = g.url.includes("?") ? "&" : "?";
     const srcUrl = `${g.url}${sep}uid=${encodeURIComponent(acc.userId || "guest")}&name=${encodeURIComponent(v27GetAccName(acc))}&elo=${encodeURIComponent(r.elo)}&cat=${encodeURIComponent(g.category || "power")}`;
-    stage.innerHTML = `<iframe src="${escAttr(srcUrl)}" style="width:100%;height:78vh;border:0;border-radius:14px;background:#0b0c12;" allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>`;
+    stage.innerHTML = `<iframe src="${escAttr(srcUrl + (srcUrl.includes("?") ? "&" : "?") + "pvp=" + encodeURIComponent((window.ERYUA_PVP_CONFIG && window.ERYUA_PVP_CONFIG.httpUrl) || "https://eryua-pvp-server.nnot.workers.dev"))}" style="width:100%;height:78vh;border:0;border-radius:14px;background:#0b0c12;" allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>`;
     if (typeof syncTelegramBackButton === "function") syncTelegramBackButton();
   }
   window.openGameModal = openGameModal;
@@ -13443,10 +13477,10 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     const me = myIdx >= 0 ? rows[myIdx] : v27BuildSelfRow();
     const metricOf = u => {
       if (V27_LB_TAB === "overall") {
-        const dp = u.dom_path ? `${u.dom_path.icon} ${u.dom_path.champ}` : `قدرت نبرد ${toFa(u.elo)}`;
+        const dp = u.dom_path ? `${u.dom_path.icon} ${u.dom_path.champ}` : `امتیاز کلی ${toFa(u.elo)}`;
         return { main: toFa(u.total_score) + " امتیاز", sub: `۸ مسیر: ${toFa(u.paths_sum || 0)} · ${dp}` };
       }
-      if (V27_LB_TAB === "duel") return { main: toFa(u.elo) + " نبرد", sub: `${toFa(u.wins)} برد / ${toFa(u.losses)} باخت · زنجیره ${toFa(u.win_streak || 0)}` };
+      if (V27_LB_TAB === "duel") return { main: toFa(u.elo) + " امتیاز", sub: `${toFa(u.wins)} برد / ${toFa(u.losses)} باخت · زنجیره ${toFa(u.win_streak || 0)}` };
       if (V27_LB_TAB === "reading") return { main: toFa(u.reading_xp) + " امتیاز", sub: `${toFa(u.read_chs)} فصل · زنجیره ${toFa(u.streak)} روز` };
       const p = (u.paths && activePath && u.paths[activePath.id]) || { mastery: 0, best: 0, wins: 0 };
       return { main: `${toFa(p.mastery)} تسلط`, sub: `بهترین رکورد: ${toFa(p.best)} · ${toFa(p.wins)} پیروزی` };
@@ -13544,7 +13578,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       <div class="v30-hub-banner">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <b style="font-size:14.5px;color:#fff;">🎮 تالار بازی‌های اریوآ</b>
-          <span class="gm27-elo-pill">${tierInfo.tier.icon} ${tierInfo.tier.title} · قدرت نبرد ${toFa(r.elo)}</span>
+          <span class="gm27-elo-pill">${tierInfo.tier.icon} ${tierInfo.tier.title} · امتیاز کلی ${toFa(r.elo)}</span>
         </div>
         <div class="v30-hub-stats">
           <span style="font-size:11.5px;color:var(--v26-ink-soft);">امتیاز کل شما: <b style="color:var(--v26-gold-bright);">${toFa(totalScore)}</b>${domPath ? ` · ${domPath.icon} ${domPath.champ}` : ""}</span>
@@ -13988,10 +14022,10 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       </div>
       <div class="v27-prof-rank-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-          <b style="font-size:13px;">⚔️ جایگاه و قدرت نبرد</b>
+          <b style="font-size:13px;">⚔️ جایگاه و امتیاز کلی</b>
           <div style="display:flex;align-items:center;gap:6px;">
             ${v27RenderTierBadge(r.elo)}
-            <span style="font-size:12px;font-weight:900;color:var(--v26-gold-bright);">قدرت نبرد ${toFa(r.elo)}</span>
+            <span style="font-size:12px;font-weight:900;color:var(--v26-gold-bright);">امتیاز کلی ${toFa(r.elo)}</span>
           </div>
         </div>
         <div class="v26-xp-row" style="margin-top:8px;">
@@ -14077,5 +14111,372 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 })();
 </script>
 
+<script>
+/* ==========================================================================
+   V34: REAL PER-FONT WEB-FONT ENGINE + LIVE CLOUDFLARE PVP CONFIG
+   ========================================================================== */
+(function(){
+  if (window.__V34_READY) return;
+  window.__V34_READY = true;
+
+  /* Live Cloudflare Workers + SQLite Durable Objects PvP Server */
+  window.ERYUA_PVP_CONFIG = {
+    httpUrl: "https://eryua-pvp-server.nnot.workers.dev",
+    wsUrl: "wss://eryua-pvp-server.nnot.workers.dev",
+    configUrl: "https://norahciz.github.io/eryua-games-1/pvp-config.json"
+  };
+
+  /* Silently refresh PvP server URL from pvp-config.json if owner ever switches server */
+  (function refreshPvpConfig(){
+    try {
+      const cached = sessionStorage.getItem("eryua_pvp_cfg_v34");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && parsed.httpUrl) {
+          window.ERYUA_PVP_CONFIG.httpUrl = parsed.httpUrl;
+          window.ERYUA_PVP_CONFIG.wsUrl = parsed.wsUrl || parsed.httpUrl.replace(/^http/i, "ws");
+          return;
+        }
+      }
+      fetch(window.ERYUA_PVP_CONFIG.configUrl + "?t=" + Math.floor(Date.now() / 600000), { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          if (d && d.pvpServer && d.pvpServer.httpUrl) {
+            window.ERYUA_PVP_CONFIG.httpUrl = d.pvpServer.httpUrl;
+            window.ERYUA_PVP_CONFIG.wsUrl = d.pvpServer.wsUrl || d.pvpServer.httpUrl.replace(/^http/i, "ws");
+            try { sessionStorage.setItem("eryua_pvp_cfg_v34", JSON.stringify(window.ERYUA_PVP_CONFIG)); } catch(_) {}
+          }
+        }).catch(() => {});
+    } catch(_) {}
+  })();
+
+  /* Handshake PvP server URL into any launched game iframe */
+  window.addEventListener("message", function(ev){
+    if (ev && ev.data && ev.data.type === "eryua:request_pvp_config" && ev.source) {
+      try {
+        ev.source.postMessage({
+          type: "eryua:pvp_config",
+          httpUrl: window.ERYUA_PVP_CONFIG.httpUrl,
+          wsUrl: window.ERYUA_PVP_CONFIG.wsUrl
+        }, "*");
+      } catch(_) {}
+    }
+  });
+
+  /* Map every one of the 48 Persian font names to a real, visually distinct webfont */
+  const V34_FONT_MAP = {
+    /* نستعلیق و خوشنویسی */
+    "گلزار":         { family: "Gulzar",              gfont: "Gulzar",                        fb: "serif" },
+    "نوتو نستعلیق":  { family: "Noto Nastaliq Urdu",  gfont: "Noto+Nastaliq+Urdu:wght@400;700", fb: "serif" },
+    "میرزا":         { family: "Mirza",               gfont: "Mirza:wght@400;700",            fb: "serif" },
+    "عارف رقعه":     { family: "Aref Ruqaa",          gfont: "Aref+Ruqaa:wght@400;700",       fb: "serif" },
+    "کتیبه":         { family: "Katibeh",             gfont: "Katibeh",                       fb: "serif" },
+    "شکسته کلاسیک":  { family: "Rakkas",              gfont: "Rakkas",                        fb: "serif" },
+    "خوشنویس":       { family: "Amiri",               gfont: "Amiri:ital,wght@0,400;0,700;1,400", fb: "serif" },
+    "دیوانی":        { family: "Marhey",              gfont: "Marhey:wght@400;700",           fb: "cursive" },
+    "قلم زرین":      { family: "Scheherazade New",    gfont: "Scheherazade+New:wght@400;700", fb: "serif" },
+
+    /* رمان و داستانی */
+    "ساحل":          { family: "Vazirmatn",           gfont: "Vazirmatn:wght@400;700",        fb: "sans-serif" },
+    "شبنم":          { family: "Rubik",               gfont: "Rubik:wght@400;700",            fb: "sans-serif" },
+    "صمیم":          { family: "Tajawal",             gfont: "Tajawal:wght@400;700",          fb: "sans-serif" },
+    "ناهید":         { family: "El Messiri",          gfont: "El+Messiri:wght@400;700",       fb: "sans-serif" },
+    "پرستو":         { family: "Harmattan",           gfont: "Harmattan:wght@400;700",        fb: "sans-serif" },
+    "تنها":          { family: "Mada",                gfont: "Mada:wght@400;700",             fb: "sans-serif" },
+    "گندم":          { family: "Almarai",             gfont: "Almarai:wght@400;700",          fb: "sans-serif" },
+
+    /* نسخ و کتابی */
+    "امیری":         { family: "Amiri",               gfont: "Amiri:wght@400;700",            fb: "serif" },
+    "نوتو نسخ":      { family: "Noto Naskh Arabic",   gfont: "Noto+Naskh+Arabic:wght@400;700", fb: "serif" },
+    "شهرزاد":        { family: "Scheherazade New",    gfont: "Scheherazade+New:wght@400;700", fb: "serif" },
+    "لطیف":          { family: "Lateef",              gfont: "Lateef:wght@400;700",           fb: "serif" },
+    "بدر کتابی":     { family: "Markazi Text",        gfont: "Markazi+Text:wght@400;700",     fb: "serif" },
+    "یاقوت":         { family: "Alkalami",            gfont: "Alkalami",                      fb: "serif" },
+    "زر":            { family: "Amiri Quran",         gfont: "Amiri+Quran",                   fb: "serif" },
+
+    /* مدرن و مینیمال */
+    "وزیرمتن":       { family: "Vazirmatn",           gfont: "Vazirmatn:wght@400;600;800",    fb: "sans-serif" },
+    "آی‌بی‌ام پلکس":  { family: "IBM Plex Sans Arabic",gfont: "IBM+Plex+Sans+Arabic:wght@400;700", fb: "sans-serif" },
+    "ریدکس":         { family: "Readex Pro",          gfont: "Readex+Pro:wght@400;700",       fb: "sans-serif" },
+    "استعداد":       { family: "Alexandria",          gfont: "Alexandria:wght@400;700",       fb: "sans-serif" },
+    "ایران‌سنس":      { family: "Cairo",               gfont: "Cairo:wght@400;700",            fb: "sans-serif" },
+    "یکان بخ":       { family: "Changa",              gfont: "Changa:wght@400;700",           fb: "sans-serif" },
+    "دانا":          { family: "Noto Sans Arabic",    gfont: "Noto+Sans+Arabic:wght@400;700", fb: "sans-serif" },
+    "کلمه":          { family: "Zain",                gfont: "Zain:wght@400;700",             fb: "sans-serif" },
+
+    /* نرم و صمیمی */
+    "روبیک":         { family: "Rubik",               gfont: "Rubik:wght@400;700",            fb: "sans-serif" },
+    "تجول":          { family: "Tajawal",             gfont: "Tajawal:wght@400;700",          fb: "sans-serif" },
+    "المسیری":       { family: "El Messiri",          gfont: "El+Messiri:wght@400;700",       fb: "sans-serif" },
+    "بلادر":         { family: "Baloo Bhaijaan 2",    gfont: "Baloo+Bhaijaan+2:wght@400;700", fb: "sans-serif" },
+    "آرام":          { family: "Lemonada",            gfont: "Lemonada:wght@400;700",         fb: "cursive" },
+    "نسیم":          { family: "Vibes",               gfont: "Vibes",                         fb: "cursive" },
+
+    /* کوفی و هندسی */
+    "نوتو کوفی":     { family: "Noto Kufi Arabic",    gfont: "Noto+Kufi+Arabic:wght@400;700", fb: "sans-serif" },
+    "ریم کوفی":      { family: "Reem Kufi",           gfont: "Reem+Kufi:wght@400;700",        fb: "sans-serif" },
+    "کوفی مدرن":     { family: "Kufam",               gfont: "Kufam:wght@400;700",            fb: "sans-serif" },
+    "هندسی":         { family: "Reem Kufi Fun",       gfont: "Reem+Kufi+Fun:wght@400;700",    fb: "sans-serif" },
+    "معماری":        { family: "Kufam",               gfont: "Kufam:wght@500;700",            fb: "sans-serif" },
+    "نشان":          { family: "Handjet",             gfont: "Handjet:wght@400;700",          fb: "monospace" },
+
+    /* تیتر و اشرافی */
+    "لاله‌زار":       { family: "Lalezar",             gfont: "Lalezar",                       fb: "sans-serif" },
+    "مرکزی":         { family: "Markazi Text",        gfont: "Markazi+Text:wght@400;700",     fb: "serif" },
+    "قاهره":         { family: "Cairo",               gfont: "Cairo:wght@600;800",            fb: "sans-serif" },
+    "تیتر سلطنتی":   { family: "Rakkas",              gfont: "Rakkas",                        fb: "serif" },
+    "دیباچه":        { family: "Qahiri",              gfont: "Qahiri",                        fb: "serif" }
+  };
+
+  const _loadedFonts = new Set();
+
+  function v34ResolveFontStack(fontName, fallbackStack) {
+    const info = V34_FONT_MAP[fontName];
+    if (info) {
+      return `"${info.family}", "Vazirmatn", Tahoma, ${info.fb}`;
+    }
+    return fallbackStack || '"Vazirmatn", Tahoma, sans-serif';
+  }
+
+  function v34EnsureFontLoaded(fontName) {
+    const info = V34_FONT_MAP[fontName];
+    if (!info || !info.gfont) return;
+    if (_loadedFonts.has(info.gfont)) return;
+    _loadedFonts.add(info.gfont);
+    try {
+      const id = "v34-gf-" + info.family.replace(/[^a-z0-9]/gi, "-").toLowerCase();
+      if (!document.getElementById(id)) {
+        const link = document.createElement("link");
+        link.id = id;
+        link.rel = "stylesheet";
+        link.href = "https://fonts.googleapis.com/css2?family=" + info.gfont + "&display=swap";
+        document.head.appendChild(link);
+      }
+      if (document.fonts && typeof document.fonts.load === "function") {
+        document.fonts.load('16px "' + info.family + '"').catch(() => {});
+      }
+    } catch(_) {}
+  }
+
+  window.V34_FONT_MAP = V34_FONT_MAP;
+  window.v34EnsureFontLoaded = v34EnsureFontLoaded;
+  window.v34ResolveFontStack = v34ResolveFontStack;
+
+  /* Wrap applyV7ReaderStyles so selecting any font actually loads & applies its distinct webfont */
+  if (typeof window.applyV7ReaderStyles === "function") {
+    const _origApply = window.applyV7ReaderStyles;
+    window.applyV7ReaderStyles = function() {
+      try {
+        if (window.S && S.reader && S.reader.fontName) {
+          v34EnsureFontLoaded(S.reader.fontName);
+          S.reader.fontStack = v34ResolveFontStack(S.reader.fontName, S.reader.fontStack);
+        }
+      } catch(_) {}
+      const res = _origApply.apply(this, arguments);
+      try {
+        const w = document.getElementById("eryua-reader-world");
+        const art = document.getElementById("r-article");
+        if (w && window.S && S.reader) {
+          const stack = v34ResolveFontStack(S.reader.fontName, S.reader.fontStack);
+          w.style.setProperty("--r-font", stack);
+          w.style.setProperty("--r-font-family", stack);
+          if (art) art.style.fontFamily = stack;
+        }
+      } catch(_) {}
+      return res;
+    };
+  }
+
+  /* Preload current saved reader font on startup */
+  setTimeout(function(){
+    try {
+      if (window.S && S.reader && S.reader.fontName) {
+        v34EnsureFontLoaded(S.reader.fontName);
+      }
+    } catch(_) {}
+  }, 600);
+})();
+</script>
+<script>
+/* ==========================================================================
+   V35: NATIVE TELEGRAM ANDROID/IOS WEBVIEW BACK-BUTTON RECEIVER + FULL LIFO
+   ========================================================================== */
+(function(){
+  if (window.__V35_BACK_READY) return;
+  window.__V35_BACK_READY = true;
+
+  function v35HandleBack() {
+    try {
+      // 1. Mastery dropdown
+      const mMenu = document.getElementById("p-mastery-menu");
+      if (mMenu && !mMenu.hidden) {
+        mMenu.hidden = true;
+        const pb = document.getElementById("p-wisdom-pill");
+        if (pb) pb.setAttribute("aria-expanded", "false");
+        v35SyncBack();
+        return true;
+      }
+      // 2. Lightbox
+      const lb = document.getElementById("eryua-lightbox");
+      if (lb && lb.classList.contains("is-open")) {
+        if (typeof window.closeEryuaLightbox === "function") window.closeEryuaLightbox();
+        else lb.classList.remove("is-open");
+        v35SyncBack();
+        return true;
+      }
+      // 3. Account modal
+      const acc = document.getElementById("eryua-account-modal");
+      if (acc && acc.classList.contains("is-open")) {
+        if (typeof window.closeAccountModal === "function") window.closeAccountModal();
+        else acc.classList.remove("is-open");
+        v35SyncBack();
+        return true;
+      }
+      // 4. Admin modal (v16)
+      const adm = document.getElementById("v16-modal-root") || document.querySelector(".v16-backdrop");
+      if (adm && !adm.hidden && getComputedStyle(adm).display !== "none") {
+        if (typeof window.closeV16AdminModal === "function") window.closeV16AdminModal();
+        else adm.remove();
+        v35SyncBack();
+        return true;
+      }
+      // 5. Game modal
+      const gm = document.getElementById("gm-modal");
+      if (gm && typeof window.closeGameModal === "function") {
+        window.closeGameModal();
+        v35SyncBack();
+        return true;
+      }
+      // 6. Reader sheet (Appearance / Audio / Control Center / TOC)
+      const rSheet = document.getElementById("r-sheet-backdrop");
+      if (rSheet && !rSheet.hidden) {
+        if (typeof window.closeReaderSheet === "function") window.closeReaderSheet();
+        else rSheet.hidden = true;
+        v35SyncBack();
+        return true;
+      }
+      // 7. Reader touch lock
+      const lock = document.getElementById("r-touch-lock");
+      if (lock && !lock.hidden) {
+        lock.hidden = true;
+        if (typeof window.showToast === "function") window.showToast("قفل لمسی باز شد.");
+        v35SyncBack();
+        return true;
+      }
+      // 8. Reader world (exit Zen first, then close Reader)
+      const rw = document.getElementById("eryua-reader-world");
+      if (rw && !rw.hidden) {
+        if (rw.classList.contains("is-zen")) {
+          rw.classList.remove("is-zen");
+          v35SyncBack();
+          return true;
+        }
+        if (typeof window.closeReader === "function") window.closeReader();
+        v35SyncBack();
+        return true;
+      }
+      // 9. Portal overlay (Novel detail, sheets, forms)
+      const pSheet = document.getElementById("p-overlay");
+      if (pSheet && !pSheet.hidden) {
+        if (typeof window.closePortalSheet === "function") window.closePortalSheet();
+        else pSheet.hidden = true;
+        v35SyncBack();
+        return true;
+      }
+      // 10. Sub-views inside tabs (Codex book / Book discussions)
+      if (window.S && S.codexNovel && typeof window.v28ExitCodexBook === "function") {
+        window.v28ExitCodexBook();
+        v35SyncBack();
+        return true;
+      }
+      const backDiscBtn = document.querySelector('button[onclick="v30BackToBookDiscs()"]');
+      if (backDiscBtn && typeof window.v30BackToBookDiscs === "function") {
+        window.v30BackToBookDiscs();
+        v35SyncBack();
+        return true;
+      }
+      // 11. Non-home tab -> Home
+      if (window.S && S.tab !== "home") {
+        S.tab = "home";
+        if (typeof window.renderPortal === "function") window.renderPortal();
+        v35SyncBack();
+        return true;
+      }
+    } catch(_) {}
+    return false;
+  }
+
+  function v35SyncBack() {
+    try {
+      const rw = document.getElementById("eryua-reader-world");
+      const rSheet = document.getElementById("r-sheet-backdrop");
+      const pSheet = document.getElementById("p-overlay");
+      const gmModal = document.getElementById("gm-modal");
+      const lb = document.getElementById("eryua-lightbox");
+      const acc = document.getElementById("eryua-account-modal");
+      const needBack = !!(
+        gmModal ||
+        (lb && lb.classList.contains("is-open")) ||
+        (acc && acc.classList.contains("is-open")) ||
+        (rSheet && !rSheet.hidden) ||
+        (rw && !rw.hidden) ||
+        (pSheet && !pSheet.hidden) ||
+        (window.S && S.codexNovel) ||
+        (window.S && S.tab !== "home")
+      );
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.BackButton) {
+        if (needBack) tg.BackButton.show(); else tg.BackButton.hide();
+      } else if (typeof window.postTgNativeEvent === "function") {
+        window.postTgNativeEvent("web_app_setup_back_button", { is_visible: !!needBack });
+      }
+    } catch(_) {}
+  }
+
+  // Override globals so all existing callers use the complete V35 LIFO handler
+  window.handleUnifiedBack = v35HandleBack;
+  window.syncTelegramBackButton = v35SyncBack;
+
+  // CRITICAL FIX FOR TELEGRAM ANDROID & iOS NATIVE WEBVIEW:
+  // Without telegram-web-app.js, Telegram Android calls
+  // window.Telegram.WebView.receiveEvent("back_button_pressed", ...)
+  // and/or window.TelegramGameProxy.receiveEvent("back_button_pressed", ...)
+  function onNativeTgEvent(eventType, eventData) {
+    if (eventType === "back_button_pressed") {
+      v35HandleBack();
+    }
+  }
+
+  window.Telegram = window.Telegram || {};
+  window.Telegram.WebView = window.Telegram.WebView || {};
+  const _prevWvRecv = window.Telegram.WebView.receiveEvent;
+  window.Telegram.WebView.receiveEvent = function(eventType, eventData) {
+    try { onNativeTgEvent(eventType, eventData); } catch(_) {}
+    if (typeof _prevWvRecv === "function") {
+      try { return _prevWvRecv.apply(this, arguments); } catch(_) {}
+    }
+  };
+
+  window.TelegramGameProxy = window.TelegramGameProxy || {};
+  const _prevGpRecv = window.TelegramGameProxy.receiveEvent;
+  window.TelegramGameProxy.receiveEvent = function(eventType, eventData) {
+    try { onNativeTgEvent(eventType, eventData); } catch(_) {}
+    if (typeof _prevGpRecv === "function") {
+      try { return _prevGpRecv.apply(this, arguments); } catch(_) {}
+    }
+  };
+
+  const _prevLegacyRecv = window.TelegramGameProxy_receiveEvent;
+  window.TelegramGameProxy_receiveEvent = function(eventType, eventData) {
+    try { onNativeTgEvent(eventType, eventData); } catch(_) {}
+    if (typeof _prevLegacyRecv === "function") {
+      try { return _prevLegacyRecv.apply(this, arguments); } catch(_) {}
+    }
+  };
+
+  // Sync back button state on startup
+  setTimeout(v35SyncBack, 250);
+})();
+</script>
 </body>
 </html>
