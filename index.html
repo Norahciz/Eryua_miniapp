@@ -2336,22 +2336,39 @@ const V7_PALETTES = [
 ];
 
 const V7_SCENIC_THEMES = [
-  { id:"sc_qingmao",   family:"شیانشیا",      name:"مه کوه چینگ مائو",    bg:"#091716", grad:"linear-gradient(165deg,#091716 0%,#122b28 52%,#071012 100%)", text:"#EEF4F0", accent:"#63C7A9", fx:"mist",      sfx:"mountain_wind" },
-  { id:"sc_bloodsea",  family:"شیانشیا",      name:"دریای خونین جاودان",  bg:"#19080C", grad:"linear-gradient(165deg,#240a10 0%,#120609 60%,#0a0406 100%)", text:"#F6E8EA", accent:"#E05D6F", fx:"embers",    sfx:"deep_drone" },
-  { id:"sc_bamboo",    family:"شیانشیا",      name:"بیشه بامبوی بارانی",  bg:"#0A1812", grad:"linear-gradient(165deg,#0d2118 0%,#08140f 65%,#050c09 100%)", text:"#EBF3EC", accent:"#8CC98A", fx:"bamboo",    sfx:"bamboo_rain" },
-  { id:"sc_jade_peak", family:"شیانشیا",      name:"قله یشم و ابرها",     bg:"#0D1A1E", grad:"linear-gradient(165deg,#122930 0%,#0b171b 65%,#071013 100%)", text:"#EAF4F6", accent:"#7CD4D9", fx:"snow",      sfx:"snow_wind" },
-  { id:"sc_grayfog",   family:"ارباب اسرار",  name:"مه خاکستری قصر سفرا", bg:"#121318", grad:"linear-gradient(165deg,#1e2028 0%,#121318 60%,#0a0b0e 100%)", text:"#EAECEF", accent:"#C7B48B", fx:"mist",      sfx:"fog_whisper" },
-  { id:"sc_backlund",  family:"ارباب اسرار",  name:"شب مه‌آلود بکلوند",   bg:"#10141A", grad:"linear-gradient(165deg,#19202b 0%,#0e1218 65%,#080a0e 100%)", text:"#E7EDF4", accent:"#D4A85B", fx:"rain",      sfx:"city_rain" },
-  { id:"sc_crimson",   family:"ارباب اسرار",  name:"ماه سرخ تینگن",       bg:"#180D12", grad:"linear-gradient(165deg,#28121c 0%,#140b0f 65%,#0a0608 100%)", text:"#F4E9EE", accent:"#D96B84", fx:"stars",     sfx:"night_crickets" },
-  { id:"sc_shore",     family:"برده سایه",    name:"ساحل فراموش‌شده",     bg:"#0D111A", grad:"linear-gradient(165deg,#151d2e 0%,#0c1018 62%,#06080d 100%)", text:"#E6ECF7", accent:"#8EA8E0", fx:"rain",      sfx:"ocean_waves" },
-  { id:"sc_antarctica",family:"برده سایه",    name:"طوفان برف جنوبگان",   bg:"#0E1720", grad:"linear-gradient(165deg,#172838 0%,#0d1620 60%,#070d14 100%)", text:"#EAF4FC", accent:"#88CCF1", fx:"snow",      sfx:"blizzard" },
-  { id:"sc_tomb_ariel",family:"برده سایه",    name:"آرامگاه آریل",        bg:"#161310", grad:"linear-gradient(165deg,#261e16 0%,#14100d 65%,#0a0807 100%)", text:"#F3ECE2", accent:"#D9AF6B", fx:"fireflies", sfx:"desert_wind" },
-  { id:"sc_cozy_rain", family:"پنجره دنج",    name:"پنجره بارانی نیمه‌شب",bg:"#11151B", grad:"linear-gradient(165deg,#19202a 0%,#10141a 65%,#090b0f 100%)", text:"#EBEFF4", accent:"#E2B16D", fx:"rain",      sfx:"window_rain" },
-  { id:"sc_fireplace", family:"پنجره دنج",    name:"کلبه شومینه زمستانی", bg:"#1A110C", grad:"linear-gradient(165deg,#2b1a10 0%,#170f0a 65%,#0c0805 100%)", text:"#F5ECE2", accent:"#F09B4F", fx:"embers",    sfx:"fireplace" },
-  { id:"sc_sakura",    family:"طبیعت زنده",   name:"شکوفه شبانه کیوتو",   bg:"#181016", grad:"linear-gradient(165deg,#271823 0%,#150e13 65%,#0b070a 100%)", text:"#F5EAF1", accent:"#E99BB6", fx:"petals",    sfx:"wind_chimes" },
-  { id:"sc_library",   family:"پناهگاه",      name:"کتابخانه کهن عاج",    bg:"#18140F", grad:"linear-gradient(165deg,#251f16 0%,#15120d 65%,#0c0a07 100%)", text:"#F2ECE1", accent:"#D8B26E", fx:"fireflies", sfx:"library_pages" },
-  { id:"sc_desert",    family:"طبیعت زنده",   name:"ستاره‌باران کویر",    bg:"#110E18", grad:"linear-gradient(165deg,#1c1629 0%,#100d17 65%,#08060c 100%)", text:"#EFEBF6", accent:"#D4B56A", fx:"stars",     sfx:"desert_wind" },
-  { id:"sc_sanctuary", family:"پناهگاه",      name:"معبد مهتابی یشم",     bg:"#091618", grad:"linear-gradient(165deg,#10262a 0%,#081416 65%,#040b0c 100%)", text:"#E8F3F4", accent:"#6ED0C8", fx:"fireflies", sfx:"temple_bell" }
+  { id:"scenic_jade_bamboo",               family:"شیانشیا و گو",  name:"بیشه بامبوی یشمی",          bg:"#0A1812", grad:"linear-gradient(165deg,#0d2118 0%,#08140f 65%,#050c09 100%)", text:"#EBF3EC", accent:"#8CC98A", fx:"bamboo",    sfx:"sfx_bamboo_wind" },
+  { id:"scenic_nb_ri_bamboo_peak",         family:"شیانشیا و گو",  name:"قله بامبوی مه‌آلود",        bg:"#091716", grad:"linear-gradient(165deg,#091716 0%,#122b28 52%,#071012 100%)", text:"#EEF4F0", accent:"#63C7A9", fx:"mist",      sfx:"sfx_wind_trees" },
+  { id:"scenic_nb_ri_cloud_pavilion",      family:"شیانشیا و گو",  name:"عمارت ابرهای یشمی",         bg:"#0D1A1E", grad:"linear-gradient(165deg,#122930 0%,#0b171b 65%,#071013 100%)", text:"#EAF4F6", accent:"#7CD4D9", fx:"mist",      sfx:"sfx_soft_wind" },
+  { id:"scenic_nb_ri_jade_cavern",         family:"شیانشیا و گو",  name:"غار یشمی باستانی",          bg:"#0A1A19", grad:"linear-gradient(165deg,#102a28 0%,#091615 65%,#050d0c 100%)", text:"#E9F5F3", accent:"#5AC8B8", fx:"fireflies", sfx:"sfx_cave_drops" },
+  { id:"scenic_nb_ri_peach_valley",        family:"شیانشیا و گو",  name:"دره شکوفه‌های هلو",         bg:"#181016", grad:"linear-gradient(165deg,#271823 0%,#150e13 65%,#0b070a 100%)", text:"#F5EAF1", accent:"#E99BB6", fx:"petals",    sfx:"sfx_morning_garden" },
+  { id:"scenic_nb_ri_river_of_time",       family:"شیانشیا و گو",  name:"رودخانه زمان",              bg:"#0E1520", grad:"linear-gradient(165deg,#182436 0%,#0d131d 65%,#070a10 100%)", text:"#ECF2FA", accent:"#8AB4F8", fx:"stars",     sfx:"sfx_forest_stream" },
+  { id:"scenic_golden_scroll",             family:"شیانشیا و گو",  name:"طومار زرین کهن",            bg:"#18140F", grad:"linear-gradient(165deg,#261f16 0%,#15120d 65%,#0c0a07 100%)", text:"#F2ECE1", accent:"#D8B26E", fx:"fireflies", sfx:"sfx_library_pages" },
+  { id:"scenic_blood_moon",                family:"شیانشیا و گو",  name:"ماه خونین جاودان",          bg:"#19080C", grad:"linear-gradient(165deg,#260b12 0%,#120609 60%,#0a0406 100%)", text:"#F6E8EA", accent:"#E05D6F", fx:"embers",    sfx:"sfx_forest_night" },
+  { id:"scenic_ice_peak",                  family:"شیانشیا و گو",  name:"قله یخ‌زده شمال",           bg:"#0D1720", grad:"linear-gradient(165deg,#162738 0%,#0c151e 60%,#070c12 100%)", text:"#EAF4FC", accent:"#88CCF1", fx:"snow",      sfx:"sfx_snow_cold_wind" },
+  { id:"scenic_ash_fire",                  family:"شیانشیا و گو",  name:"خاکستر و شعله",             bg:"#1A100B", grad:"linear-gradient(165deg,#2b1810 0%,#170d09 65%,#0c0705 100%)", text:"#F5ECE2", accent:"#F09B4F", fx:"embers",    sfx:"sfx_fireplace_wood" },
+
+  { id:"scenic_lotm_gray_fog",             family:"ارباب اسرار",   name:"مه خاکستری قصر سفرا",       bg:"#121318", grad:"linear-gradient(165deg,#1e2028 0%,#121318 60%,#0a0b0e 100%)", text:"#EAECEF", accent:"#C7B48B", fx:"mist",      sfx:"sfx_stone_temple" },
+  { id:"scenic_lotm_crimson_moon",         family:"ارباب اسرار",   name:"ماه سرخ تینگن",             bg:"#180D12", grad:"linear-gradient(165deg,#28121c 0%,#140b0f 65%,#0a0608 100%)", text:"#F4E9EE", accent:"#D96B84", fx:"stars",     sfx:"sfx_rain_calm_night" },
+  { id:"scenic_lotm_tarot_hall",           family:"ارباب اسرار",   name:"تالار نشست تاروت",          bg:"#14121A", grad:"linear-gradient(165deg,#231e2e 0%,#121017 65%,#0a080d 100%)", text:"#EFEBF6", accent:"#D4B56A", fx:"mist",      sfx:"sfx_old_manor_study" },
+  { id:"scenic_lotm_clockwork",            family:"ارباب اسرار",   name:"برج ساعت بکلوند",           bg:"#121419", grad:"linear-gradient(165deg,#20232c 0%,#111318 65%,#080a0d 100%)", text:"#E9EEF4", accent:"#D4A85B", fx:"rain",      sfx:"sfx_city_window" },
+  { id:"scenic_lotm_forsaken_land",        family:"ارباب اسرار",   name:"سرزمین فراموش‌شده خدایان",  bg:"#131117", grad:"linear-gradient(165deg,#221c29 0%,#110f15 65%,#08070a 100%)", text:"#ECE8F2", accent:"#B59CE0", fx:"embers",    sfx:"sfx_rain_distant_thunder" },
+
+  { id:"scenic_ss_forgotten_shore",        family:"برده سایه",     name:"ساحل فراموش‌شده",           bg:"#0D111A", grad:"linear-gradient(165deg,#151d2e 0%,#0c1018 62%,#06080d 100%)", text:"#E6ECF7", accent:"#8EA8E0", fx:"rain",      sfx:"sfx_ocean_calm_waves" },
+  { id:"scenic_nb_ss_forgotten_shore",     family:"برده سایه",     name:"ساحل فراموش‌شده (شبانه)",   bg:"#0B0F18", grad:"linear-gradient(165deg,#131b2b 0%,#0a0e16 62%,#05070c 100%)", text:"#E6ECF7", accent:"#7FA0E6", fx:"rain",      sfx:"sfx_ocean_night" },
+  { id:"scenic_ss_crimson_spire",          family:"برده سایه",     name:"مناره سرخ",                 bg:"#1B0B10", grad:"linear-gradient(165deg,#2d121a 0%,#16090d 62%,#0b0507 100%)", text:"#F6EAEF", accent:"#E66C7E", fx:"embers",    sfx:"sfx_thunderstorm_close" },
+  { id:"scenic_ss_chained_isles",          family:"برده سایه",     name:"جزایر زنجیرشده",            bg:"#0E151E", grad:"linear-gradient(165deg,#182433 0%,#0d131b 62%,#070a0f 100%)", text:"#EAF0F8", accent:"#8AB8D8", fx:"mist",      sfx:"sfx_wind_plains" },
+  { id:"scenic_nb_ss_chained_isles",       family:"برده سایه",     name:"جزایر زنجیرشده (تیره)",     bg:"#0C121A", grad:"linear-gradient(165deg,#15202e 0%,#0b1018 62%,#06080d 100%)", text:"#E8EFF7", accent:"#7DAED0", fx:"mist",      sfx:"sfx_wind_plains" },
+  { id:"scenic_ss_antarctica",             family:"برده سایه",     name:"طوفان برف جنوبگان",         bg:"#0E1720", grad:"linear-gradient(165deg,#172838 0%,#0d1620 60%,#070d14 100%)", text:"#EAF4FC", accent:"#88CCF1", fx:"snow",      sfx:"sfx_arctic_station" },
+  { id:"scenic_ss_shadow_lantern",         family:"برده سایه",     name:"فانوس سایه",                bg:"#0D0E14", grad:"linear-gradient(165deg,#191b26 0%,#0c0d13 62%,#06070a 100%)", text:"#EAECEF", accent:"#A7B4D4", fx:"fireflies", sfx:"sfx_forest_night" },
+  { id:"scenic_nb_ss_shadow_temple",       family:"برده سایه",     name:"معبد سایه‌ها",              bg:"#0E0D14", grad:"linear-gradient(165deg,#1c1926 0%,#0d0c12 62%,#060609 100%)", text:"#ECEAF4", accent:"#9C8FD4", fx:"mist",      sfx:"sfx_stone_temple" },
+  { id:"scenic_nb_ss_divine_flame",        family:"برده سایه",     name:"شعله الهی",                 bg:"#1B110C", grad:"linear-gradient(165deg,#2e1c12 0%,#170e0a 62%,#0c0705 100%)", text:"#F6EFE6", accent:"#F0A65B", fx:"embers",    sfx:"sfx_fireplace_wood" },
+  { id:"scenic_nb_ss_blood_moon",          family:"برده سایه",     name:"ماه خونین سایه",            bg:"#1A090E", grad:"linear-gradient(165deg,#2a0e16 0%,#14070b 62%,#0a0406 100%)", text:"#F5E9EC", accent:"#DF6375", fx:"stars",     sfx:"sfx_ocean_night" },
+
+  { id:"scenic_persian_turquoise_dome",    family:"طبیعت و پناهگاه", name:"گنبد فیروزه‌ای ایرانی",    bg:"#0A181D", grad:"linear-gradient(165deg,#112c36 0%,#09161b 65%,#050c0f 100%)", text:"#E9F5F7", accent:"#5AD0D8", fx:"stars",     sfx:"sfx_fountain_basin" },
+  { id:"scenic_autumn_maple_shrine",       family:"طبیعت و پناهگاه", name:"معبد افرای پاییزی",        bg:"#19110E", grad:"linear-gradient(165deg,#2b1c15 0%,#160f0c 65%,#0c0806 100%)", text:"#F5EDE7", accent:"#E58C5A", fx:"petals",    sfx:"sfx_temple_bowl" },
+  { id:"scenic_bioluminescent_coral_abyss",family:"طبیعت و پناهگاه", name:"اعماق مرجانی درخشان",      bg:"#08151C", grad:"linear-gradient(165deg,#0d2533 0%,#07131a 65%,#040a0e 100%)", text:"#E6F4F9", accent:"#5CE0D8", fx:"fireflies", sfx:"sfx_underwater_bubbles" },
+  { id:"scenic_lavender_twilight_garden",  family:"طبیعت و پناهگاه", name:"باغ اسطوخودوس گرگ‌ومیش",   bg:"#15101D", grad:"linear-gradient(165deg,#241a33 0%,#130e1a 65%,#0a070f 100%)", text:"#F1EBF8", accent:"#C39CEB", fx:"fireflies", sfx:"sfx_morning_garden" },
+  { id:"scenic_saffron_desert_dunes",      family:"طبیعت و پناهگاه", name:"تپه‌های زعفرانی کویر",     bg:"#1A130D", grad:"linear-gradient(165deg,#2b1f14 0%,#16100b 65%,#0b0805 100%)", text:"#F5EFE5", accent:"#E0AE63", fx:"stars",     sfx:"sfx_desert_wind" }
 ];
 
 const V7_VEIL_TINTS = [
@@ -2524,102 +2541,96 @@ const V7_DSP_PRESETS = [
 ];
 
 const V7_BGM_TRACKS = [
-  { id:"bgm_guzheng_mist",  name:"گوژنگ در مه کوهستان",  scale:[220,247,293,330,392,440], tempo:2.2 },
-  { id:"bgm_jade_flute",    name:"نی یشمی شبانه",        scale:[261,293,329,392,440,523], tempo:2.6 },
-  { id:"bgm_blood_moon",    name:"سمفونی ماه سرخ",       scale:[196,220,233,293,311,392], tempo:2.9 },
-  { id:"bgm_bamboo_rain",   name:"باران در بیشه بامبو",  scale:[247,277,329,370,440,493], tempo:2.4 },
-  { id:"bgm_gray_fog",      name:"پژواک مه خاکستری",     scale:[174,196,220,261,293,349], tempo:3.2 },
-  { id:"bgm_forgotten_sea", name:"مرثیه ساحل فراموش‌شده",scale:[185,207,247,277,330,370], tempo:3.0 },
-  { id:"bgm_temple_dawn",   name:"سپیده‌دم معبد کهن",    scale:[220,261,293,330,392,440], tempo:2.7 },
-  { id:"bgm_erhu_sorrow",   name:"نوای ارهو در پاییز",   scale:[196,220,261,293,330,392], tempo:2.8 },
-  { id:"bgm_starlight",     name:"نجوای ستارگان اورث",   scale:[233,261,311,349,415,466], tempo:2.5 },
-  { id:"bgm_immortal_dao",  name:"طریق جاودانگی",        scale:[220,247,293,330,440,493], tempo:2.1 }
+  { id:"bgm_01", name:"مهتاب بر قله پنهان" },
+  { id:"bgm_02", name:"مه بامداد در دره بامبو" },
+  { id:"bgm_03", name:"شکوفه‌های هلو در باد پاییزی" },
+  { id:"bgm_04", name:"مسیر تنهای جاودانگی" },
+  { id:"bgm_05", name:"تالار ابرهای یشمی" },
+  { id:"bgm_06", name:"شب بارانی در معبد کهن" },
+  { id:"bgm_07", name:"رودخانه یخ‌زده و آسمان پرستاره" },
+  { id:"bgm_08", name:"طومار اسرار باستانی" },
+  { id:"bgm_09", name:"غروب بر فراز کوهستان مه‌آلود" },
+  { id:"bgm_10", name:"آرامش دریاچه نیلوفر" }
 ];
 
-/* All 53 Real Ambient SFX Tracks across 10 Categories */
+/* Real Ambient SFX Tracks from EryuaReader Pro (eryua-media-1/reader_assets/sfx/*.ogg) */
 const V7_SFX_CATEGORIES = [
-  { cat:"باران و طوفان (۶)", items:[
-    { id:"light_rain", name:"باران ملایم", type:"pink", freq:1400 },
-    { id:"heavy_rain", name:"باران شدید", type:"white", freq:1100 },
-    { id:"window_rain", name:"باران روی شیشه", type:"pink", freq:950 },
-    { id:"bamboo_rain", name:"باران بر بامبو", type:"pink", freq:1700 },
-    { id:"thunder", name:"رعد دوردست", type:"brown", freq:130 },
-    { id:"city_rain", name:"باران شبانه شهر", type:"pink", freq:820 }
+  { cat:"باران و طوفان (۸)", items:[
+    { id:"sfx_rain_calm_night",      name:"باران آرام شبانه" },
+    { id:"sfx_rain_window",          name:"باران روی شیشه" },
+    { id:"sfx_rain_tin_roof",        name:"باران روی سقف شیروانی" },
+    { id:"sfx_rain_umbrella",        name:"باران روی چتر" },
+    { id:"sfx_rain_distant_thunder", name:"باران و رعد دوردست" },
+    { id:"sfx_thunderstorm_close",   name:"طوفان و رعد نزدیک" },
+    { id:"sfx_jungle_rain_birds",    name:"باران جنگلی و پرندگان" },
+    { id:"sfx_ocean_rain",           name:"باران بر اقیانوس" }
   ]},
-  { cat:"آب و دریا (۶)", items:[
-    { id:"ocean_waves", name:"امواج اقیانوس", type:"brown", freq:340 },
-    { id:"river_stream", name:"جویبار کوهستان", type:"pink", freq:1850 },
-    { id:"waterfall", name:"آبشار جنگلی", type:"white", freq:1250 },
-    { id:"cave_drips", name:"چکه‌چکه غار", type:"tone", freq:680 },
-    { id:"boat_water", name:"قایق روی آب", type:"brown", freq:260 },
-    { id:"fountain", name:"فواره باغ سنگی", type:"pink", freq:1600 }
+  { cat:"آب، دریا و غار (۱۰)", items:[
+    { id:"sfx_ocean_calm_waves",     name:"امواج آرام اقیانوس" },
+    { id:"sfx_ocean_night",          name:"دریای شبانه" },
+    { id:"sfx_small_harbor_waves",   name:"امواج بندر کوچک" },
+    { id:"sfx_sea_gulls_coast",      name:"ساحل و مرغان دریایی" },
+    { id:"sfx_forest_stream",        name:"جویبار جنگلی" },
+    { id:"sfx_river_wildlife",       name:"رودخانه و حیات وحش" },
+    { id:"sfx_small_waterfall",      name:"آبشار کوچک" },
+    { id:"sfx_natural_spring",       name:"چشمه طبیعی" },
+    { id:"sfx_fountain_basin",       name:"فواره حوض سنگی" },
+    { id:"sfx_underwater_bubbles",   name:"حباب‌های زیر آب" }
   ]},
-  { cat:"باد و کوهستان (۵)", items:[
-    { id:"mountain_wind", name:"باد قله کوهستان", type:"brown", freq:420 },
-    { id:"snow_wind", name:"سوز زمستانی", type:"pink", freq:640 },
-    { id:"blizzard", name:"کولاک برف", type:"white", freq:520 },
-    { id:"desert_wind", name:"باد آرام کویر", type:"brown", freq:310 },
-    { id:"leaves_rustle", name:"خش‌خش برگ‌ها", type:"pink", freq:2100 }
+  { cat:"غار و باد کوهستان (۱۰)", items:[
+    { id:"sfx_cave_drops",           name:"چکه‌چکه غار" },
+    { id:"sfx_hot_spring_cave",      name:"غار چشمه آب گرم" },
+    { id:"sfx_ice_cavern",           name:"غار یخی" },
+    { id:"sfx_bamboo_wind",          name:"باد در بیشه بامبو" },
+    { id:"sfx_wind_trees",           name:"باد لای درختان" },
+    { id:"sfx_wind_plains",          name:"باد دشت‌های باز" },
+    { id:"sfx_soft_wind",            name:"نسیم ملایم" },
+    { id:"sfx_desert_wind",          name:"باد کویر" },
+    { id:"sfx_snow_cold_wind",       name:"سوز و باد برفی" },
+    { id:"sfx_winter_window_wind",   name:"باد زمستانی پشت پنجره" }
   ]},
-  { cat:"آتش و شومینه (۵)", items:[
-    { id:"fireplace", name:"شومینه چوبی", type:"brown", freq:480 },
-    { id:"campfire", name:"آتش اردوگاه", type:"pink", freq:620 },
-    { id:"torch_flame", name:"مشعل دژ سنگی", type:"brown", freq:360 },
-    { id:"forge_embers", name:"کوره آهنگری", type:"brown", freq:290 },
-    { id:"candle_room", name:"سکوت اتاق شمع", type:"brown", freq:180 }
+  { cat:"جنگل و طبیعت (۷)", items:[
+    { id:"sfx_forest_day",           name:"جنگل در روز" },
+    { id:"sfx_forest_night",         name:"جنگل شبانه" },
+    { id:"sfx_windy_forest_birds",   name:"جنگل بادی و پرندگان" },
+    { id:"sfx_morning_garden",       name:"باغ سحرگاهی" },
+    { id:"sfx_farm_morning",         name:"صبح مزرعه" },
+    { id:"sfx_summer_crickets",      name:"جیرجیرک تابستانی" },
+    { id:"sfx_frog_pond_night",      name:"برکه قورباغه‌ها در شب" }
   ]},
-  { cat:"جنگل و شب (۶)", items:[
-    { id:"night_crickets", name:"جیرجیرک شبانه", type:"tone", freq:3200 },
-    { id:"forest_birds", name:"پرندگان سحرگاهی", type:"tone", freq:2400 },
-    { id:"owl_night", name:"جغد جنگل مه‌آلود", type:"tone", freq:420 },
-    { id:"frogs_pond", name:"برکه تابستانی", type:"tone", freq:510 },
-    { id:"cicada_summer", name:"زنجره تابستان", type:"tone", freq:3600 },
-    { id:"deep_forest", name:"عمق جنگل شب", type:"brown", freq:240 }
+  { cat:"آتش، کلبه و اتاق (۶)", items:[
+    { id:"sfx_fireplace_wood",       name:"شومینه چوبی" },
+    { id:"sfx_wooden_cabin",         name:"کلبه چوبی" },
+    { id:"sfx_mountain_cabin",       name:"کلبه کوهستانی" },
+    { id:"sfx_winter_room",          name:"اتاق گرم زمستانی" },
+    { id:"sfx_old_manor_study",      name:"اتاق مطالعه عمارت کهن" },
+    { id:"sfx_arctic_station",       name:"ایستگاه قطبی" }
   ]},
-  { cat:"معبد و شیانشیا (۶)", items:[
-    { id:"temple_bell", name:"ناقوس معبد", type:"tone", freq:220 },
-    { id:"singing_bowl", name:"کاسه تبتی", type:"tone", freq:396 },
-    { id:"wind_chimes", name:"زنگوله بادی یشم", type:"tone", freq:1320 },
-    { id:"incense_hall", name:"تالار عود و مراقبه", type:"brown", freq:200 },
-    { id:"wooden_fish", name:"چوب ذکر راهبان", type:"tone", freq:540 },
-    { id:"qi_hum", name:"طنین انرژی چی", type:"tone", freq:144 }
+  { cat:"کتابخانه، کافه و معبد (۱۰)", items:[
+    { id:"sfx_library_pages",        name:"ورق‌زدن کتابخانه" },
+    { id:"sfx_library_quiet",        name:"سکوت کتابخانه" },
+    { id:"sfx_library_hvac",         name:"تهویه آرام کتابخانه" },
+    { id:"sfx_cafe_morning",         name:"کافه صبحگاهی" },
+    { id:"sfx_cafe_rainy",           name:"کافه در روز بارانی" },
+    { id:"sfx_stone_temple",         name:"معبد سنگی" },
+    { id:"sfx_temple_bowl",          name:"کاسه تبتی معبد" },
+    { id:"sfx_koshi_chime",          name:"زنگوله بادی کوشی" },
+    { id:"sfx_city_window",          name:"پنجره رو به شهر" },
+    { id:"sfx_train_cabin",          name:"کوپه قطار" }
   ]},
-  { cat:"کتابخانه و کافه (۵)", items:[
-    { id:"library_pages", name:"ورق‌زدن کتابخانه", type:"pink", freq:1300 },
-    { id:"quill_writing", name:"قلم پر روی کاغذ", type:"pink", freq:1900 },
-    { id:"old_clock", name:"تیک‌تاک ساعت کهن", type:"tone", freq:760 },
-    { id:"cafe_murmur", name:"همهمه آرام کافه", type:"brown", freq:520 },
-    { id:"tea_pouring", name:"چایخانه سنتی", type:"pink", freq:1500 }
-  ]},
-  { cat:"شهر و سفر (۵)", items:[
-    { id:"night_train", name:"قطار شبانه", type:"brown", freq:220 },
-    { id:"carriage_road", name:"کالسکه سنگ‌فرش", type:"brown", freq:310 },
-    { id:"harbor_fog", name:"بندر مه‌آلود", type:"brown", freq:190 },
-    { id:"distant_city", name:"پچ‌پچ شهر دوردست", type:"brown", freq:380 },
-    { id:"ship_creak", name:"عرشه کشتی بادبانی", type:"brown", freq:250 }
-  ]},
-  { cat:"عرفانی و اسرار (۵)", items:[
-    { id:"fog_whisper", name:"نجوای مه خاکستری", type:"pink", freq:580 },
-    { id:"deep_drone", name:"طنین تاریک کیهانی", type:"tone", freq:92 },
-    { id:"crystal_cave", name:"غار کریستالی", type:"tone", freq:880 },
-    { id:"astral_wind", name:"باد اخترشناسی", type:"pink", freq:720 },
-    { id:"shadow_pulse", name:"تپش سایه‌ها", type:"tone", freq:110 }
-  ]},
-  { cat:"نویزهای تمرکز (۴)", items:[
-    { id:"brown_noise", name:"نویز قهوه‌ای عمیق", type:"brown", freq:300 },
-    { id:"pink_noise", name:"نویز صورتی متعادل", type:"pink", freq:1000 },
-    { id:"white_noise", name:"نویز سفید نرم", type:"white", freq:1800 },
-    { id:"binaural_focus", name:"موج آلفای تمرکز", type:"tone", freq:174 }
+  { cat:"فضایی و آزمایشگاه (۲)", items:[
+    { id:"sfx_starship_cabin",       name:"کابین سفینه فضایی" },
+    { id:"sfx_lab_ventilation",      name:"تهویه آزمایشگاه" }
   ]}
 ];
 
 const V7_SCENE_PRESETS = [
-  { id:"sp_bamboo",    name:"جنگل بامبو و باران",    tracks:["bamboo_rain","mountain_wind","wind_chimes"] },
-  { id:"sp_cabin",     name:"کلبه کوهستانی و شومینه", tracks:["fireplace","snow_wind","old_clock"] },
-  { id:"sp_temple",    name:"معبد مهتابی",            tracks:["temple_bell","singing_bowl","night_crickets"] },
-  { id:"sp_library",   name:"کتابخانه بارانی نیمه‌شب",tracks:["window_rain","library_pages","fireplace"] },
-  { id:"sp_shore",     name:"ساحل فراموش‌شده",        tracks:["ocean_waves","fog_whisper","thunder"] },
-  { id:"sp_focus",     name:"تمرکز عمیق شبانه",       tracks:["brown_noise","binaural_focus"] }
+  { id:"sp_bamboo",  name:"بیشه بامبو و باران",      tracks:["sfx_bamboo_wind","sfx_rain_calm_night","sfx_koshi_chime"] },
+  { id:"sp_cabin",   name:"کلبه کوهستانی و شومینه",  tracks:["sfx_fireplace_wood","sfx_snow_cold_wind","sfx_wooden_cabin"] },
+  { id:"sp_temple",  name:"معبد مهتابی",             tracks:["sfx_stone_temple","sfx_temple_bowl","sfx_forest_night"] },
+  { id:"sp_library", name:"کتابخانه بارانی نیمه‌شب", tracks:["sfx_rain_window","sfx_library_pages","sfx_fireplace_wood"] },
+  { id:"sp_shore",   name:"ساحل فراموش‌شده",         tracks:["sfx_ocean_night","sfx_rain_distant_thunder"] },
+  { id:"sp_cafe",    name:"کافه بارانی آرام",        tracks:["sfx_cafe_rainy","sfx_rain_window"] }
 ];
 
 const V7_STUDIO_THEMES = [
@@ -5022,7 +5033,7 @@ function ensureV7ReaderState() {
   if (!r.recapNotes) r.recapNotes = {};
   if (!r.tapZones) r.tapZones = ["prev_page","toggle_menus","next_page","prev_page","toggle_menus","next_page","prev_page","open_cc","next_page"];
   if (!r.audio) r.audio = {
-    bgmTrack:"bgm_guzheng_mist", bgmVol:0.55, sfxVol:0.45, bgmSpeed:1.0,
+    bgmTrack:"bgm_01", bgmVol:0.55, sfxVol:0.45, bgmSpeed:1.0,
     bass:1, mid:0, treble:2, warmth:11000, reverb:25, pan:0,
     dspPreset:"xianxia_balance", activeSfx:[], sfxLevels:{},
     ttsSpeed:1.0, ttsPitch:1.0, autoDuck:45, sleepMins:0,
@@ -5681,7 +5692,7 @@ function openV7MusicStudio(tabIdx) {
   } else if (v7MusicTab === 3) {
     pane = `
       <div>
-        <div class="r-sec-title"><span>۱۰ قطعه موسیقی شیانشیا (تولید آفلاین)</span></div>
+        <div class="r-sec-title"><span>۱۰ قطعه موسیقی شیانشیا (است‌های اصلی اریوآ)</span></div>
         <div style="display:grid;gap:6px;">
           ${V7_BGM_TRACKS.map(t => `
             <button type="button" class="r-btn ${a.bgmTrack===t.id && audioStudio.bgmPlaying ? "is-on" : ""}" style="justify-content:space-between;" onclick="audioStudio.startBgm('${t.id}');openV7MusicStudio(3);">
@@ -10062,7 +10073,7 @@ loadLiveEncyclopediaIndex();
 
     audioStudio.startBgm = function(trackId) {
       if (trackId) S.reader.audio.bgmTrack = trackId;
-      const tid = S.reader.audio.bgmTrack || "bgm_guzheng_mist";
+      const tid = S.reader.audio.bgmTrack || "bgm_01";
       stopV23BgmEl();
       _origStopBgm(true);
       this.bgmPlaying = true;
@@ -10633,6 +10644,152 @@ loadLiveEncyclopediaIndex();
       );
       return out;
     };
+  }
+})();
+
+
+
+/* ==========================================================================
+   V24 REAL-ASSETS-ONLY STREAMER (ZERO SYNTHETIC / FAKE SOUNDS)
+   Streams real .ogg BGM, .ogg Ambient SFX, and .webp Scenic Themes from:
+   https://norahciz.github.io/eryua-media-1/reader_assets/{bgm,sfx,themes}/
+   with automatic raw.githubusercontent.com fallback.
+   ========================================================================== */
+(function initEryuaV24RealAssetsOnly() {
+  const MEDIA_PAGES_BASE = "https://norahciz.github.io/eryua-media-1/reader_assets";
+  const MEDIA_RAW_BASE   = "https://raw.githubusercontent.com/norahciz/eryua-media-1/main/reader_assets";
+
+  const _v24BgmAudio = new Audio();
+  _v24BgmAudio.loop = true;
+  _v24BgmAudio.preload = "auto";
+  const _v24SfxAudios = {};
+
+  function stopV24BgmEl() {
+    try { _v24BgmAudio.pause(); _v24BgmAudio.currentTime = 0; } catch (_) {}
+  }
+
+  function streamRealOgg(audioEl, relPath, onSuccess, onFail) {
+    const urls = [
+      MEDIA_PAGES_BASE + "/" + relPath,
+      MEDIA_RAW_BASE + "/" + relPath
+    ];
+    let idx = 0;
+    const attempt = () => {
+      if (idx >= urls.length) {
+        onFail();
+        return;
+      }
+      const u = urls[idx++];
+      const cleanup = () => {
+        audioEl.oncanplay = null;
+        audioEl.onerror = null;
+      };
+      audioEl.oncanplay = () => {
+        cleanup();
+        const p = audioEl.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => onSuccess(u)).catch(() => onFail());
+        } else {
+          onSuccess(u);
+        }
+      };
+      audioEl.onerror = () => {
+        cleanup();
+        attempt();
+      };
+      audioEl.src = u;
+      try { audioEl.load(); } catch (_) {}
+    };
+    attempt();
+  }
+
+  if (typeof audioStudio !== "undefined" && audioStudio) {
+    const _origStopBgm = audioStudio.stopBgm.bind(audioStudio);
+
+    audioStudio.stopBgm = function(keepFlag) {
+      stopV24BgmEl();
+      return _origStopBgm(keepFlag);
+    };
+
+    // Real-only BGM player — NEVER falls back to synthetic oscillator notes
+    audioStudio.startBgm = function(trackId) {
+      if (trackId) S.reader.audio.bgmTrack = trackId;
+      let tid = S.reader.audio.bgmTrack || "bgm_01";
+      if (!/^bgm_\d{2}$/.test(tid)) {
+        tid = "bgm_01";
+        S.reader.audio.bgmTrack = tid;
+      }
+      stopV24BgmEl();
+      _origStopBgm(true);
+      this.bgmPlaying = true;
+      _v24BgmAudio.volume = Math.max(0, Math.min(1, Number(S.reader.audio.bgmVol ?? 0.55)));
+      _v24BgmAudio.playbackRate = Math.max(0.5, Math.min(1.8, Number(S.reader.audio.bgmSpeed || 1.0)));
+
+      streamRealOgg(
+        _v24BgmAudio,
+        "bgm/" + tid + ".ogg",
+        () => {
+          this.bgmPlaying = true;
+          if (typeof updateMiniAudioBar === "function") updateMiniAudioBar();
+        },
+        () => {
+          this.bgmPlaying = false;
+          if (typeof updateMiniAudioBar === "function") updateMiniAudioBar();
+          showToast("فایل این موسیقی هنوز در مخزن eryua-media-1 آپلود نشده است.");
+        }
+      );
+      if (typeof updateMiniAudioBar === "function") updateMiniAudioBar();
+    };
+
+    // Real-only Ambient SFX player — NEVER falls back to synthetic Web Audio noise
+    audioStudio.toggleSfx = function(sfxId) {
+      if (_v24SfxAudios[sfxId]) {
+        try { _v24SfxAudios[sfxId].pause(); } catch (_) {}
+        delete _v24SfxAudios[sfxId];
+        if (this.sfxNodes && this.sfxNodes[sfxId]) delete this.sfxNodes[sfxId];
+        if (typeof saveState === "function") saveState();
+        if (typeof updateMiniAudioBar === "function") updateMiniAudioBar();
+        return;
+      }
+      const el = new Audio();
+      el.loop = true;
+      el.preload = "auto";
+      const lv = Math.max(0.05, Math.min(1, Number(S.reader.audio.sfxLevels?.[sfxId] ?? 0.55)));
+      el.volume = lv;
+      const fname = sfxId.endsWith(".ogg") ? sfxId : (sfxId + ".ogg");
+      streamRealOgg(
+        el,
+        "sfx/" + fname,
+        () => {
+          _v24SfxAudios[sfxId] = el;
+          this.sfxNodes[sfxId] = {
+            isRealAudio: true,
+            stop: () => { try { el.pause(); } catch (_) {} delete _v24SfxAudios[sfxId]; }
+          };
+          if (typeof saveState === "function") saveState();
+          if (typeof updateMiniAudioBar === "function") updateMiniAudioBar();
+        },
+        () => {
+          showToast("فایل این صدای محیطی هنوز در مخزن eryua-media-1 آپلود نشده است.");
+        }
+      );
+    };
+
+    audioStudio.setSfxLevel = function(sfxId, val) {
+      const v = Math.max(0, Math.min(1, Number(val) || 0.5));
+      if (!S.reader.audio.sfxLevels) S.reader.audio.sfxLevels = {};
+      S.reader.audio.sfxLevels[sfxId] = v;
+      if (_v24SfxAudios[sfxId]) _v24SfxAudios[sfxId].volume = v;
+      if (typeof saveState === "function") saveState();
+    };
+
+    if (typeof audioStudio.setBgmVolume === "function") {
+      const _origVol = audioStudio.setBgmVolume.bind(audioStudio);
+      audioStudio.setBgmVolume = function(v) {
+        _v24BgmAudio.volume = Math.max(0, Math.min(1, Number(v) || 0.5));
+        return _origVol(v);
+      };
+    }
   }
 })();
 
