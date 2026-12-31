@@ -2084,6 +2084,108 @@ html, body {
 #eryua-portal .v30-hub-stats{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
 </style>
 
+
+<style id="eryua-v31-polish-css">
+/* V31 Header Mastery Dropdown */
+.p-mastery-wrap { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; }
+.p-mastery-btn { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.p-mastery-caret { font-size: 9.5px; opacity: .82; margin-inline-start: 1px; }
+.p-mastery-menu {
+  position: fixed;
+  top: 56px;
+  left: 10px;
+  right: 10px;
+  max-width: 344px;
+  margin-inline: auto;
+  z-index: 1200;
+  background: linear-gradient(180deg, #171525, #100f1a);
+  border: 1px solid rgba(212, 175, 55, .36);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .72);
+  direction: rtl;
+}
+.p-mastery-menu[hidden] { display: none !important; }
+.p-mm-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.p-mm-dom { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 8px 0; }
+.p-mm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.p-mm-cell {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 10px;
+  padding: 6px 8px;
+  color: #f3f1ea;
+  text-align: right;
+  cursor: pointer;
+  font-family: inherit;
+}
+.p-mm-cell.is-dom { border-color: rgba(212, 175, 55, .48); background: rgba(212, 175, 55, .1); }
+.p-mm-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 4px; }
+.p-mm-row b { color: var(--v26-gold-bright, #f4d37a); font-size: 11px; }
+.p-mm-bar { height: 4px; border-radius: 99px; background: rgba(255,255,255,.09); overflow: hidden; }
+.p-mm-bar i { display: block; height: 100%; background: linear-gradient(90deg, #d4af37, #f5d87a); border-radius: 99px; }
+.p-mm-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.p-mm-cta {
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.05);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+.p-mm-cta.primary { background: linear-gradient(135deg, rgba(212,175,55,.28), rgba(212,175,55,.12)); border-color: rgba(212,175,55,.45); color: #f6dc88; }
+
+/* V31 Profile 3-col Rank Grid & Admin Server Panel */
+.v31-rank-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.v31-admin-card {
+  background: linear-gradient(135deg, rgba(212,175,55,.1), rgba(22,20,34,.95));
+  border: 1px solid rgba(212,175,55,.32);
+  border-radius: 16px;
+  padding: 13px;
+}
+.v31-admin-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: #fff; }
+.v31-admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.v31-admin-btn {
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.05);
+  color: #f3f1ea;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+}
+.v31-admin-btn.primary {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(212,175,55,.26), rgba(212,175,55,.1));
+  border-color: rgba(212,175,55,.48);
+  color: #f7de8d;
+}
+
+/* V31 Tab 4 bottom clearance for floating resume strip + bottom nav */
+#p-main-view .v26-stack { padding-bottom: 84px; }
+
+/* V31 Zero-Overflow Mobile Header (360px safe even in Admin mode!) */
+@media (max-width: 440px) {
+  .p-header-inner { padding: 6px 8px !important; gap: 4px !important; }
+  .p-brand { gap: 4px !important; flex-shrink: 0; }
+  .p-brand > div:not(.p-brand-mark) { display: none !important; }
+  .p-brand-mark { width: 32px !important; height: 32px !important; }
+  .p-header-actions { gap: 4px !important; flex-wrap: nowrap !important; min-width: 0; }
+  #p-admin-btn { padding: 5px 7px !important; font-size: 10px !important; gap: 2px !important; white-space: nowrap; }
+  #p-quick-reader-btn { padding: 5px 7px !important; font-size: 10.5px !important; white-space: nowrap; }
+  #p-wisdom-pill { padding: 5px 7px !important; font-size: 10.5px !important; white-space: nowrap; }
+  #p-account-btn { padding: 5px 7px !important; font-size: 10.5px !important; max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #p-account-btn-label { overflow: hidden; text-overflow: ellipsis; }
+  #p-search-btn { width: 30px !important; height: 30px !important; min-width: 30px !important; font-size: 13px !important; padding: 0 !important; }
+}
+</style>
+
 </head>
 <body>
 
@@ -2105,11 +2207,14 @@ html, body {
       <div class="p-header-actions">
         <button type="button" class="er-add-pill" id="p-admin-btn" style="display:none;" onclick="openQuickAddBookModal()" aria-label="افزودن کتاب جدید"><span>＋</span><span>افزودن کتاب</span></button>
         <button type="button" class="p-account-pill" id="p-quick-reader-btn" onclick="switchToReaderWorld()" aria-label="کتاب‌خوان">📖 کتاب‌خوان</button>
-        <button type="button" class="p-pill-stat" id="p-wisdom-pill" title="امتیاز خرد">
-          <span>✦</span>
-          <span id="p-wisdom-val">۲۴۰</span>
-          <span>خرد</span>
-        </button>
+        <div class="p-mastery-wrap" id="p-mastery-wrap">
+          <button type="button" class="p-pill-stat p-mastery-btn" id="p-wisdom-pill" title="امتیاز کل و سطح تسلط" aria-expanded="false" onclick="if(window.v31ToggleMasteryMenu)window.v31ToggleMasteryMenu(event)">
+            <span>🏆</span>
+            <span id="p-wisdom-val">۰</span>
+            <span class="p-mastery-caret">▾</span>
+          </button>
+          <div class="p-mastery-menu" id="p-mastery-menu" hidden></div>
+        </div>
         <button type="button" class="p-account-pill" id="p-account-btn" onclick="openAccountModal()" aria-label="پروفایل"><span>👤</span><span id="p-account-btn-label">پروفایل</span></button>
         <button type="button" class="p-icon-btn" id="p-search-btn" aria-label="جستجو">🔍</button>
       </div>
@@ -3145,6 +3250,7 @@ function eryuaCoverFallback(img) {
 window.eryuaCoverFallback = eryuaCoverFallback;
 
 function makeCoverSvg(n) {
+  if (!n || typeof n !== "object") return "";
   const srcUrl = (n && (n._localCover || n.coverUrl)) || "";
   if (srcUrl) {
     return `<img src="${escHtml(srcUrl)}" alt="${escHtml(n.title)}" loading="lazy" onerror="eryuaCoverFallback(this)" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;" />`;
@@ -3234,14 +3340,99 @@ S.tarot = Object.assign({}, DEFAULT_STATE.tarot, S.tarot || {});
 S.guGame = Object.assign({}, DEFAULT_STATE.guGame, S.guGame || {});
 
 function saveState() { safeSet("eryua_v6_state", S); if (typeof scheduleCloudAutoSync === "function") scheduleCloudAutoSync(); }
+
+window.purgeLegacyFakeQa = function(opts) {
+  try {
+    if (!Array.isArray(S.openQa)) return false;
+    const before = S.openQa.length;
+    S.openQa = S.openQa.filter(q => {
+      if (!q || typeof q !== "object") return false;
+      const qid = String(q.id || "");
+      if (qid === "oq1" || qid === "oq2") return false;
+      const author = String(q.author || "").trim();
+      const title = String(q.question || q.title || "");
+      if (!q._userCreated && (author === "رادین" || author === "سارا")) return false;
+      if (!q._userCreated && (title.includes("فانگ یوآن در فصل ۱ هنگام بازگشت") || title.includes("نخستین نشست محفل تاروت"))) return false;
+      return true;
+    });
+    S.openQa.forEach((q, idx) => {
+      if (q && !q.id) q.id = "qa_u_" + idx + "_" + String(q.createdAt || 0);
+    });
+    const changed = S.openQa.length !== before;
+    if (changed) {
+      safeSet("eryua_v6_state", S);
+      if (opts && opts.sync && typeof scheduleCloudAutoSync === "function") {
+        scheduleCloudAutoSync();
+      }
+    }
+    return changed;
+  } catch (_) { return false; }
+};
+window.purgeLegacyFakeQa({ sync: false });
+
+window.v31HasIllustratedEncyclopedia = function(n) {
+  if (!n || typeof n !== "object") return false;
+  const isRealImg = (u) => {
+    if (typeof u !== "string") return false;
+    const s = u.trim();
+    return s.length > 8 && (/^(https?:\/\/|data:image\/|\.?\/)/i.test(s));
+  };
+  const cardHasImg = (c) => {
+    if (!c || typeof c !== "object") return false;
+    return isRealImg(c.imageUrl) || isRealImg(c.img) || isRealImg(c.image) || isRealImg(c.src) || isRealImg(c.thumb) || isRealImg(c.cover) || isRealImg(c.photo);
+  };
+  // 1. Check liveEncyIndex + liveEncyManifests (real remote encyclopedia data)
+  try {
+    const idxEntry = (typeof liveEncyIndex !== "undefined" && liveEncyIndex && n.id) ? liveEncyIndex[n.id] : null;
+    if (idxEntry && typeof idxEntry === "object") {
+      const vols = Array.isArray(idxEntry.volumes)
+        ? idxEntry.volumes
+        : (idxEntry.volumes && typeof idxEntry.volumes === "object" ? Object.values(idxEntry.volumes) : []);
+      for (const v of vols) {
+        if (!v || typeof v !== "object") continue;
+        const vKey = v.key || v.id || v.vol || "";
+        const mKey = n.id + "::" + vKey;
+        const man = (typeof liveEncyManifests !== "undefined" && liveEncyManifests) ? liveEncyManifests[mKey] : null;
+        if (man && Array.isArray(man.cards) && man.cards.length) {
+          if (man.cards.some(cardHasImg)) return true;
+        } else if (Array.isArray(v.cards) && v.cards.length) {
+          if (v.cards.some(cardHasImg)) return true;
+        } else if (Number(v.illustratedCount || v.imageCount || v.cardCount || v.cardsCount || 0) > 0 && v.hasImages !== false) {
+          return true;
+        }
+      }
+      if (Array.isArray(idxEntry.cards) && idxEntry.cards.some(cardHasImg)) return true;
+      if (Number(idxEntry.illustratedCount || idxEntry.imageCount || idxEntry.cardCount || 0) > 0 && idxEntry.hasImages !== false) return true;
+    }
+  } catch (_) {}
+  // 2. Check inline card arrays on the novel object itself
+  const inlineLists = [n.encyclopediaCards, n.encyCards, n.codexCards, n.encyclopedia];
+  for (const lst of inlineLists) {
+    if (Array.isArray(lst) && lst.some(cardHasImg)) return true;
+  }
+  return false;
+};
+
+window.v31RefreshHeaderScore = function() {
+  try {
+    const el = document.getElementById("p-wisdom-val");
+    if (!el) return;
+    if (typeof window.eryuaGetMasterySnapshot === "function") {
+      const snap = window.eryuaGetMasterySnapshot();
+      el.textContent = toFa(snap.totalScore);
+    } else {
+      el.textContent = toFa(Number(S.wisdom || 0));
+    }
+  } catch (_) {}
+};
+
 function getNovel(id) { return NOVELS.find(n => n.id === id) || NOVELS[0] || null; }
 function getOrigin(id) { return ORIGINS.find(o => o.id === id) || ORIGINS[0]; }
 
 function addWisdom(pts, msg) {
   S.wisdom += pts;
   saveState();
-  const el = document.getElementById("p-wisdom-val");
-  if (el) el.textContent = toFa(S.wisdom);
+  if (typeof window.v31RefreshHeaderScore === "function") window.v31RefreshHeaderScore();
   if (msg) showToast(`${msg} (+${toFa(pts)} خرد)`);
 }
 
@@ -3258,7 +3449,7 @@ function renderInlineSpoilers(raw, maxCh) {
    PORTAL RENDERERS (WORLD 1)
    ========================================================================== */
 function renderPortal() {
-  document.getElementById("p-wisdom-val").textContent = toFa(S.wisdom);
+  if (typeof window.v31RefreshHeaderScore === "function") window.v31RefreshHeaderScore();
   document.querySelectorAll("#eryua-portal .p-nav-btn").forEach(b => {
     b.classList.toggle("is-active", b.dataset.tab === S.tab);
   });
@@ -3276,13 +3467,14 @@ function renderNovelCard(n) {
   const orig = getOrigin(n.origin);
   const readChs = (S.readSet[n.id] || []).length;
   const pct = Math.min(100, Math.round((Math.max(readChs, S.maxRead[n.id] ? 1 : 0) / Math.max(1, n.totalChapters)) * 100));
-  return `<article class="p-card ${n.isCollector ? "p-card--collector" : ""} p-card--clickable p-novel-card" data-open-novel="${n.id}">
+  const _hasIllEncy = (typeof window.v31HasIllustratedEncyclopedia === "function") ? window.v31HasIllustratedEncyclopedia(n) : false;
+  return `<article class="p-card ${_hasIllEncy ? "p-card--collector" : ""} p-card--clickable p-novel-card" data-open-novel="${n.id}">
     <div class="p-cover-box">${makeCoverSvg(n)}</div>
     <div class="p-novel-meta">
       <div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:5px;">
           <span class="p-origin-pill" data-origin="${n.origin}">${orig.label}</span>
-          ${n.isCollector ? `<span class="p-collector-badge">✦ کلکسیونی · دانشنامه</span>` : ""}
+          ${_hasIllEncy ? `<span class="p-collector-badge">✦ کلکسیونی · دانشنامه مصور</span>` : ""}
           ${n.hasIllustrations ? `<span class="p-chip" style="padding:1px 7px;font-size:10px;">🖼️ مصور</span>` : ""}
         </div>
         <h3 class="p-novel-title">${escHtml(n.title)}</h3>
@@ -3301,6 +3493,7 @@ function renderNovelCard(n) {
 
 function renderHomeTab() {
   const cur = getNovel(S.lastRead.novelId);
+  if (!cur) return "";
   const curCh = S.lastRead.ch || 1;
   const collectors = NOVELS.filter(n => n.isCollector);
   const latest = [
@@ -4724,7 +4917,7 @@ document.querySelectorAll("#eryua-portal .p-nav-btn").forEach(btn => {
   btn.onclick = () => { S.tab = btn.dataset.tab; saveState(); haptic("select"); renderPortal(); window.scrollTo(0, 0); };
 });
 document.getElementById("p-brand-home").onclick = () => { S.tab = "home"; renderPortal(); };
-document.getElementById("p-wisdom-pill").onclick = () => { S.tab = "arena"; renderPortal(); };
+/* #p-wisdom-pill toggles V31 Mastery Dropdown via v31ToggleMasteryMenu */
 document.getElementById("p-search-btn").onclick = openSearchModal;
 document.getElementById("p-overlay").onclick = e => { if (e.target.id === "p-overlay") closePortalSheet(); };
 
@@ -6772,7 +6965,8 @@ function syncTelegramBackButton() {
   const rw = document.getElementById("eryua-reader-world");
   const rSheet = document.getElementById("r-sheet-backdrop");
   const pSheet = document.getElementById("p-overlay");
-  const needBack = (rSheet && !rSheet.hidden) || (rw && !rw.hidden) || (pSheet && !pSheet.hidden) || S.tab !== "home";
+  const gmModal = document.getElementById("gm-modal");
+  const needBack = !!gmModal || (rSheet && !rSheet.hidden) || (rw && !rw.hidden) || (pSheet && !pSheet.hidden) || S.tab !== "home";
   try {
     const tg = window.Telegram?.WebApp;
     if (tg?.BackButton) {
@@ -6784,6 +6978,10 @@ function syncTelegramBackButton() {
 }
 
 function handleUnifiedBack() {
+  const mMenu = document.getElementById("p-mastery-menu");
+  if (mMenu && !mMenu.hidden) { mMenu.hidden = true; const pb = document.getElementById("p-wisdom-pill"); if (pb) pb.setAttribute("aria-expanded", "false"); return true; }
+  const gmModal = document.getElementById("gm-modal");
+  if (gmModal && typeof window.closeGameModal === "function") { window.closeGameModal(); return true; }
   const rSheet = document.getElementById("r-sheet-backdrop");
   if (rSheet && !rSheet.hidden) { closeReaderSheet(); syncTelegramBackButton(); return true; }
   const lock = document.getElementById("r-touch-lock");
@@ -6808,7 +7006,18 @@ window.addEventListener("keydown", e => {
 window.addEventListener("message", ev => {
   try {
     const msg = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data;
-    if (msg?.eventType === "back_button_pressed") handleUnifiedBack();
+    if (!msg || typeof msg !== "object") return;
+    if (msg.eventType === "back_button_pressed") { handleUnifiedBack(); return; }
+    const t = String(msg.type || msg.eventType || "");
+    if (t === "eryua:game_result" || t === "ERYUA_GAME_RESULT" || t === "eryua_game_result") {
+      const payload = (msg.payload && typeof msg.payload === "object") ? msg.payload : (msg.data && typeof msg.data === "object" ? msg.data : msg);
+      if (typeof window.v27ApplyMatchResult === "function") window.v27ApplyMatchResult(payload);
+      return;
+    }
+    if (t === "eryua:close_game" || t === "ERYUA_CLOSE_GAME") {
+      if (typeof window.closeGameModal === "function") window.closeGameModal();
+      return;
+    }
   } catch (_) {}
 });
 
@@ -7119,6 +7328,9 @@ async function pullAccountSilently() {
       const parsed = typeof doc.portal_state === "string" ? JSON.parse(doc.portal_state) : doc.portal_state;
       if (parsed && typeof parsed === "object") {
         Object.assign(S, parsed);
+        if (typeof window.purgeLegacyFakeQa === "function") {
+          window.purgeLegacyFakeQa({ sync: true });
+        }
         safeSet("eryua_v6_state", S);
       }
     }
@@ -7342,7 +7554,7 @@ async function loadLiveEncyclopediaIndex() {
     const data = await res.json();
     if (data && typeof data === "object") {
       liveEncyIndex = data.books || data;
-      if (S.tab === "codex") renderPortal();
+      if (["home", "catalog", "arena", "codex"].includes(S.tab)) renderPortal();
     }
   } catch (_) {}
 }
@@ -7355,7 +7567,7 @@ async function ensureVolumeManifestLoaded(bookId, volKey, manifestUrl) {
     const res = await fetch(manifestUrl + "?t=" + Math.floor(Date.now() / 60000));
     if (!res.ok) { liveEncyManifests[key] = { error: true }; return; }
     liveEncyManifests[key] = await res.json();
-    if (S.tab === "codex") renderPortal();
+    if (["home", "catalog", "arena", "codex"].includes(S.tab)) renderPortal();
   } catch (_) {
     liveEncyManifests[key] = { error: true };
   }
@@ -8321,7 +8533,9 @@ loadLiveEncyclopediaIndex();
           NOVELS.unshift({
             id: b.id,
             origin: b.origin || "cn",
-            isCollector: Boolean(b.hasEncyclopedia),
+            isCollector: Boolean(b.hasEncyclopedia && b.hasIllustrations),
+            hasEncyclopedia: Boolean(b.hasEncyclopedia),
+            hasIllustrations: Boolean(b.hasIllustrations),
             title: b.title,
             titleEn: b.id,
             author: b.author || author,
@@ -8806,6 +9020,7 @@ loadLiveEncyclopediaIndex();
   function isAdminNow() {
     return !!(window.ERYUA_V16 && (window.ERYUA_V16.role === "owner" || window.ERYUA_V16.role === "admin"));
   }
+  window.isAdminNow = isAdminNow;
 
   /* 1. Direct "+ افزودن کتاب" Modal from Top Bar */
   window.openQuickAddBookModal = function() {
@@ -11341,7 +11556,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   function enforceCollectorRuleV25() {
     if (typeof NOVELS !== "undefined" && Array.isArray(NOVELS)) {
       NOVELS.forEach(n => {
-        if (n) n.isCollector = Boolean(n.hasEncyclopedia);
+        if (n) n.isCollector = (typeof window.v31HasIllustratedEncyclopedia === "function") ? window.v31HasIllustratedEncyclopedia(n) : false;
       });
     }
   }
@@ -11780,13 +11995,12 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   const V26_CAT_KEY  = "eryua_v26_catalog_ui";
   const ERYUA_GAMES_URLS = [
     "https://norahciz.github.io/eryua-games-1/games.json",
-    "https://raw.githubusercontent.com/norahciz/eryua-games-1/main/games.json",
-    "https://norahciz.github.io/eryua-media-1/games/games.json"
+    "https://raw.githubusercontent.com/norahciz/eryua-games-1/main/games.json"
   ];
 
-  // Shared helpers
+  // Shared helpers (V31 strict illustrated-only encyclopedia gate)
   const isCollectorBook = (n) => {
-    const flag = Boolean(n && n.hasEncyclopedia);
+    const flag = (typeof window.v31HasIllustratedEncyclopedia === "function") ? window.v31HasIllustratedEncyclopedia(n) : false;
     if (n) n.isCollector = flag;
     return flag;
   };
@@ -11902,15 +12116,16 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   const _origCodexTab = typeof renderCodexTab === "function" ? renderCodexTab : null;
   window.renderCodexTab = function() {
     const ret = S.codexReturn || { tab: "home", novelId: "" };
-    const backLbl = ret.novelId ? "→ بازگشت به کتاب" : (ret.tab === "catalog" ? "→ بازگشت به فهرست‌ها" : "→ بازگشت به خانه");
+    const body = _origCodexTab ? _origCodexTab() : "";
+    if (S.tab === "arena") return body;
+    const backLbl = ret.novelId ? "→ بازگشت به کتاب" : (ret.tab === "catalog" ? "→ بازگشت به فهرست‌ها" : (ret.tab === "arena" ? "→ بازگشت به بحث و دانش" : "→ بازگشت به خانه"));
     const backAct = ret.novelId
       ? `S.tab='${escHtml(ret.tab || "home")}';renderPortal();openNovelDetail('${escHtml(ret.novelId)}');`
       : `S.tab='${escHtml(ret.tab || "home")}';renderPortal();window.scrollTo(0,0);`;
-    const body = _origCodexTab ? _origCodexTab() : "";
     return `
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
         <button type="button" class="p-btn p-btn-sm" onclick="${backAct}">${backLbl}</button>
-        <span style="font-size:11px;color:var(--v26-gold-bright);font-weight:800;">✦ دانشنامه آثار کلکسیونی</span>
+        <span style="font-size:11px;color:var(--v26-gold-bright);font-weight:800;">✦ دانشنامه مصور آثار کلکسیونی</span>
       </div>
       ${body}`;
   };
@@ -12374,9 +12589,12 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         <span style="color:var(--v26-gold-bright);font-weight:800;font-size:14px;">←</span>
       </div>` : "";
 
-    const adminBar = (typeof isAdminNow === "function" && isAdminNow()) ? `
+    const adminBar = (typeof window.isAdminNow === "function" && window.isAdminNow()) ? `
       <div class="er-detail-admin-bar" style="margin:0 14px 10px;display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="p-btn p-btn-sm" onclick="closePortalSheet();openAdminSection('books')">⚙️ مدیریت کتاب</button>
+        <button type="button" class="p-btn p-btn-sm" onclick="inlineAdminChangeCover(event,'${escAttr(n.id)}')">🖼️ تغییر جلد</button>
+        <button type="button" class="p-btn p-btn-sm" onclick="inlineAdminEditBook(event,'${escAttr(n.id)}')">✏️ ویرایش جزئیات</button>
+        <button type="button" class="p-btn p-btn-sm" onclick="closePortalSheet();openAdminSection('books');setTimeout(function(){if(typeof adminToggleEditBook==='function')adminToggleEditBook('${escAttr(n.id)}');},80);">🏷️ دسته و پنل</button>
+        <button type="button" class="p-btn p-btn-sm" style="border-color:rgba(248,113,113,.38);color:#fca5a5;" onclick="inlineAdminDeleteBook(event,'${escAttr(n.id)}')">🗑️ حذف کتاب</button>
       </div>` : "";
 
     openPortalSheet(`
@@ -12689,14 +12907,15 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     }
 
     if (res.fighterId) {
-      const f = V27_FIGHTERS.find(x => x.id === res.fighterId);
+      const fList = (typeof V27_FIGHTERS !== "undefined" && Array.isArray(V27_FIGHTERS)) ? V27_FIGHTERS : [];
+      const f = fList.find(x => x.id === res.fighterId);
       r.fighterPicks = r.fighterPicks || {};
       r.fighterPicks[res.fighterId] = (r.fighterPicks[res.fighterId] || 0) + 1;
       const top = Object.entries(r.fighterPicks).sort((a, b) => b[1] - a[1])[0];
       if (top) {
-        const tf = V27_FIGHTERS.find(x => x.id === top[0]);
+        const tf = fList.find(x => x.id === top[0]);
         r.favFighterId = top[0];
-        r.favFighterTitle = tf ? `${tf.emoji} ${tf.name}` : top[0];
+        r.favFighterTitle = tf ? `${tf.emoji} ${tf.name}` : String(res.fighterTitle || top[0]);
       } else if (f) {
         r.favFighterId = f.id;
         r.favFighterTitle = `${f.emoji} ${f.name}`;
@@ -12708,11 +12927,12 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       S.wisdom = (S.wisdom || 0) + xp;
     }
     saveState();
+    if (typeof window.v31RefreshHeaderScore === "function") window.v31RefreshHeaderScore();
     _v27LbCache.ts = 0;
     v27SyncScoreRow();
     if (typeof renderPortal === "function" && (S.tab === "games" || S.tab === "arena" || S.tab === "profile")) renderPortal();
     if (typeof showToast === "function" && (xp > 0 || eloDelta !== 0 || score > 0)) {
-      const eStr = eloDelta ? ` · ELO ${eloDelta > 0 ? "+" + toFa(eloDelta) : toFa(eloDelta)}` : "";
+      const eStr = eloDelta ? ` · قدرت نبرد ${eloDelta > 0 ? "+" + toFa(eloDelta) : toFa(eloDelta)}` : "";
       showToast(`🏆 +${toFa(xp)} امتیاز${eStr}${score ? " · رکورد " + toFa(score) : ""}`);
     }
   }
@@ -12745,6 +12965,91 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       isMe: true
     };
   }
+
+  window.eryuaGetMasterySnapshot = function() {
+    const selfRow = v27BuildSelfRow();
+    const r = v27GetRanked();
+    const tierInfo = v27GetTier(r.elo);
+    return {
+      totalScore: selfRow.total_score,
+      elo: r.elo,
+      tierInfo,
+      domPath: selfRow.dom_path,
+      pathsSum: selfRow.paths_sum,
+      paths: V29_PATHS.map(p => {
+        const st = (r.paths && r.paths[p.id]) || { best: 0, wins: 0, mastery: 0 };
+        return { id: p.id, icon: p.icon, label: p.label, champ: p.champ, mastery: st.mastery, best: st.best, wins: st.wins, pct: Math.min(100, Math.round((st.mastery / 1000) * 100)) };
+      }),
+      readChs: selfRow.read_chs,
+      streak: selfRow.streak,
+      wisdom: Number(S.wisdom || 0)
+    };
+  };
+
+  window.v31RenderMasteryDropdown = function() {
+    const menu = document.getElementById("p-mastery-menu");
+    if (!menu) return;
+    const snap = window.eryuaGetMasterySnapshot();
+    const domHtml = snap.domPath
+      ? `<span class="v29-dom-badge">${snap.domPath.icon} ${snap.domPath.champ}</span>`
+      : `<span style="font-size:10.5px;color:var(--v26-ink-muted);">هنوز مسیر غالب ثبت نشده</span>`;
+    menu.innerHTML = `
+      <div class="p-mm-head">
+        <div>
+          <div style="font-size:10.5px;color:var(--v26-ink-muted);">امتیاز کل اریوآ</div>
+          <div style="font-size:18px;font-weight:900;color:var(--v26-gold-bright);">🏆 ${toFa(snap.totalScore)}</div>
+        </div>
+        <div style="text-align:left;">
+          <div>${v27RenderTierBadge(snap.elo)}</div>
+          <div style="font-size:10.5px;color:var(--v26-ink-soft);margin-top:3px;">قدرت نبرد: <b>${toFa(snap.elo)}</b></div>
+        </div>
+      </div>
+      <div class="p-mm-dom">
+        <span style="font-size:11px;color:var(--v26-ink-soft);">مسیر غالب:</span>
+        ${domHtml}
+      </div>
+      <div class="p-mm-grid">
+        ${snap.paths.map(p => `
+          <button type="button" class="p-mm-cell ${snap.domPath && snap.domPath.id === p.id ? "is-dom" : ""}" onclick="window.v31CloseMasteryMenu();v29OpenPathRank('${p.id}');">
+            <div class="p-mm-row"><span>${p.icon} ${p.label}</span><b>${toFa(p.mastery)}</b></div>
+            <div class="p-mm-bar"><i style="width:${p.pct}%;"></i></div>
+          </button>`).join("")}
+      </div>
+      <div class="p-mm-foot">
+        <button type="button" class="p-mm-cta primary" onclick="window.v31CloseMasteryMenu();v27OpenArenaDuelRank();">🏆 رده‌بندی برتر</button>
+        <button type="button" class="p-mm-cta" onclick="window.v31CloseMasteryMenu();S.tab='profile';renderPortal();">📜 کارنامه کامل</button>
+      </div>`;
+  };
+
+  window.v31CloseMasteryMenu = function() {
+    const menu = document.getElementById("p-mastery-menu");
+    const btn = document.getElementById("p-wisdom-pill");
+    if (menu) menu.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  };
+
+  window.v31ToggleMasteryMenu = function(ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    const menu = document.getElementById("p-mastery-menu");
+    const btn = document.getElementById("p-wisdom-pill");
+    if (!menu) return;
+    const willOpen = menu.hidden;
+    if (willOpen) {
+      window.v31RenderMasteryDropdown();
+      menu.hidden = false;
+      if (btn) btn.setAttribute("aria-expanded", "true");
+    } else {
+      window.v31CloseMasteryMenu();
+    }
+  };
+
+  document.addEventListener("click", function(ev) {
+    const wrap = document.getElementById("p-mastery-wrap");
+    const menu = document.getElementById("p-mastery-menu");
+    if (menu && !menu.hidden && wrap && !wrap.contains(ev.target)) {
+      window.v31CloseMasteryMenu();
+    }
+  });
 
   async function v27FetchLeaderboard(force) {
     if (!force && _v27LbCache.rows.length && (Date.now() - _v27LbCache.ts) < 60000) return _v27LbCache;
@@ -12857,8 +13162,8 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
   async function loadRemoteMiniGames(force) {
     if (ERYUA_REMOTE_GAMES_LOADED && !force) return;
-    ERYUA_REMOTE_GAMES_LOADED = true;
     const ts = Date.now();
+    const pagesOrigin = "https://norahciz.github.io/eryua-games-1/";
     for (const baseUrl of ERYUA_GAMES_URLS) {
       try {
         const res = await fetch(baseUrl + "?t=" + ts, { cache: "no-store" });
@@ -12868,11 +13173,13 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         const fresh = [];
         list.forEach(g => {
           if (!g || !g.id) return;
-          // Strictly show ONLY live games — never show coming_soon / draft placeholders
-          const st = String(g.status || "live").toLowerCase();
+          // Strictly show ONLY explicitly live games — never show coming_soon / draft / missing status
+          const st = String(g.status || "").toLowerCase();
           if (st !== "live") return;
-          const relUrl = g.url || (g.path ? (baseUrl.replace(/games\.json.*$/, "") + String(g.path).replace(/^\//, "")) : "");
+          const relUrl = g.url || (g.path ? (pagesOrigin + String(g.path).replace(/^\//, "")) : "");
           if (!relUrl) return;
+          const rawBadge = String(g.badge || "").trim();
+          const safeBadge = (!rawBadge || /^pvp$/i.test(rawBadge)) ? (g.multiplayer === "pvp" ? "آنلاین" : "رقابتی") : rawBadge;
           fresh.push({
             id: String(g.id),
             title: String(g.title || g.id),
@@ -12886,9 +13193,10 @@ input[type="range"].v25-range::-webkit-slider-thumb {
             url: relUrl,
             cover: String(g.cover || ""),
             rewardWisdom: Number(g.xpReward || g.rewardWisdom || 25),
-            difficulty: g.multiplayer === "pvp" ? "آنلاین" : (g.badge || "رقابتی")
+            difficulty: safeBadge
           });
         });
+        ERYUA_REMOTE_GAMES_LOADED = true;
         ERYUA_MINIGAMES.length = 0;
         fresh.forEach(item => ERYUA_MINIGAMES.push(item));
         if (S.tab === "games") renderPortal();
@@ -12984,11 +13292,11 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     const me = myIdx >= 0 ? rows[myIdx] : v27BuildSelfRow();
     const metricOf = u => {
       if (V27_LB_TAB === "overall") {
-        const dp = u.dom_path ? `${u.dom_path.icon} ${u.dom_path.champ}` : `ELO ${toFa(u.elo)}`;
+        const dp = u.dom_path ? `${u.dom_path.icon} ${u.dom_path.champ}` : `قدرت نبرد ${toFa(u.elo)}`;
         return { main: toFa(u.total_score) + " امتیاز", sub: `۸ مسیر: ${toFa(u.paths_sum || 0)} · ${dp}` };
       }
-      if (V27_LB_TAB === "duel") return { main: "ELO " + toFa(u.elo), sub: `${toFa(u.wins)} برد / ${toFa(u.losses)} باخت · زنجیره ${toFa(u.win_streak || 0)}` };
-      if (V27_LB_TAB === "reading") return { main: toFa(u.reading_xp) + " XP", sub: `${toFa(u.read_chs)} فصل · زنجیره ${toFa(u.streak)} روز` };
+      if (V27_LB_TAB === "duel") return { main: toFa(u.elo) + " نبرد", sub: `${toFa(u.wins)} برد / ${toFa(u.losses)} باخت · زنجیره ${toFa(u.win_streak || 0)}` };
+      if (V27_LB_TAB === "reading") return { main: toFa(u.reading_xp) + " امتیاز", sub: `${toFa(u.read_chs)} فصل · زنجیره ${toFa(u.streak)} روز` };
       const p = (u.paths && activePath && u.paths[activePath.id]) || { mastery: 0, best: 0, wins: 0 };
       return { main: `${toFa(p.mastery)} تسلط`, sub: `بهترین رکورد: ${toFa(p.best)} · ${toFa(p.wins)} پیروزی` };
     };
@@ -13085,7 +13393,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       <div class="v30-hub-banner">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <b style="font-size:14.5px;color:#fff;">🎮 تالار بازی‌های اریوآ</b>
-          <span class="gm27-elo-pill">${tierInfo.tier.icon} ${tierInfo.tier.title} · ELO ${toFa(r.elo)}</span>
+          <span class="gm27-elo-pill">${tierInfo.tier.icon} ${tierInfo.tier.title} · قدرت نبرد ${toFa(r.elo)}</span>
         </div>
         <div class="v30-hub-stats">
           <span style="font-size:11.5px;color:var(--v26-ink-soft);">امتیاز کل شما: <b style="color:var(--v26-gold-bright);">${toFa(totalScore)}</b>${domPath ? ` · ${domPath.icon} ${domPath.champ}` : ""}</span>
@@ -13110,7 +13418,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <div class="gm-card-ico">${g.icon}</div>
-              <span class="gm-pill gold">+${toFa(g.rewardWisdom)} XP</span>
+              <span class="gm-pill gold">+${toFa(g.rewardWisdom)} امتیاز</span>
             </div>
             <div class="gm-card-title">${escHtml(g.title)}</div>
             <div class="gm-card-sub">${escHtml(g.subtitle)}</div>
@@ -13190,7 +13498,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
   function v28RenderCodexSection() {
     const list = (typeof NOVELS !== "undefined" && Array.isArray(NOVELS))
-      ? NOVELS.filter(n => Boolean(n && n.hasEncyclopedia))
+      ? NOVELS.filter(n => (typeof window.v31HasIllustratedEncyclopedia === "function" ? window.v31HasIllustratedEncyclopedia(n) : false))
       : [];
     if (S.codexNovel && list.some(n => n.id === S.codexNovel) && typeof renderCodexTab === "function") {
       return `
@@ -13221,7 +13529,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         }).join("")}
       </div>` : `<div class="v28-empty-box">
         <div style="font-size:26px;margin-bottom:6px;">📖</div>
-        <div>دانشنامه برای کتاب‌هایی که نسخه دانشنامه‌دار دارند اینجا نمایش داده می‌شود.</div>
+        <div>دانشنامه فقط برای آثاری که کارت‌های مصور متصل دارند اینجا نمایش داده می‌شود.</div>
       </div>`}`;
   }
 
@@ -13243,10 +13551,13 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     }
 
     if (V28_COMM_MODE === "discussions") {
+      if (typeof window.purgeLegacyFakeQa === "function") window.purgeLegacyFakeQa({ sync: false });
       const allQa = Array.isArray(S.openQa) ? S.openQa : [];
       const novelsList = (typeof NOVELS !== "undefined" && Array.isArray(NOVELS)) ? NOVELS : [];
+      const liveIds = new Set(novelsList.map(n => n.id));
       const generalQa = allQa.filter(q => !q.novelId || q.novelId === "general");
-      const bookQa = allQa.filter(q => q.novelId && q.novelId !== "general");
+      const bookQa = allQa.filter(q => q.novelId && q.novelId !== "general" && liveIds.has(q.novelId));
+      if (V30_SELECTED_BOOK_ID && !liveIds.has(V30_SELECTED_BOOK_ID)) V30_SELECTED_BOOK_ID = "";
 
       const scopeBar = `<div class="v30-sub-seg">
         <button type="button" class="v30-sub-btn ${V30_DISC_SCOPE === "general" ? "is-active" : ""}" onclick="v30SetDiscScope('general')">🌐 بحث عمومی (${toFa(generalQa.length)})</button>
@@ -13376,12 +13687,26 @@ input[type="range"].v25-range::-webkit-slider-thumb {
   };
   window.v28AnswerMcq = function (idx, oi, ans, btn) {
     const card = document.getElementById("v28-mcq-" + idx);
-    if (!card || card.dataset.answered) return;
+    const m = Array.isArray(S.userMcqs) ? S.userMcqs[idx] : null;
+    const mid = (m && m.id) ? String(m.id) : ("mcq_" + idx);
+    S.answeredMcqs = S.answeredMcqs || {};
+    if (!card || card.dataset.answered || S.answeredMcqs[mid] !== undefined) return;
     card.dataset.answered = "1";
+    S.answeredMcqs[mid] = oi;
     const ok = oi === ans;
     btn.classList.add(ok ? "is-ok" : "is-bad");
-    if (ok) { S.wisdom = Number(S.wisdom || 0) + 5; saveState(); if (typeof showToast === "function") showToast("آفرین! +۵ خرد"); }
-    else if (typeof showToast === "function") showToast("پاسخ نادرست بود");
+    if (!ok) {
+      const opts = card.querySelectorAll(".v28-mcq-opt");
+      if (opts[ans]) opts[ans].classList.add("is-ok");
+    }
+    if (ok) {
+      S.wisdom = Number(S.wisdom || 0) + 5;
+      if (typeof window.v31RefreshHeaderScore === "function") window.v31RefreshHeaderScore();
+      if (typeof showToast === "function") showToast("آفرین! +۵ خرد");
+    } else if (typeof showToast === "function") {
+      showToast("پاسخ نادرست بود");
+    }
+    saveState();
   };
 
   // Native polished dark-gold composer inside #p-sheet (supports General + Any Live Book!)
@@ -13400,7 +13725,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
       </div>
       <div class="v28-sheet-form">
         <div>
-          <label class="v28-field-lbl">بخش بحث (عمومی یا کتاب خاص)</label>
+          <label class="v28-field-lbl">${isDisc ? "بخش بحث (عمومی یا کتاب خاص)" : "مربوط به کدام بخش (عمومی یا کتاب خاص)"}</label>
           <select id="v28-ask-novel" class="v28-sel">
             <option value="general" ${chosenId === "general" ? "selected" : ""}>🌐 بحث عمومی</option>
             ${novelOpts}
@@ -13507,35 +13832,29 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         </div>
         <div class="v26-xp-row">
           <div class="v26-xp-track"><div class="v26-xp-fill" style="width:${pct}%;"></div></div>
-          <span>${toFa(xp)} XP</span>
+          <span>${toFa(xp)} خرد</span>
         </div>
-      </div>
-      <div class="v26-stats3">
-        <div class="v26-stat-box"><b>${toFa(readChs)}</b><span>فصل خوانده‌شده</span></div>
-        <div class="v26-stat-box"><b>${toFa(libCount)}</b><span>کتابخانه من</span></div>
-        <div class="v26-stat-box"><b>${toFa(S.minigameScore || 0)}</b><span>امتیاز بازی‌ها</span></div>
       </div>
       <div class="v27-prof-rank-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-          <b style="font-size:13px;">⚔️ آمار نبرد و رده‌بندی رقابتی</b>
+          <b style="font-size:13px;">⚔️ جایگاه و قدرت نبرد</b>
           <div style="display:flex;align-items:center;gap:6px;">
             ${v27RenderTierBadge(r.elo)}
-            <span style="font-size:12px;font-weight:900;color:var(--v26-gold-bright);">ELO ${toFa(r.elo)}</span>
+            <span style="font-size:12px;font-weight:900;color:var(--v26-gold-bright);">قدرت نبرد ${toFa(r.elo)}</span>
           </div>
         </div>
         <div class="v26-xp-row" style="margin-top:8px;">
           <div class="v26-xp-track"><div class="v26-xp-fill" style="width:${ti.pct}%;background:${ti.tier.color};"></div></div>
           <span style="font-size:10.5px;">${ti.next ? `تا ${ti.next.title}: ${toFa(ti.needed)}` : "بالاترین رتبه"}</span>
         </div>
-        <div class="v27-rank-grid">
+        <div class="v27-rank-grid v31-rank-3">
+          <div class="v27-rank-cell"><small>امتیاز کل</small><b style="color:var(--v26-gold-bright);">🏆 ${toFa(v27CalcTotalScore(r, readChs, S.streak || 0, S.wisdom || 0))}</b></div>
           <div class="v27-rank-cell"><small>برد / باخت (${toFa(winRate)}٪)</small><b>${toFa(r.wins)} / ${toFa(r.losses)}</b></div>
           <div class="v27-rank-cell"><small>زنجیره پیروزی</small><b>🔥 ${toFa(r.winStreak)} (رکورد ${toFa(r.bestWinStreak)})</b></div>
-          <div class="v27-rank-cell"><small>بهترین خرد و استنتاج</small><b>🧠 ${toFa(r.wisdomBest)}</b></div>
-          <div class="v27-rank-cell"><small>بهترین برخورد قدرت</small><b>⚡ ${toFa(r.powerBest)}</b></div>
         </div>
-        <div class="v27-fighter-badge">
-          <span>مبارز محبوب: <b>${r.favFighterTitle ? escHtml(r.favFighterTitle) : "هنوز انتخاب نشده"}</b></span>
-          <button type="button" class="gm27-champs-link" onclick="S.tab='games';renderPortal();">ورود به دوئل ←</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06);font-size:11.5px;color:var(--v26-ink-soft);">
+          <span>📖 ${toFa(readChs)} فصل خوانده‌شده · 📚 ${toFa(libCount)} کتاب</span>
+          <button type="button" class="gm27-champs-link" onclick="v27OpenArenaDuelRank()">مشاهده رده‌بندی ←</button>
         </div>
       </div>
       <div class="v29-paths-card">
@@ -13572,8 +13891,23 @@ input[type="range"].v25-range::-webkit-slider-thumb {
         <div class="v26-sec-hd" style="margin-bottom:8px;"><h3>نشان‌ها</h3></div>
         <div class="v26-badge-list">${badges.map(b => `<span class="v26-badge-chip">✦ ${escHtml(b)}</span>`).join("")}</div>
       </div>
+      ${(typeof window.isAdminNow === "function" && window.isAdminNow()) ? `
+      <section class="er-profile-admin v31-admin-card">
+        <div class="v31-admin-hd">
+          <b>🛡️ مدیریت سرور اریوآ</b>
+          <span class="v28-tag">دسترسی مدیر</span>
+        </div>
+        <div class="v31-admin-grid">
+          <button type="button" class="v31-admin-btn primary" onclick="openAdminModal()">🛠️ پنل مدیریت کتابخانه</button>
+          <button type="button" class="v31-admin-btn" onclick="openQuickAddBookModal()">➕ افزودن کتاب جدید</button>
+          <button type="button" class="v31-admin-btn" onclick="openAdminSection('team')">👥 مدیریت ادمین‌ها</button>
+          <button type="button" class="v31-admin-btn" onclick="openAdminSection('reports')">⚑ گزارش‌های خرابی</button>
+        </div>
+      </section>` : ""}
     </div>`;
   };
+
+  if (typeof window.v31RefreshHeaderScore === "function") window.v31RefreshHeaderScore();
 
   // Wrap renderPortal to sync quick-resume strip + active nav highlight when inside codex
   if (typeof renderPortal === "function") {
