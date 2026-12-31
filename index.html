@@ -2484,6 +2484,7 @@ const ORIGINS = [
 ];
 
 const NOVELS = [];
+window.NOVELS = NOVELS;
 
 /* ==========================================================================
    COLLECTOR'S EDITION VISUAL CODEX (18 SPOILER-SAFE ENTRIES)
@@ -9749,17 +9750,31 @@ loadLiveEncyclopediaIndex();
     }
   }
 
+  window._v45CatalogStatus = "در حال دریافت فهرست کتاب‌ها...";
   window.loadLiveCatalogFromGitHub = async function() {
     let data = null;
+    const errs = [];
     const bust = "?t=" + Date.now();
-    // 1) Try same-origin GitHub Pages FIRST (fast & Iran-friendly without VPN)
-    data = await _v44FetchJsonTimeout(PAGES_CATALOG_URL + bust, 6500);
-    // 2) Fallback to raw.githubusercontent.com with strict 4s timeout
-    if (!data) {
-      data = await _v44FetchJsonTimeout(RAW_CATALOG_URL + bust, 4000);
+    const sources = [
+      ["Pages-Rel", "./catalog.json" + bust, 5500],
+      ["Pages", PAGES_CATALOG_URL + bust, 5500],
+      ["CDN", "https://cdn.jsdelivr.net/gh/Norahciz/Eryua_miniapp@main/catalog.json" + bust, 5000],
+      ["Raw", "https://raw.githubusercontent.com/Norahciz/Eryua_miniapp/main/catalog.json" + bust, 4000]
+    ];
+    for (const [tag, u, ms] of sources) {
+      const res = await _v44FetchJsonTimeout(u, ms);
+      if (res && (Array.isArray(res) || Array.isArray(res.books))) {
+        data = Array.isArray(res) ? { books: res } : res;
+        break;
+      }
+      errs.push(tag);
     }
     if (data) {
       applyServerCatalogData(data);
+      const cnt = Array.isArray(data.books) ? data.books.length : 0;
+      window._v45CatalogStatus = NOVELS.length ? "" : (cnt === 0 ? "فایل catalog.json خالی است (۰ کتاب)." : "کتاب‌ها توسط فیلتر پنهان شده‌اند.");
+    } else {
+      window._v45CatalogStatus = "عدم دریافت کاتالوگ (" + errs.join("/") + ") — اینترنت یا آدرس catalog.json را بررسی کن.";
     }
     if (typeof renderPortal === "function") renderPortal();
     // Re-check admin role silently
@@ -12077,16 +12092,37 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
 /* Profile & Arena V26 Polish */
 #eryua-portal .v26-prof-hero { position: relative; overflow: hidden; border-radius: 16px; padding: 13px 14px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.14); }
-#eryua-portal .v26-prof-banner { position: relative; overflow: hidden; border-radius: 15px; padding: 11px 13px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.12); }
-#eryua-portal .v26-prof-top { display: flex; align-items: center; gap: 11px; }
-#eryua-portal .v26-prof-avatar { width: 50px; height: 50px; min-width: 50px; max-width: 50px; border-radius: 50%; overflow: hidden; border: 2px solid rgba(245,185,66,0.52); background: rgba(245,185,66,0.16); color: #fde68a; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 900; flex-shrink: 0; }
+#eryua-portal .v26-prof-banner { position: relative; overflow: hidden; border-radius: 20px; padding: 16px 15px 14px; margin-bottom: 12px; border: 1px solid rgba(245,185,66,0.22); box-shadow: 0 12px 28px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.10); }
+#eryua-portal .v26-prof-banner::before { content: ""; position: absolute; inset: -40% -20% auto auto; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(245,185,66,0.16), transparent 70%); pointer-events: none; }
+#eryua-portal .v26-prof-top { position: relative; display: flex; align-items: center; gap: 13px; }
+#eryua-portal .v26-prof-avatar-wrap { position: relative; flex-shrink: 0; }
+#eryua-portal .v26-prof-avatar { width: 68px; height: 68px; min-width: 68px; max-width: 68px; border-radius: 50%; overflow: hidden; border: 2.5px solid rgba(245,185,66,0.72); box-shadow: 0 0 0 3px rgba(245,185,66,0.14), 0 6px 16px rgba(0,0,0,0.4); background: linear-gradient(135deg, rgba(245,185,66,0.24), rgba(139,92,246,0.24)); color: #fde68a; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; }
 #eryua-portal .v26-prof-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+#eryua-portal .v26-prof-lvl-dot { position: absolute; bottom: -2px; left: -2px; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 900; background: linear-gradient(135deg, #f5b942, #d97706); color: #1c1205; border: 1.5px solid #16141f; box-shadow: 0 2px 6px rgba(0,0,0,0.4); white-space: nowrap; }
 #eryua-portal .v26-prof-id { min-width: 0; flex: 1; }
-#eryua-portal .v26-prof-name { font-size: 15px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
-#eryua-portal .v26-prof-sub { font-size: 11px; color: var(--v26-ink-soft); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#eryua-portal .v26-lvl-pill { flex-shrink: 0; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(245,185,66,0.16); border: 1px solid rgba(245,185,66,0.38); color: #fde68a; white-space: nowrap; }
-#eryua-portal .v26-xp-row { display: flex; align-items: center; gap: 8px; margin-top: 9px; font-size: 10.5px; color: var(--v26-ink-soft); }
-#eryua-portal .v26-xp-row .v26-xp-track { flex: 1; margin-top: 0; }
+#eryua-portal .v26-prof-name { font-size: 17px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; display: flex; align-items: center; gap: 6px; }
+#eryua-portal .v26-prof-sub { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; max-width: 100%; }
+#eryua-portal .v26-prof-bio { font-size: 11.5px; color: rgba(226,232,240,0.78); margin-top: 6px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#eryua-portal .v26-prof-gear { flex-shrink: 0; align-self: flex-start; padding: 7px 11px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.07); color: #f8fafc; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; backdrop-filter: blur(8px); }
+#eryua-portal .v26-prof-gear:active { transform: scale(0.96); }
+#eryua-portal .v26-prof-stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 13px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+#eryua-portal .v26-prof-stat-pill { background: rgba(0,0,0,0.26); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 8px 6px; text-align: center; }
+#eryua-portal .v26-prof-stat-val { font-size: 14px; font-weight: 900; color: #fff; line-height: 1.2; }
+#eryua-portal .v26-prof-stat-lbl { font-size: 10px; color: rgba(203,213,225,0.75); margin-top: 3px; }
+#eryua-portal .v26-xp-row { display: flex; align-items: center; gap: 9px; margin-top: 11px; font-size: 11px; color: rgba(226,232,240,0.8); font-weight: 700; }
+#eryua-portal .v26-xp-row .v26-xp-track { flex: 1; margin-top: 0; height: 6px; }
+.v45-ps-backdrop { position: fixed; inset: 0; z-index: 99998; background: rgba(7,8,14,0.78); backdrop-filter: blur(8px); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+.v45-ps-sheet { width: 100%; max-width: 440px; max-height: 86vh; overflow-y: auto; border-radius: 22px; background: linear-gradient(180deg, #1a1826, #12111a); border: 1px solid rgba(245,185,66,0.26); padding: 16px; color: #f8fafc; box-shadow: 0 20px 50px rgba(0,0,0,0.65); }
+.v45-ps-lbl { font-size: 11.5px; font-weight: 800; color: #cbd5e1; margin: 10px 0 5px; display: flex; justify-content: space-between; align-items: center; }
+.v45-ps-inp { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.13); background: rgba(255,255,255,0.05); color: #fff; font-family: inherit; font-size: 13px; outline: none; }
+.v45-ps-inp:focus { border-color: rgba(245,185,66,0.55); }
+.v45-ps-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.v45-ps-sw { padding: 9px 6px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.14); color: #fff; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; text-align: center; }
+.v45-ps-sw.is-on { border-color: #f5b942; box-shadow: 0 0 0 2px rgba(245,185,66,0.25); }
+.v45-ps-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.v45-ps-chip { padding: 6px 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.13); background: rgba(255,255,255,0.05); color: #e2e8f0; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.v45-ps-chip.is-on { border-color: #f5b942; background: rgba(245,185,66,0.18); color: #fde68a; }
+.v45-ps-save { width: 100%; margin-top: 14px; padding: 12px; border-radius: 13px; border: 0; background: linear-gradient(135deg, #f5b942, #d97706); color: #1a1205; font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer; }
 #eryua-portal .v26-xp-track { height: 5px; border-radius: 999px; background: rgba(0,0,0,0.45); overflow: hidden; margin-top: 4px; }
 #eryua-portal .v26-xp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #8b5cf6, #f5b942); }
 #eryua-portal .v26-lib-cta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 13px; margin-bottom: 10px; border-radius: 14px; background: var(--v26-surface); border: 1px solid var(--v26-border); cursor: pointer; width: 100%; text-align: right; font-family: inherit; color: var(--v26-ink); }
@@ -12471,7 +12507,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
   window.renderHomeTab = function() {
     if (!NOVELS.length) {
-      return `<div class="v26-home"><div class="p-card" style="padding:22px;text-align:center;color:var(--v26-ink-soft);font-size:12.5px;">در حال بارگذاری کتابخانه اریوآ...<div style="margin-top:10px;"><button type="button" onclick="if(typeof loadLiveCatalogFromGitHub==='function')loadLiveCatalogFromGitHub();" style="padding:6px 14px;border-radius:10px;border:1px solid rgba(245,185,66,0.4);background:rgba(245,185,66,0.12);color:#fde68a;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;">🔄 تلاش مجدد</button></div></div></div>`;
+      return `<div class="v26-home"><div class="p-card" style="padding:22px;text-align:center;color:var(--v26-ink-soft);font-size:12.5px;">${escHtml(window._v45CatalogStatus || "در حال بارگذاری کتابخانه اریوآ...")}<div style="margin-top:12px;"><button type="button" onclick="window._v45CatalogStatus='در حال تلاش مجدد...';if(typeof renderPortal==='function')renderPortal();if(typeof loadLiveCatalogFromGitHub==='function')loadLiveCatalogFromGitHub();" style="padding:8px 16px;border-radius:11px;border:1px solid rgba(245,185,66,0.45);background:rgba(245,185,66,0.14);color:#fde68a;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">🔄 تلاش مجدد</button></div></div></div>`;
     }
     NOVELS.forEach(isCollectorBook);
     const lastId = S.lastRead && S.lastRead.novelId;
@@ -14222,19 +14258,42 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     const totalMatches = r.wins + r.losses;
     const winRate = totalMatches ? Math.round((r.wins / totalMatches) * 100) : 0;
     const badges = Array.isArray(S.badges) && S.badges.length ? S.badges : ["عضو اریوآ"];
+    const _d40Top = typeof window.v40GetDualSnapshot === "function" ? window.v40GetDualSnapshot() : null;
+    const _rankLbl = (cos.title && cos.title !== "خواننده اریوآ") ? cos.title : ((_d40Top && _d40Top.readInfo && _d40Top.readInfo.rank) ? _d40Top.readInfo.rank.title : "تازه‌وارد");
+    const _streakTop = _d40Top ? Number(_d40Top.streak || 0) : Number(S.streak || 0);
+    const _bioTxt = String(acc.bio || "").trim();
     return `<div class="v26-prof-wrap">
       <div class="v26-prof-banner" style="background:${grad};">
         <div class="v26-prof-top">
-          <div class="v26-prof-avatar">${acc.photoUrl ? `<img src="${escAttr(acc.photoUrl)}" alt="${escAttr(name)}" />` : escHtml(name.slice(0, 1))}</div>
-          <div class="v26-prof-id">
-            <div class="v26-prof-name">${escHtml(name)} ${cos.emblem ? `<span>${escHtml(cos.emblem)}</span>` : ""}</div>
-            ${(() => { const _t = (cos.title && cos.title !== "خواننده اریوآ") ? cos.title : ((typeof window.v40GetDualSnapshot === "function" && window.v40GetDualSnapshot().readInfo && window.v40GetDualSnapshot().readInfo.rank) ? window.v40GetDualSnapshot().readInfo.rank.title : ""); return _t ? `<div class="v26-prof-sub">${escHtml(_t)}</div>` : ""; })()}
+          <div class="v26-prof-avatar-wrap" onclick="window.v45OpenProfileSettingsModal()" style="cursor:pointer;">
+            <div class="v26-prof-avatar">${acc.photoUrl ? `<img src="${escAttr(acc.photoUrl)}" alt="${escAttr(name)}" />` : escHtml(name.slice(0, 1))}</div>
+            <span class="v26-prof-lvl-dot">سطح ${toFa(lvl)}</span>
           </div>
-          <span class="v26-lvl-pill">سطح ${toFa(lvl)}</span>
+          <div class="v26-prof-id">
+            <div class="v26-prof-name"><span>${escHtml(name)}</span>${cos.emblem ? `<span>${escHtml(cos.emblem)}</span>` : ""}</div>
+            <div class="v26-prof-sub">✦ ${escHtml(_rankLbl)}</div>
+            ${_bioTxt ? `<div class="v26-prof-bio">${escHtml(_bioTxt)}</div>` : ""}
+          </div>
+          <button type="button" class="v26-prof-gear" onclick="window.v45OpenProfileSettingsModal()">⚙️ تنظیمات</button>
+        </div>
+        <div class="v26-prof-stats3">
+          <div class="v26-prof-stat-pill">
+            <div class="v26-prof-stat-val">${toFa(readChs)}</div>
+            <div class="v26-prof-stat-lbl">📖 فصل خوانده‌شده</div>
+          </div>
+          <div class="v26-prof-stat-pill" onclick="openMyLibrarySheet('reading')" style="cursor:pointer;">
+            <div class="v26-prof-stat-val">${toFa(libCount)}</div>
+            <div class="v26-prof-stat-lbl">📚 کتابخانه من</div>
+          </div>
+          <div class="v26-prof-stat-pill">
+            <div class="v26-prof-stat-val">${toFa(_streakTop)} روز</div>
+            <div class="v26-prof-stat-lbl">🔥 زنجیره مطالعه</div>
+          </div>
         </div>
         <div class="v26-xp-row">
+          <span>✨ ${toFa(xp)} خرد</span>
           <div class="v26-xp-track"><div class="v26-xp-fill" style="width:${pct}%;"></div></div>
-          <span>${toFa(xp)} خرد</span>
+          <span>${toFa(pct)}٪</span>
         </div>
       </div>
       ${(() => {
@@ -14258,12 +14317,10 @@ input[type="range"].v25-range::-webkit-slider-thumb {
           </div>
         </div>`;
       })()}
-      <div class="v27-prof-rank-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06);font-size:11.5px;color:var(--v26-ink-soft);">
-          <span>📖 ${toFa(readChs)} فصل خوانده‌شده · 📚 ${toFa(libCount)} کتاب</span>
-          <button type="button" class="gm27-champs-link" onclick="v27OpenArenaDuelRank()">مشاهده رده‌بندی ←</button>
-        </div>
-      </div>
+      <button type="button" class="v26-lib-cta" style="margin-top:2px;margin-bottom:10px;border-color:rgba(245,185,66,0.28);background:linear-gradient(135deg,rgba(245,185,66,0.10),rgba(139,92,246,0.08));" onclick="v27OpenArenaDuelRank()">
+        <span style="font-weight:800;color:#fde68a;">🏆 مشاهده جدول برترین‌ها و رده‌بندی کامل</span>
+        <span style="color:#fde68a;">←</span>
+      </button>
       <div class="v29-paths-card">
         <div class="v29-paths-hd">
           <b style="font-size:13px;">✦ ۸ مسیر تسلط من</b>
@@ -16823,6 +16880,130 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 
   // Lazy non-blocking config sync 2s after boot (cached 5 min)
   setTimeout(() => { window.v43FetchDbConfig(false); }, 2000);
+})();
+</script>
+
+
+<script id="eryua-v45-profile-settings">
+(function(){
+  const BANNERS = [
+    ["obsidian", "ابسیدین", "linear-gradient(135deg,#1d192b,#11121a)"],
+    ["gold", "طلایی", "linear-gradient(135deg,#423012,#16131a)"],
+    ["crimson", "یاقوتی", "linear-gradient(135deg,#451225,#16101a)"],
+    ["aurora", "شفق", "linear-gradient(135deg,#123542,#121426)"],
+    ["violet", "بنفش", "linear-gradient(135deg,#2e1854,#131124)"],
+    ["emerald", "زمردی", "linear-gradient(135deg,#11382d,#11161f)"]
+  ];
+  const EMBLEMS = ["", "✦", "🌙", "⚔️", "📜", "🔥", "👑"];
+
+  function getCos() {
+    let cos = { banner: "obsidian", title: "", emblem: "" };
+    try { const raw = localStorage.getItem("eryua_v23_profile_cosmetics"); if (raw) cos = Object.assign(cos, JSON.parse(raw)); } catch (_) {}
+    return cos;
+  }
+
+  function getTgRealName() {
+    try {
+      const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+      if (u) return [u.first_name, u.last_name].filter(Boolean).join(" ").trim();
+    } catch (_) {}
+    return "";
+  }
+
+  function getTgNumericId() {
+    try {
+      const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+      if (u && u.id) return String(u.id);
+    } catch (_) {}
+    try {
+      const a = typeof getActiveAccount === "function" ? getActiveAccount() : {};
+      return String(a.telegramId || a.userId || "").replace(/[^0-9]/g, "");
+    } catch (_) {}
+    return "";
+  }
+
+  window.v45OpenProfileSettingsModal = function() {
+    const old = document.getElementById("v45-prof-settings-modal");
+    if (old) old.remove();
+    const acc = typeof getActiveAccount === "function" ? getActiveAccount() : {};
+    const curName = typeof v27GetAccName === "function" ? v27GetAccName(acc) : (acc.displayName || "");
+    const tgReal = getTgRealName();
+    const tgId = getTgNumericId();
+    const cos = getCos();
+    window._v45SelBanner = cos.banner || "obsidian";
+    window._v45SelEmblem = cos.emblem || "";
+
+    const esc = s => String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const div = document.createElement("div");
+    div.id = "v45-prof-settings-modal";
+    div.className = "v45-ps-backdrop";
+    div.onclick = e => { if (e.target === div) div.remove(); };
+    div.innerHTML = `<div class="v45-ps-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <b style="font-size:15px;color:#fde68a;">⚙️ تنظیمات و شخصی‌سازی پروفایل</b>
+        <button type="button" onclick="document.getElementById('v45-prof-settings-modal').remove()" style="background:none;border:0;color:#94a3b8;font-size:19px;cursor:pointer;">✕</button>
+      </div>
+      <div class="v45-ps-lbl">
+        <span>نام نمایشی</span>
+        ${tgReal ? `<button type="button" onclick="document.getElementById('v45-ps-name').value='${esc(tgReal)}'" style="background:none;border:0;color:#93c5fd;font-family:inherit;font-size:11px;cursor:pointer;">بازگردانی نام تلگرام</button>` : ""}
+      </div>
+      <input id="v45-ps-name" class="v45-ps-inp" maxlength="40" value="${esc(curName)}" placeholder="نام نمایشی تو در اریوآ" />
+
+      <div class="v45-ps-lbl"><span>بیوگرافی کوتاه (اختیاری)</span><span style="font-size:10px;color:#94a3b8;">حداکثر ۸۰ کاراکتر</span></div>
+      <input id="v45-ps-bio" class="v45-ps-inp" maxlength="80" value="${esc(acc.bio || "")}" placeholder="مثلاً: عاشق فانتزی تاریک و مینی‌گیم..." />
+
+      <div class="v45-ps-lbl"><span>تم کارت پروفایل</span></div>
+      <div class="v45-ps-swatches" id="v45-ps-banners">
+        ${BANNERS.map(([id, lbl, g]) => `<button type="button" data-bid="${id}" class="v45-ps-sw ${window._v45SelBanner === id ? "is-on" : ""}" style="background:${g};" onclick="window._v45SelBanner='${id}';document.querySelectorAll('#v45-ps-banners .v45-ps-sw').forEach(b=>b.classList.toggle('is-on',b.dataset.bid==='${id}'));">${lbl}</button>`).join("")}
+      </div>
+
+      <div class="v45-ps-lbl"><span>نشان کنار اسم</span></div>
+      <div class="v45-ps-chips" id="v45-ps-emblems">
+        ${EMBLEMS.map(em => `<button type="button" data-em="${esc(em)}" class="v45-ps-chip ${window._v45SelEmblem === em ? "is-on" : ""}" onclick="window._v45SelEmblem='${esc(em)}';document.querySelectorAll('#v45-ps-emblems .v45-ps-chip').forEach(b=>b.classList.toggle('is-on',b.dataset.em==='${esc(em)}'));">${em || "بدون نشان"}</button>`).join("")}
+      </div>
+
+      <div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:8px;">
+        <label style="display:flex;align-items:center;justify-content:space-between;font-size:12px;cursor:pointer;">
+          <span>☁️ همگام‌سازی خودکار ابری</span>
+          <input type="checkbox" id="v45-ps-sync" ${acc.autoSync !== false ? "checked" : ""} />
+        </label>
+        ${tgId ? `<div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#cbd5e1;padding-top:6px;border-top:1px solid rgba(255,255,255,0.06);">
+          <span dir="ltr">TG ID: ${esc(tgId)}</span>
+          <button type="button" class="v45-ps-chip" style="padding:4px 9px;font-size:11px;" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(tgId)}');if(typeof showToast==='function')showToast('آیدی تلگرام کپی شد');">📋 کپی</button>
+        </div>` : ""}
+      </div>
+
+      <button type="button" class="v45-ps-save" onclick="window.v45SaveProfileSettings()">✅ ذخیره تنظیمات پروفایل</button>
+    </div>`;
+    document.body.appendChild(div);
+  };
+
+  window.v45SaveProfileSettings = function() {
+    const acc = typeof getActiveAccount === "function" ? getActiveAccount() : {};
+    const nameIn = String((document.getElementById("v45-ps-name") || {}).value || "").trim();
+    const bioIn = String((document.getElementById("v45-ps-bio") || {}).value || "").trim().slice(0, 80);
+    const autoSync = !!(document.getElementById("v45-ps-sync") || {}).checked;
+    const finalName = nameIn || getTgRealName() || acc.displayName || "کاربر";
+
+    if (typeof saveActiveAccount === "function") {
+      saveActiveAccount(Object.assign({}, acc, {
+        displayName: finalName,
+        customProfile: Boolean(nameIn && nameIn !== getTgRealName()),
+        bio: bioIn,
+        autoSync: autoSync
+      }));
+    }
+    const cos = Object.assign(getCos(), {
+      banner: window._v45SelBanner || "obsidian",
+      emblem: window._v45SelEmblem || ""
+    });
+    try { localStorage.setItem("eryua_v23_profile_cosmetics", JSON.stringify(cos)); } catch (_) {}
+    const m = document.getElementById("v45-prof-settings-modal");
+    if (m) m.remove();
+    if (typeof renderPortal === "function") renderPortal();
+    if (typeof v33ScheduleScoreSync === "function") v33ScheduleScoreSync(true);
+    if (typeof showToast === "function") showToast("تنظیمات پروفایل ذخیره شد ✨");
+  };
 })();
 </script>
 
