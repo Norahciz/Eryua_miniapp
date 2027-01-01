@@ -12571,6 +12571,74 @@ input[type="range"].v25-range::-webkit-slider-thumb {
 .v42-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#f3ece6;font-size:12.5px;font-family:inherit}
 .v42-chip{padding:5px 8px;border-radius:8px;border:1px solid rgba(200,138,91,0.35);background:rgba(200,138,91,0.10);color:#e0b089;font-size:10.5px;font-weight:800;cursor:pointer}
 
+
+/* V50 True Full-Screen Game Modal (Pure CSS, Zero Observer) */
+#gm-modal.gm-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #07080e !important;
+  z-index: 999999 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+#gm-modal .gm-modal-hd {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 10px 14px !important;
+  background: linear-gradient(135deg, #141828, #0b0e18) !important;
+  border-bottom: 1px solid rgba(245, 185, 66, 0.28) !important;
+  flex: 0 0 auto !important;
+  direction: rtl !important;
+}
+#gm-modal .gm-modal-title {
+  font-size: 13.5px !important;
+  font-weight: 900 !important;
+  color: #f5b942 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#gm-modal .gm-close {
+  padding: 6px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(239, 68, 68, 0.50) !important;
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #fecaca !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  flex: 0 0 auto !important;
+}
+#gm-modal .gm-stage {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+#gm-modal .gm-stage iframe {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  display: block !important;
+  background: #07080e !important;
+}
 </style>
 
 
@@ -14004,6 +14072,7 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     if (typeof _activeGameCleanup === "function") { try { _activeGameCleanup(); } catch (_) {} _activeGameCleanup = null; }
     const m = document.getElementById("gm-modal");
     if (m) m.remove();
+    try { document.documentElement.style.overflow = ""; document.body.style.overflow = ""; } catch (_) {}
     if (typeof syncTelegramBackButton === "function") syncTelegramBackButton();
   }
   window.closeGameModal = closeGameModal;
@@ -14027,7 +14096,8 @@ input[type="range"].v25-range::-webkit-slider-thumb {
     const r = v27GetRanked();
     const sep = g.url.includes("?") ? "&" : "?";
     const srcUrl = `${g.url}${sep}uid=${encodeURIComponent(acc.userId || "guest")}&name=${encodeURIComponent(v27GetAccName(acc))}&elo=${encodeURIComponent(r.elo)}&cat=${encodeURIComponent(g.category || "power")}`;
-    stage.innerHTML = `<iframe src="${escAttr(srcUrl + (srcUrl.includes("?") ? "&" : "?") + "pvp=" + encodeURIComponent((window.ERYUA_PVP_CONFIG && window.ERYUA_PVP_CONFIG.httpUrl) || "https://eryua-pvp-server.nnot.workers.dev"))}" style="width:100%;height:78vh;border:0;border-radius:14px;background:#0b0c12;" allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>`;
+    try { document.documentElement.style.overflow = "hidden"; document.body.style.overflow = "hidden"; } catch (_) {}
+    stage.innerHTML = `<iframe src="${escAttr(srcUrl + (srcUrl.includes("?") ? "&" : "?") + "pvp=" + encodeURIComponent((window.ERYUA_PVP_CONFIG && window.ERYUA_PVP_CONFIG.httpUrl) || "https://eryua-pvp-server.nnot.workers.dev"))}" style="flex:1 1 auto;width:100%;height:100%;border:0;border-radius:0;background:#07080e;display:block;" allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>`;
     if (typeof syncTelegramBackButton === "function") syncTelegramBackButton();
   }
   window.openGameModal = openGameModal;
